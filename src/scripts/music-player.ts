@@ -5,6 +5,7 @@ import {
   MetingError,
   fetchLyrics,
   fetchMetingPlaylist,
+  readCachedMetingPlaylist,
   readManualPlaylist,
   type LyricLine,
   type MusicTrack,
@@ -13,6 +14,14 @@ import {
 const PREFERENCES_KEY = "mote-music-preferences";
 const MODES = ["list", "one", "shuffle"] as const;
 const MODE_LABELS = { list: "列表循环", one: "单曲循环", shuffle: "随机播放" };
+const STANDBY_TTL_MS = 10 * 60 * 1000;
+
+function isSaveData(): boolean {
+  const conn = (
+    navigator as Navigator & { connection?: { saveData?: boolean } }
+  ).connection;
+  return Boolean(conn?.saveData);
+}
 
 function readPreferences(defaultVolume?: string) {
   let stored: { volume?: unknown; mode?: unknown } | null = null;
@@ -56,7 +65,16 @@ export function initMusicPlayer() {
 
   const get = <T extends HTMLElement = HTMLElement>(name: string) =>
     panel.querySelector<T>(`[data-music-${name}]`)!;
-  const audio = get<HTMLAudioElement>("audio");
+
+  // Dual-buffered audio elements: standbyAudio resolves Meting 302 + buffers next track silently.
+  const audioA = get<HTMLAudioElement>("audio");
+  const audioB = document.createElement("audio");
+  audioB.preload = "none";
+  panel.append(audioB);
+
+  let activeAudio = audioA;
+  let standbyAudio = audioB;
+
   const showArtwork = bindMusicArtwork(panel, get<HTMLImageElement>("cover"));
   const ui = {
     info: get("info"),
@@ -83,15 +101,40 @@ export function initMusicPlayer() {
   };
 
   const { source, api, resource, server, type, params, volume } = panel.dataset;
+  const metingSettings = { api, resource, server, type, params };
   const preferences = readPreferences(volume);
   let mode = preferences.mode;
   let tracks: MusicTrack[] | null = null;
   let loading = false;
   let selected = -1;
   let loadedIndex = -1;
+  let activeLoadedAt = 0;
+  let standbyIndex = -1;
+  let standbyLoadedAt = 0;
+  let plannedShuffleNext = -1;
   let lyrics: LyricLine[] = [];
+  let lyricForUrl = "";
   let lyricRequest: AbortController | null = null;
   let trackTransition: Animation | undefined;
+  const warmedCovers = new Set<string>();
+
+  function warmCover(url?: string) {
+    if (!url || warmedCovers.has(url) || isSaveData()) return;
+    warmedCovers.add(url);
+    if (warmedCovers.size > 48) {
+      const oldest = warmedCovers.values().next().value;
+      if (oldest) warmedCovers.delete(oldest);
+    }
+    const img = new Image();
+    img.decoding = "async";
+    img.src = url;
+  }
+
+  function applyAudioPrefs(el: HTMLAudioElement) {
+    el.volume = ui.volume.valueAsNumber / 100;
+    el.muted = ui.volume.valueAsNumber === 0;
+    el.loop = mode === "one";
+  }
 
   function setStatus(message = "", retry = false) {
     if (ui.status.textContent !== message) ui.status.textContent = message;
@@ -110,36 +153,99 @@ export function initMusicPlayer() {
     }
   }
 
+  function pickNextIndex(step: -1 | 1, commit = false): number {
+    const length = tracks?.length ?? 0;
+    if (!length) return -1;
+    if (mode === "shuffle" && length > 1 && step === 1) {
+      if (
+        plannedShuffleNext < 0 ||
+        plannedShuffleNext >= length ||
+        plannedShuffleNext === selected
+      ) {
+        const pick = Math.floor(Math.random() * (length - 1));
+        plannedShuffleNext = pick >= selected ? pick + 1 : pick;
+      }
+      const next = plannedShuffleNext;
+      if (commit) plannedShuffleNext = -1;
+      return next;
+    }
+    return (selected + step + length) % length;
+  }
+
   function updateMode() {
-    audio.loop = mode === "one";
+    plannedShuffleNext = -1;
+    applyAudioPrefs(activeAudio);
+    applyAudioPrefs(standbyAudio);
     panel.dataset.mode = mode;
     const label = `播放顺序：${MODE_LABELS[mode]}`;
     ui.mode.setAttribute("aria-label", label);
     ui.mode.dataset.tip = label;
+    if (!activeAudio.paused) preloadStandby();
   }
 
   function updateVolume() {
-    audio.volume = ui.volume.valueAsNumber / 100;
-    audio.muted = ui.volume.valueAsNumber === 0;
+    applyAudioPrefs(activeAudio);
+    applyAudioPrefs(standbyAudio);
     setRange(ui.volume);
   }
 
   function updateTimeline() {
-    const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
-    const current = formatTime(audio.currentTime);
+    const duration = Number.isFinite(activeAudio.duration)
+      ? activeAudio.duration
+      : 0;
+    const current = formatTime(activeAudio.currentTime);
     const total = formatTime(duration);
     ui.current.textContent = current;
     ui.duration.textContent = total;
     ui.seek.disabled = duration <= 0;
     setRange(
       ui.seek,
-      duration > 0 ? (audio.currentTime / duration) * 100 : 0,
+      duration > 0 ? (activeAudio.currentTime / duration) * 100 : 0,
       ui.waveform,
     );
     ui.seek.setAttribute("aria-valuetext", `${current} / ${total}`);
     const line =
-      lyrics.findLast((entry) => entry.at <= audio.currentTime)?.text ?? "";
+      lyrics.findLast((entry) => entry.at <= activeAudio.currentTime)?.text ??
+      "";
     if (ui.lyric.textContent !== line) ui.lyric.textContent = line;
+  }
+
+  function primeCurrentAudio(index: number) {
+    const track = tracks?.[index];
+    if (!track || isSaveData()) return;
+    const expired = Date.now() - activeLoadedAt >= STANDBY_TTL_MS;
+    if (loadedIndex === index && !activeAudio.error && !expired) return;
+    if (!activeAudio.paused) return;
+    activeAudio.preload = "metadata";
+    activeAudio.src = track.url;
+    loadedIndex = index;
+    activeLoadedAt = Date.now();
+    applyAudioPrefs(activeAudio);
+    loadLyrics(track);
+  }
+
+  function preloadStandby() {
+    if (!tracks || tracks.length < 2 || isSaveData()) return;
+    const nextIdx = pickNextIndex(1, false);
+    const nextTrack = tracks[nextIdx];
+    if (!nextTrack || nextIdx === selected) return;
+
+    warmCover(nextTrack.cover);
+
+    const fresh =
+      standbyIndex === nextIdx &&
+      !standbyAudio.error &&
+      Boolean(standbyAudio.src) &&
+      Date.now() - standbyLoadedAt < STANDBY_TTL_MS;
+    if (fresh) return;
+
+    standbyIndex = nextIdx;
+    standbyLoadedAt = Date.now();
+    standbyAudio.pause();
+    standbyAudio.preload = "auto";
+    standbyAudio.src = nextTrack.url;
+    applyAudioPrefs(standbyAudio);
+    standbyAudio.load();
   }
 
   function showTrack(index: number, track: MusicTrack) {
@@ -151,6 +257,7 @@ export function initMusicPlayer() {
       "true",
     );
     selected = index;
+    plannedShuffleNext = -1;
     ui.title.textContent = track.title;
     ui.artist.textContent = track.artist;
     ui.artist.hidden = !track.artist;
@@ -166,16 +273,24 @@ export function initMusicPlayer() {
       );
     }
     showArtwork(track.cover);
+    if (tracks && tracks.length > 1) {
+      warmCover(tracks[(index + 1) % tracks.length]?.cover);
+      warmCover(tracks[(index - 1 + tracks.length) % tracks.length]?.cover);
+    }
     lyricRequest?.abort();
     lyricRequest = null;
+    lyricForUrl = "";
     lyrics = [];
     ui.lyric.hidden = true;
   }
 
   function loadLyrics(track: MusicTrack) {
-    if (!track.lyrics || lyricRequest) return;
+    if (!track.lyrics) return;
+    if (lyricForUrl === track.lyrics) return;
+    lyricRequest?.abort();
     const request = new AbortController();
     lyricRequest = request;
+    lyricForUrl = track.lyrics;
     void fetchLyrics(track.lyrics, request.signal)
       .then((lines) => {
         if (request.signal.aborted) return;
@@ -184,7 +299,10 @@ export function initMusicPlayer() {
         updateTimeline();
       })
       .catch(() => {
-        if (lyricRequest === request) lyricRequest = null;
+        if (lyricRequest === request) {
+          lyricRequest = null;
+          lyricForUrl = "";
+        }
       });
   }
 
@@ -194,22 +312,56 @@ export function initMusicPlayer() {
     const track = tracks?.[index];
     if (!track) return;
     if (selected !== index) showTrack(index, track);
-    if (loadedIndex !== index) {
-      audio.src = track.url;
+
+    const standbyReady =
+      standbyIndex === index &&
+      !standbyAudio.error &&
+      Boolean(standbyAudio.src) &&
+      Date.now() - standbyLoadedAt < STANDBY_TTL_MS;
+
+    if (standbyReady) {
+      activeAudio.pause();
+      activeAudio.currentTime = 0;
+      const previous = activeAudio;
+      activeAudio = standbyAudio;
+      standbyAudio = previous;
       loadedIndex = index;
+      activeLoadedAt = standbyLoadedAt;
+      standbyIndex = -1;
+      standbyLoadedAt = 0;
+      applyAudioPrefs(activeAudio);
+      activeAudio.currentTime = 0;
       syncPlayback();
       updateTimeline();
-    } else if (audio.error) {
-      audio.load();
-    } else if (audio.ended) {
-      audio.currentTime = 0;
+    } else if (
+      loadedIndex !== index ||
+      Date.now() - activeLoadedAt >= STANDBY_TTL_MS
+    ) {
+      activeAudio.pause();
+      activeAudio.preload = "auto";
+      activeAudio.src = track.url;
+      loadedIndex = index;
+      activeLoadedAt = Date.now();
+      applyAudioPrefs(activeAudio);
+      syncPlayback();
+      updateTimeline();
+    } else if (activeAudio.error) {
+      activeAudio.src = track.url;
+      activeLoadedAt = Date.now();
+      activeAudio.load();
+    } else if (activeAudio.ended) {
+      activeAudio.currentTime = 0;
     }
 
     setStatus();
-    void audio
+    loadLyrics(track);
+    activeAudio.preload = "auto";
+    void activeAudio
       .play()
       .then(() => {
-        if (selected === index && !audio.paused) loadLyrics(track);
+        if (selected === index && !activeAudio.paused) {
+          loadLyrics(track);
+        }
       })
       .catch((error: unknown) => {
         if (
@@ -226,17 +378,13 @@ export function initMusicPlayer() {
   }
 
   function skip(step: -1 | 1) {
-    const length = tracks?.length ?? 0;
-    if (!length) return;
-    let next = (selected + step + length) % length;
-    if (mode === "shuffle" && length > 1) {
-      const pick = Math.floor(Math.random() * (length - 1));
-      next = pick >= selected ? pick + 1 : pick;
-    }
+    const next = pickNextIndex(step, true);
+    if (next < 0) return;
     playTrack(next);
   }
 
   function renderQueue(playlist: MusicTrack[]) {
+    ui.queue.textContent = "";
     const fragment = document.createDocumentFragment();
     for (const [index, track] of playlist.entries()) {
       const item = document.createElement("li");
@@ -262,31 +410,55 @@ export function initMusicPlayer() {
     ui.queueToggle.disabled = false;
   }
 
-  async function loadTracks() {
-    if (loading || tracks) return;
+  function hydratePlaylist(list: MusicTrack[], primeAudio: boolean) {
+    tracks = list;
+    const first = list[0];
+    if (!first) {
+      setStatus(
+        source === "meting"
+          ? "未找到歌曲，请检查 Meting 资源设置。"
+          : "歌单还没有添加歌曲。",
+      );
+      return;
+    }
+    renderQueue(list);
+    showTrack(0, first);
+    ui.play.disabled = false;
+    ui.prev.disabled = ui.next.disabled = list.length < 2;
+    setStatus();
+    if (primeAudio) primeCurrentAudio(0);
+  }
+
+  async function loadTracks(primeAudio = false, bypassCache = false) {
+    if (tracks) {
+      if (primeAudio && selected >= 0) primeCurrentAudio(selected);
+      return;
+    }
+    if (loading) return;
     loading = true;
     const online = source === "meting";
+
+    if (online && !bypassCache) {
+      const cached = readCachedMetingPlaylist(metingSettings);
+      if (cached) {
+        hydratePlaylist(cached.tracks, primeAudio);
+        loading = false;
+        // Stale-while-revalidate: quietly refresh cache for next visit without disrupting playback.
+        if (cached.stale) {
+          void fetchMetingPlaylist(metingSettings).catch(() => {});
+        }
+        return;
+      }
+    }
+
     if (online) setStatus("正在加载歌单…");
     try {
-      tracks = online
-        ? await fetchMetingPlaylist({ api, resource, server, type, params })
+      const fetched = online
+        ? await fetchMetingPlaylist(metingSettings)
         : readManualPlaylist(
             panel.querySelector<HTMLTemplateElement>("[data-music-settings]"),
           );
-      const first = tracks[0];
-      if (!first) {
-        setStatus(
-          online
-            ? "未找到歌曲，请检查 Meting 资源设置。"
-            : "歌单还没有添加歌曲。",
-        );
-        return;
-      }
-      renderQueue(tracks);
-      showTrack(0, first);
-      ui.play.disabled = false;
-      ui.prev.disabled = ui.next.disabled = tracks.length < 2;
-      setStatus();
+      hydratePlaylist(fetched, primeAudio || !panel.hidden);
     } catch (error: unknown) {
       if (error instanceof MetingError) {
         setStatus(error.message, error.retryable);
@@ -299,7 +471,8 @@ export function initMusicPlayer() {
   }
 
   function syncPlayback(isAudible = false) {
-    const canPause = !audio.paused && !audio.ended && !audio.error;
+    const canPause =
+      !activeAudio.paused && !activeAudio.ended && !activeAudio.error;
     const playing = isAudible && canPause;
     panel.toggleAttribute("data-can-pause", canPause);
     panel.toggleAttribute("data-playing", playing);
@@ -310,14 +483,64 @@ export function initMusicPlayer() {
       ? "正在播放"
       : canPause
         ? "缓冲中"
-        : audio.currentTime > 0 && !audio.ended && !audio.error
+        : activeAudio.currentTime > 0 &&
+            !activeAudio.ended &&
+            !activeAudio.error
           ? "已暂停"
           : "待播放";
   }
 
+  function bindAudioEvents(el: HTMLAudioElement) {
+    el.addEventListener("play", () => {
+      if (el === activeAudio) syncPlayback();
+    });
+    el.addEventListener("playing", () => {
+      if (el !== activeAudio) return;
+      syncPlayback(true);
+      preloadStandby();
+    });
+    el.addEventListener("waiting", () => {
+      if (el === activeAudio) syncPlayback();
+    });
+    el.addEventListener("pause", () => {
+      if (el === activeAudio) syncPlayback();
+    });
+    el.addEventListener("ended", () => {
+      if (el !== activeAudio) return;
+      syncPlayback();
+      skip(1);
+    });
+    el.addEventListener("error", () => {
+      if (el !== activeAudio) return;
+      syncPlayback();
+      setStatus(playbackError);
+    });
+    el.addEventListener("durationchange", () => {
+      if (el === activeAudio) updateTimeline();
+    });
+    el.addEventListener("timeupdate", () => {
+      if (el === activeAudio) updateTimeline();
+    });
+  }
+
+  bindAudioEvents(audioA);
+  bindAudioEvents(audioB);
+
+  // Warm playlist metadata on desktop hover over the header music button (zero audio bandwidth).
+  for (const button of toggles) {
+    button.addEventListener(
+      "pointerenter",
+      () => {
+        void loadTracks(false);
+      },
+      { passive: true },
+    );
+  }
+
   ui.play.addEventListener("click", () => {
-    if (audio.paused || audio.ended || audio.error) playTrack(selected);
-    else audio.pause();
+    if (activeAudio.paused || activeAudio.ended || activeAudio.error)
+      playTrack(selected);
+    else activeAudio.pause();
   });
   ui.prev.addEventListener("click", () => skip(-1));
   ui.next.addEventListener("click", () => skip(1));
@@ -331,32 +554,20 @@ export function initMusicPlayer() {
     savePreferences();
   });
   ui.seek.addEventListener("input", () => {
-    if (!Number.isFinite(audio.duration)) return;
-    audio.currentTime = (ui.seek.valueAsNumber / 100) * audio.duration;
+    if (!Number.isFinite(activeAudio.duration)) return;
+    activeAudio.currentTime =
+      (ui.seek.valueAsNumber / 100) * activeAudio.duration;
     updateTimeline();
   });
   ui.retry.addEventListener("click", () => {
     get("close").focus({ preventScroll: true });
-    void loadTracks();
+    tracks = null;
+    void loadTracks(true, true);
   });
   ui.queueToggle.addEventListener("click", () => {
     ui.queue.hidden = !ui.queue.hidden;
     ui.queueToggle.setAttribute("aria-expanded", String(!ui.queue.hidden));
   });
-  audio.addEventListener("play", () => syncPlayback());
-  audio.addEventListener("playing", () => syncPlayback(true));
-  audio.addEventListener("waiting", () => syncPlayback());
-  audio.addEventListener("pause", () => syncPlayback());
-  audio.addEventListener("ended", () => {
-    syncPlayback();
-    skip(1);
-  });
-  audio.addEventListener("error", () => {
-    syncPlayback();
-    setStatus(playbackError);
-  });
-  audio.addEventListener("durationchange", updateTimeline);
-  audio.addEventListener("timeupdate", updateTimeline);
   ui.volume.value = String(preferences.volume);
   updateVolume();
   updateMode();
@@ -365,5 +576,5 @@ export function initMusicPlayer() {
   });
 
   // The player is outside #main so Swup can close the panel without losing playback.
-  return bindMusicPanel(panel, toggles, () => void loadTracks());
+  return bindMusicPanel(panel, toggles, () => void loadTracks(true));
 }

@@ -11,6 +11,7 @@ export function bindMusicArtwork(panel: HTMLElement, cover: HTMLImageElement) {
     { result: Promise<AdaptivePalette | null>; color?: AdaptivePalette | null }
   >();
   let coverUrl = "";
+  let requestToken = 0;
 
   function applyPalette(palette: AdaptivePalette | null) {
     const colors = [
@@ -25,30 +26,34 @@ export function bindMusicArtwork(panel: HTMLElement, cover: HTMLImageElement) {
     }
   }
 
-  cover.addEventListener("load", () => {
-    const url = cover.currentSrc;
-    if (url !== coverUrl || !cover.naturalWidth) return;
+  function handleLoaded(token: number) {
+    if (token !== requestToken || !coverUrl || !cover.naturalWidth) return;
     cover.hidden = false;
 
-    let entry = palettes.get(url);
+    const paletteUrl = cover.currentSrc || coverUrl;
+    let entry = palettes.get(paletteUrl);
     if (!entry) {
-      const decoded = isSameOriginUrl(url)
+      const decoded = isSameOriginUrl(paletteUrl)
         ? sampleImagePalette(cover, true)
         : null;
       entry = {
         result: decoded
           ? Promise.resolve(decoded)
-          : loadImagePalette(url, true),
+          : loadImagePalette(paletteUrl, true),
       };
-      palettes.set(url, entry);
+      palettes.set(paletteUrl, entry);
       const oldest = palettes.keys().next().value;
       if (palettes.size > 48 && oldest) palettes.delete(oldest);
     }
     const cached = entry;
     void entry.result.then((palette) => {
       cached.color = palette;
-      if (coverUrl === url && !cover.hidden) applyPalette(palette);
+      if (token === requestToken && !cover.hidden) applyPalette(palette);
     });
+  }
+
+  cover.addEventListener("load", () => {
+    handleLoaded(requestToken);
   });
 
   cover.addEventListener("error", () => {
@@ -59,9 +64,16 @@ export function bindMusicArtwork(panel: HTMLElement, cover: HTMLImageElement) {
   return (url: string) => {
     if (coverUrl === url) return;
     coverUrl = url;
+    const token = ++requestToken;
     cover.hidden = true;
     applyPalette(palettes.get(url)?.color ?? null);
-    if (url) cover.src = url;
-    else cover.removeAttribute("src");
+    if (url) {
+      cover.src = url;
+      if (cover.complete && cover.naturalWidth > 0) {
+        handleLoaded(token);
+      }
+    } else {
+      cover.removeAttribute("src");
+    }
   };
 }

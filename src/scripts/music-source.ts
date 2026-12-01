@@ -23,14 +23,21 @@ function text(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-function webUrl(value: unknown, base: string) {
+function webUrl(value: unknown, base: string, upgradeHttps = false) {
   const address = text(value);
   if (!address) return "";
   try {
     const url = new URL(address, base);
-    return url.protocol === "http:" || url.protocol === "https:"
-      ? url.href
-      : "";
+    if (url.protocol !== "http:" && url.protocol !== "https:") return "";
+    if (
+      upgradeHttps &&
+      url.protocol === "http:" &&
+      typeof location !== "undefined" &&
+      location.protocol === "https:"
+    ) {
+      url.protocol = "https:";
+    }
+    return url.href;
   } catch {
     return "";
   }
@@ -49,8 +56,9 @@ function normalizeTracks(entries: unknown[], base: string): MusicTrack[] {
       title: text(fields.name) || text(fields.title) || "未命名歌曲",
       artist: text(fields.artist) || text(fields.author),
       url,
-      cover: webUrl(fields.pic, base) || webUrl(fields.cover, base),
-      lyrics: lyrics.search(LRC_TAG) >= 0 ? lyrics : webUrl(lyrics, base),
+      cover:
+        webUrl(fields.pic, base, true) || webUrl(fields.cover, base, true),
+      lyrics: lyrics.search(LRC_TAG) >= 0 ? lyrics : webUrl(lyrics, base, true),
     });
   }
   return tracks;
@@ -153,6 +161,70 @@ function explainMetingPayloadError(errorText: string): MetingError {
   return new MetingError(`Meting 接口返回错误：${errorText}`, true);
 }
 
+const PLAYLIST_CACHE_KEY = "mote-music-playlist-v1";
+const PLAYLIST_FRESH_MS = 30 * 60 * 1000;
+const PLAYLIST_MAX_STALE_MS = 24 * 60 * 60 * 1000;
+
+interface CachedPlaylist {
+  key: string;
+  at: number;
+  tracks: MusicTrack[];
+}
+
+function metingCacheKey(settings: MetingSettings): string {
+  const server = text(settings.server) || "netease";
+  const type = text(settings.type) || "playlist";
+  const resource = normalizeResourceId(text(settings.resource), type);
+  const api = text(settings.api) || DEFAULT_METING_API;
+  const params = text(settings.params);
+  return `${api}|${server}|${type}|${resource}|${params}`;
+}
+
+export function readCachedMetingPlaylist(
+  settings: MetingSettings,
+): { tracks: MusicTrack[]; stale: boolean } | null {
+  const type = text(settings.type) || "playlist";
+  if (!normalizeResourceId(text(settings.resource), type)) return null;
+  try {
+    const raw = localStorage.getItem(PLAYLIST_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<CachedPlaylist>;
+    if (
+      parsed.key !== metingCacheKey(settings) ||
+      typeof parsed.at !== "number" ||
+      !Array.isArray(parsed.tracks) ||
+      !parsed.tracks.length
+    ) {
+      return null;
+    }
+    const age = Date.now() - parsed.at;
+    if (age < 0 || age > PLAYLIST_MAX_STALE_MS) return null;
+    // Re-normalize covers/lyrics in case protocol or format changed
+    const tracks = normalizeTracks(parsed.tracks, document.baseURI);
+    if (!tracks.length) return null;
+    return { tracks, stale: age > PLAYLIST_FRESH_MS };
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedMetingPlaylist(
+  settings: MetingSettings,
+  tracks: MusicTrack[],
+) {
+  if (!tracks.length) return;
+  try {
+    const payload: CachedPlaylist = {
+      key: metingCacheKey(settings),
+      at: Date.now(),
+      tracks,
+    };
+    localStorage.setItem(PLAYLIST_CACHE_KEY, JSON.stringify(payload));
+  } catch {
+    // Storage quota or privacy mode.
+  }
+}
+
 export async function fetchMetingPlaylist(settings: MetingSettings) {
   const server = text(settings.server) || "netease";
   const type = text(settings.type) || "playlist";
@@ -219,7 +291,9 @@ export async function fetchMetingPlaylist(settings: MetingSettings) {
       );
     }
 
-    return normalizeTracks(entries, response.url || url.href);
+    const normalized = normalizeTracks(entries, response.url || url.href);
+    writeCachedMetingPlaylist(settings, normalized);
+    return normalized;
   } catch (error: unknown) {
     if (error instanceof MetingError) throw error;
     if (error instanceof DOMException && error.name === "AbortError") {
@@ -241,10 +315,15 @@ export interface LyricLine {
   text: string;
 }
 
+const lyricCache = new Map<string, LyricLine[]>();
+
 export async function fetchLyrics(
   value: string,
   signal: AbortSignal,
 ): Promise<LyricLine[]> {
+  const cached = lyricCache.get(value);
+  if (cached) return cached;
+
   let lrc = value;
   if (lrc.search(LRC_TAG) < 0) {
     const response = await fetch(value, { signal });
@@ -262,5 +341,11 @@ export async function fetchLyrics(
       lyrics.push({ at, text: words });
     }
   }
-  return lyrics.sort((a, b) => a.at - b.at);
+  const sorted = lyrics.sort((a, b) => a.at - b.at);
+  lyricCache.set(value, sorted);
+  if (lyricCache.size > 64) {
+    const oldest = lyricCache.keys().next().value;
+    if (oldest) lyricCache.delete(oldest);
+  }
+  return sorted;
 }
