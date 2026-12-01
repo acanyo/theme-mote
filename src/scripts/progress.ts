@@ -63,14 +63,18 @@ export function initProgressDrop(): ProgressController {
         el.textContent = text;
       });
       pctBadges.forEach((el) => {
-        el.textContent = badgeText;
+        el.textContent =
+          el.dataset.scrollPctBadge === "num" ? `${pct}` : badgeText;
       });
     } else {
       tocPcts.forEach((el) => {
         if (el.textContent === "0%" && pct !== 0) el.textContent = text;
       });
       pctBadges.forEach((el) => {
-        if (el.textContent === "0" && pct !== 0) el.textContent = badgeText;
+        if (el.textContent === "0" && pct !== 0) {
+          el.textContent =
+            el.dataset.scrollPctBadge === "num" ? `${pct}` : badgeText;
+        }
       });
     }
 

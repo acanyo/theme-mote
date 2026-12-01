@@ -6,6 +6,16 @@ export interface MusicTrack {
   lyrics: string;
 }
 
+export class MetingError extends Error {
+  readonly retryable: boolean;
+
+  constructor(message: string, retryable = true) {
+    super(message);
+    this.name = "MetingError";
+    this.retryable = retryable;
+  }
+}
+
 const DEFAULT_METING_API = "https://api.injahow.cn/meting/";
 const LRC_TAG = /\[(\d{1,3}):([0-5]?\d)(?:[.:](\d{1,3}))?\]/g;
 
@@ -65,31 +75,162 @@ interface MetingSettings {
   params?: string;
 }
 
+function normalizeResourceId(raw: string, type: string): string {
+  const value = raw.trim();
+  if (!value || value === "[]" || value === "null" || value === "undefined") {
+    return "";
+  }
+  if (type === "search") return value;
+
+  // Allow pasting full NetEase / QQ Music share URLs and extract the ID automatically.
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      const parsed = new URL(value);
+      const fromQuery = parsed.searchParams.get("id");
+      if (fromQuery) return fromQuery.trim();
+      const hashQuery = parsed.hash.includes("?")
+        ? new URLSearchParams(parsed.hash.slice(parsed.hash.indexOf("?") + 1))
+        : null;
+      const fromHash = hashQuery?.get("id");
+      if (fromHash) return fromHash.trim();
+      const pathMatch = (parsed.pathname + parsed.hash).match(
+        /\/(?:playlist|song|artist|album|songDetail)\/([A-Za-z0-9_-]+)/i,
+      );
+      if (pathMatch?.[1]) return pathMatch[1];
+    } catch {
+      // Fall through to raw value.
+    }
+  }
+  return value;
+}
+
+function buildMetingUrl(
+  rawApi: string,
+  server: string,
+  type: string,
+  resource: string,
+  rawParams: string,
+): URL {
+  let api = rawApi.trim() || DEFAULT_METING_API;
+  if (!/^[a-z]+:\/\//i.test(api) && !api.startsWith("/")) {
+    api = `https://${api}`;
+  }
+
+  const hasTemplate = /:(?:server|type|id)\b/.test(api);
+  if (hasTemplate) {
+    api = api
+      .replace(/:server\b/g, encodeURIComponent(server))
+      .replace(/:type\b/g, encodeURIComponent(type))
+      .replace(/:id\b/g, encodeURIComponent(resource))
+      .replace(/:r\b/g, String(Math.random()));
+  }
+
+  const url = new URL(api, document.baseURI);
+  const extra = new URLSearchParams(rawParams.trim().replace(/^[?&]+/, ""));
+  extra.forEach((value, key) => url.searchParams.set(key, value));
+  if (!hasTemplate) {
+    url.searchParams.set("server", server);
+    url.searchParams.set("type", type);
+    url.searchParams.set("id", resource);
+  }
+  return url;
+}
+
+function explainMetingPayloadError(errorText: string): MetingError {
+  const lower = errorText.toLowerCase();
+  if (lower.includes("unknown type")) {
+    return new MetingError(
+      "当前 Meting 接口不支持该资源类型，请切换为歌单或单曲，或更换接口。",
+      false,
+    );
+  }
+  if (lower.includes("unknown")) {
+    return new MetingError(
+      "未找到对应资源，请检查平台、类型与 ID（歌单需公开）。",
+      false,
+    );
+  }
+  return new MetingError(`Meting 接口返回错误：${errorText}`, true);
+}
+
 export async function fetchMetingPlaylist(settings: MetingSettings) {
-  const resource = text(settings.resource);
+  const server = text(settings.server) || "netease";
+  const type = text(settings.type) || "playlist";
+  const resource = normalizeResourceId(text(settings.resource), type);
   if (!resource) return [];
 
-  const url = new URL(
-    text(settings.api) || DEFAULT_METING_API,
-    document.baseURI,
-  );
-  const extra = new URLSearchParams(
-    text(settings.params).replace(/^[?&]+/, ""),
-  );
-  extra.forEach((value, key) => url.searchParams.set(key, value));
-  url.searchParams.set("server", text(settings.server) || "netease");
-  url.searchParams.set("type", text(settings.type) || "playlist");
-  url.searchParams.set("id", resource);
+  let url: URL;
+  try {
+    url = buildMetingUrl(
+      text(settings.api),
+      server,
+      type,
+      resource,
+      text(settings.params),
+    );
+  } catch {
+    throw new MetingError("Meting 接口地址格式无效，请检查后台设置。", false);
+  }
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12_000);
   try {
     const response = await fetch(url, { signal: controller.signal });
-    if (!response.ok) throw new Error(`Meting returned ${response.status}`);
-    const entries: unknown = await response.json();
-    if (!Array.isArray(entries))
-      throw new TypeError("Meting must return a song array");
+    if (!response.ok) {
+      console.warn("[mote-music] Meting HTTP error:", response.status, url.href);
+      throw new MetingError(
+        `Meting 接口请求失败（HTTP ${response.status}），可重试或更换接口。`,
+        true,
+      );
+    }
+
+    let payload: unknown;
+    try {
+      payload = await response.json();
+    } catch {
+      console.warn("[mote-music] Meting returned non-JSON:", url.href);
+      throw new MetingError(
+        "Meting 接口返回非 JSON 内容，请检查接口地址。",
+        true,
+      );
+    }
+
+    let entries: unknown[] | null = null;
+    if (Array.isArray(payload)) {
+      entries = payload;
+    } else if (payload && typeof payload === "object") {
+      const record = payload as Record<string, unknown>;
+      if (Array.isArray(record.data)) {
+        entries = record.data;
+      } else if (typeof record.error === "string" && record.error.trim()) {
+        console.warn("[mote-music] Meting error:", record.error, url.href);
+        throw explainMetingPayloadError(record.error.trim());
+      } else if (typeof record.message === "string" && record.message.trim()) {
+        console.warn("[mote-music] Meting message:", record.message, url.href);
+        throw explainMetingPayloadError(record.message.trim());
+      }
+    }
+
+    if (!entries) {
+      console.warn("[mote-music] Unexpected Meting payload:", payload, url.href);
+      throw new MetingError(
+        "Meting 接口返回格式不兼容，请检查资源类型或更换接口。",
+        false,
+      );
+    }
+
     return normalizeTracks(entries, response.url || url.href);
+  } catch (error: unknown) {
+    if (error instanceof MetingError) throw error;
+    if (error instanceof DOMException && error.name === "AbortError") {
+      console.warn("[mote-music] Meting request timed out:", url.href);
+      throw new MetingError("歌单请求超时，请重试或更换 Meting 接口。", true);
+    }
+    console.warn("[mote-music] Meting fetch failed:", error, url.href);
+    throw new MetingError(
+      "无法连接 Meting 接口（网络或跨域受限），请检查接口地址或稍后重试。",
+      true,
+    );
   } finally {
     clearTimeout(timeout);
   }

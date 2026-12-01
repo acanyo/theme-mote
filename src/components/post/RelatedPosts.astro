@@ -18,9 +18,10 @@
         class="related-more"
         th:if="${relCat != null}"
         th:href="@{${relCat.status.permalink}}"
-        th:text="|更多「${relCat.spec.displayName}」 →|"
-        >更多 →</a
       >
+        <span th:text="|更多「${relCat.spec.displayName}」|">更多</span>
+        <span class="related-more-arrow" aria-hidden="true">→</span>
+      </a>
     </header>
 
     <ul class="related-list">

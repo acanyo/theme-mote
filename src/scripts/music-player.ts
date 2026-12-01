@@ -2,6 +2,7 @@ import { bindMusicArtwork } from "./music-artwork";
 import { bindMusicPanel } from "./music-panel";
 import { motionAllowed, onMotionChange } from "./motion";
 import {
+  MetingError,
   fetchLyrics,
   fetchMetingPlaylist,
   readManualPlaylist,
@@ -73,8 +74,10 @@ export function initMusicPlayer() {
     volume: get<HTMLInputElement>("volume"),
     current: get("current"),
     duration: get("duration"),
+    feedback: get("feedback"),
     status: get("status"),
     retry: get<HTMLButtonElement>("retry"),
+    count: get("count"),
     queueToggle: get<HTMLButtonElement>("queue-toggle"),
     queue: get<HTMLOListElement>("queue"),
   };
@@ -93,6 +96,7 @@ export function initMusicPlayer() {
   function setStatus(message = "", retry = false) {
     if (ui.status.textContent !== message) ui.status.textContent = message;
     ui.retry.hidden = !retry;
+    ui.feedback.hidden = !message && !retry;
   }
 
   function savePreferences() {
@@ -253,6 +257,8 @@ export function initMusicPlayer() {
       fragment.append(item);
     }
     ui.queue.append(fragment);
+    ui.count.textContent = String(playlist.length);
+    ui.count.hidden = playlist.length === 0;
     ui.queueToggle.disabled = false;
   }
 
@@ -281,8 +287,12 @@ export function initMusicPlayer() {
       ui.play.disabled = false;
       ui.prev.disabled = ui.next.disabled = tracks.length < 2;
       setStatus();
-    } catch {
-      setStatus("歌单加载失败，请稍后重试。", true);
+    } catch (error: unknown) {
+      if (error instanceof MetingError) {
+        setStatus(error.message, error.retryable);
+      } else {
+        setStatus("歌单加载失败，请稍后重试。", true);
+      }
     } finally {
       loading = false;
     }

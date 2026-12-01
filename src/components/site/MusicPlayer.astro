@@ -17,7 +17,7 @@ const progressBars = [
   hidden
   inert
   th:if="${theme.config.music?.enabled == true}"
-  th:attr="data-source=${theme.config.music?.source},data-resource=${theme.config.music?.resource_id},data-server=${theme.config.music?.server},data-type=${theme.config.music?.type},data-api=${theme.config.music?.api},data-params=${theme.config.music?.params},data-volume=${theme.config.music?.volume}"
+  th:attr="data-source=${theme.config.music?.source ?: 'list'},data-resource=${theme.config.music?.resource_id},data-server=${theme.config.music?.server ?: 'netease'},data-type=${theme.config.music?.type ?: 'playlist'},data-api=${theme.config.music?.api ?: 'https://api.injahow.cn/meting/'},data-params=${theme.config.music?.params},data-volume=${theme.config.music?.volume ?: 60}"
 >
   <template
     data-music-settings
@@ -142,6 +142,7 @@ const progressBars = [
       >
         <Icon name="list" size={14} />
         <span>歌单</span>
+        <span class="music-queue-count num" data-music-count hidden></span>
         <Icon name="chevronDown" size={11} class="music-queue-chevron" />
       </button>
       <button
@@ -167,7 +168,7 @@ const progressBars = [
       </label>
     </div>
 
-    <div class="music-feedback">
+    <div class="music-feedback" data-music-feedback hidden>
       <p data-music-status role="status"></p>
       <button type="button" class="music-retry" data-music-retry hidden
         >重试</button

@@ -15,7 +15,8 @@ const fallbackMenu = [
 <header
   class="site-header"
   data-header
-  th:attr="data-header-morph=${theme.config.basic?.header_morph != false}"
+  data-header-style="editorial"
+  th:attr="data-header-morph=${theme.config.basic?.header_morph != false},data-header-style=${theme.config.basic?.header_style ?: 'editorial'}"
   th:with={`avatar = \${${AVATAR}}, brandTitle = \${theme.config.basic?.title ?: theme.config.home?.title ?: site.title ?: 'Mote'}`}
 >
   <div class="header-inner" data-header-dock>
@@ -249,7 +250,7 @@ const fallbackMenu = [
           aria-label="搜索文章"
           th:if="${pluginFinder.available('PluginSearchWidget')}"
         >
-          <Icon name="search" size={15} />
+          <Icon name="search" size={16} />
         </button>
 
         <button
@@ -260,7 +261,7 @@ const fallbackMenu = [
           aria-label="随机读一篇"
           th:if="${theme.config.basic?.show_random != false}"
         >
-          <Icon name="shuffle" size={15} />
+          <Icon name="shuffle" size={16} />
         </button>
 
         <button
@@ -271,8 +272,8 @@ const fallbackMenu = [
           aria-label="切换深色模式"
           th:if="${theme.config.basic?.show_scheme_toggle != false}"
         >
-          <Icon name="sun" size={15} class="scheme-sun" />
-          <Icon name="moon" size={15} class="scheme-moon" />
+          <Icon name="sun" size={16} class="scheme-sun" />
+          <Icon name="moon" size={16} class="scheme-moon" />
         </button>
 
         <button
@@ -283,7 +284,7 @@ const fallbackMenu = [
           aria-label="打开阅读偏好"
           th:if="${theme.config.basic?.show_control_center != false}"
         >
-          <Icon name="sliders" size={15} />
+          <Icon name="sliders" size={16} />
         </button>
 
         <div
@@ -300,7 +301,7 @@ const fallbackMenu = [
             aria-label="登录"
           >
             <span class="user-dock-icon" data-user-icon aria-hidden="true">
-              <Icon name="user" size={15} />
+              <Icon name="user" size={16} />
             </span>
             <img
               class="user-dock-avatar"
@@ -413,6 +414,19 @@ const fallbackMenu = [
             </div>
           </div>
         </div>
+
+        <button
+          class="dock-btn capsule-progress-btn"
+          type="button"
+          data-capsule-progress
+          data-scroll-top
+          data-tip="回到顶部"
+          aria-label="回到顶部"
+        >
+          <span class="capsule-progress-pct num" data-scroll-pct-badge="num"
+            >0</span
+          >
+        </button>
 
         <button
           class="dock-btn menu-btn"

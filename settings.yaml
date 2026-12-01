@@ -111,6 +111,17 @@ spec:
           label: 无刷新平滑切页（Swup）
           value: true
           help: 切页时顶栏、音乐播放器与雨声白噪音会保留。
+        - $formkit: radio
+          key: basic_header_style
+          name: header_style
+          label: 桌面顶栏风格
+          value: editorial
+          help: 极简编辑风与 700px 正文齐平；宽幅悬浮三胶囊更适合多菜单项，向下阅读时中间导航自动收起留白、向上滚动即刻浮现，右侧实时显示阅读进度。
+          options:
+            - label: 极简编辑风（默认）
+              value: editorial
+            - label: 宽幅悬浮三胶囊
+              value: capsules
         - $formkit: switch
           name: show_login
           label: 顶栏显示登录与足迹入口
@@ -126,11 +137,13 @@ spec:
       label: 音乐播放器
       formSchema:
         - $formkit: switch
+          key: music_enabled
           name: enabled
           id: music_enabled
           label: 在导航栏显示音乐播放器
           value: false
         - $formkit: select
+          key: music_source
           if: "$get(music_enabled).value === true"
           name: source
           id: music_source
@@ -142,6 +155,8 @@ spec:
             - label: 在线音乐（Meting）
               value: meting
         - $formkit: array
+          key: music_tracks
+          id: music_tracks
           if: "$get(music_enabled).value === true && $get(music_source).value === 'list'"
           name: tracks
           label: 歌单
@@ -176,12 +191,17 @@ spec:
               label: LRC 歌词文件（可选）
               value: ""
         - $formkit: text
+          key: music_resource_id
+          id: music_resource_id
           if: "$get(music_enabled).value === true && $get(music_source).value === 'meting'"
           name: resource_id
           label: 资源 ID / 搜索关键词
           value: ""
+          placeholder: "例如网易云歌单 ID：3778678"
           help: 歌单、单曲和歌手填写对应 ID，搜索填写关键词。
         - $formkit: select
+          key: music_server
+          id: music_server
           if: "$get(music_enabled).value === true && $get(music_source).value === 'meting'"
           name: server
           label: 音乐平台
@@ -196,6 +216,8 @@ spec:
             - label: 酷我音乐
               value: kuwo
         - $formkit: select
+          key: music_type
+          id: music_type
           if: "$get(music_enabled).value === true && $get(music_source).value === 'meting'"
           name: type
           label: 资源类型
@@ -211,12 +233,16 @@ spec:
             - label: 搜索
               value: search
         - $formkit: text
+          key: music_api
+          id: music_api
           if: "$get(music_enabled).value === true && $get(music_source).value === 'meting'"
           name: api
           label: Meting 接口地址
           value: https://api.injahow.cn/meting/
           help: 可替换成自建接口。跨域接口需允许站点发起 CORS 请求。
         - $formkit: text
+          key: music_params
+          id: music_params
           if: "$get(music_enabled).value === true && $get(music_source).value === 'meting'"
           name: params
           label: 额外查询参数（可选）
@@ -224,6 +250,8 @@ spec:
           placeholder: "limit=30"
           help: 使用 key=value&key2=value2 格式。平台、资源类型和 ID 以上方设置为准。
         - $formkit: number
+          key: music_volume
+          id: music_volume
           if: "$get(music_enabled).value === true"
           name: volume
           label: 默认音量
@@ -247,18 +275,21 @@ spec:
             - label: 隐藏首屏简介
               value: hidden
         - $formkit: textarea
+          key: home_lede
           if: "$get(intro_mode).value !== 'custom' && $get(intro_mode).value !== 'hidden'"
           name: lede
           label: 自我介绍（第一段）
           value: ""
           help: 支持内联 HTML，留空使用站点副标题。
         - $formkit: textarea
+          key: home_now
           if: "$get(intro_mode).value !== 'custom' && $get(intro_mode).value !== 'hidden'"
           name: now
           label: 近期近况（第二段）
           value: ""
           help: 支持内联 HTML，聊一句最近在忙的事。
         - $formkit: code
+          key: home_intro_custom_html
           if: "$get(intro_mode).value === 'custom'"
           name: intro_custom_html
           label: 自定义首屏 HTML
@@ -266,6 +297,7 @@ spec:
           height: 220px
           value: ""
         - $formkit: code
+          key: home_intro_custom_css
           if: "$get(intro_mode).value === 'custom'"
           name: intro_custom_css
           label: 自定义首屏 CSS（可选）
@@ -274,6 +306,7 @@ spec:
           value: ""
           help: 无需写 <style> 标签，可直接复用 var(--ink)、var(--surface) 等变量。
         - $formkit: code
+          key: home_intro_custom_js
           if: "$get(intro_mode).value === 'custom'"
           name: intro_custom_js
           label: 自定义首屏 JS（可选）
@@ -282,24 +315,28 @@ spec:
           value: ""
           help: 无需写 <script> 标签，首屏渲染后自动执行。
         - $formkit: switch
+          key: home_intro_custom_show_now
           if: "$get(intro_mode).value === 'custom'"
           name: intro_custom_show_now
           id: intro_custom_show_now
           label: 下方保留近况微条
           value: false
         - $formkit: text
+          key: home_location
           if: "$get(intro_mode).value !== 'hidden' && ($get(intro_mode).value !== 'custom' || $get(intro_custom_show_now).value === true)"
           name: location
           label: 此刻状态
           value: ""
           help: 显示在绿点旁，如「杭州 · 正在打磨博客主题」。留空不显示。
         - $formkit: text
+          key: home_reading
           if: "$get(intro_mode).value !== 'hidden' && ($get(intro_mode).value !== 'custom' || $get(intro_custom_show_now).value === true)"
           name: reading
           label: 最近在读
           value: ""
           help: 如「《设计的法则》」。留空不显示。
         - $formkit: switch
+          key: home_enable_rain
           if: "$get(intro_mode).value !== 'hidden' && ($get(intro_mode).value !== 'custom' || $get(intro_custom_show_now).value === true)"
           name: enable_rain
           label: 显示白噪音开关（支持细雨 / 壁炉 / 夜风 / 书房）
@@ -365,29 +402,34 @@ spec:
           label: 显示底部「谢谢你看到这里」收尾卡
           value: true
         - $formkit: text
+          key: modules_closing_title
           if: "$get(show_closing).value === true"
           name: closing_title
           label: 收尾标题
           value: ""
           help: 留空默认显示「谢谢你看到这里」。
         - $formkit: text
+          key: modules_closing_text
           if: "$get(show_closing).value === true"
           name: closing_text
           label: 收尾文案
           value: ""
           help: 留空默认显示「如果这里的某段文字刚好引起共鸣，欢迎写信聊聊，或者订阅更新。」
         - $formkit: text
+          key: modules_closing_email
           if: "$get(show_closing).value === true"
           name: closing_email
           label: 联系邮箱（点击一键复制，留空隐藏）
           value: ""
         - $formkit: text
+          key: modules_closing_link
           if: "$get(show_closing).value === true"
           name: closing_link
           label: 留言 / 关于页面链接（可选）
           value: ""
           help: 例如 /about 或 /guestbook。留空不显示。
         - $formkit: text
+          key: modules_closing_link_label
           if: "$get(show_closing).value === true"
           name: closing_link_label
           label: 留言按钮文字

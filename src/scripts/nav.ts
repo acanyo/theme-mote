@@ -82,6 +82,8 @@ export function initNav(): NavController | null {
   );
   const cleanPath = (path: string) => path.replace(/\/+$/, "") || "/";
 
+  const isCapsules = header.dataset.headerStyle === "capsules";
+
   let activeLink: HTMLAnchorElement | undefined;
   let lastY = window.scrollY;
   let lastScrolled: boolean | null = null;
@@ -326,6 +328,18 @@ export function initNav(): NavController | null {
     // Force clean desktop reflow before measuring intrinsic widths (ignoring absolute .nav-sub)
     void header.offsetWidth;
     const navWidth = measureNavWidth();
+    if (isCapsules) {
+      const available = Math.min(window.innerWidth - 48, 1280);
+      const leftWidth = brand.getBoundingClientRect().width;
+      const rightWidth =
+        actions.getBoundingClientRect().width +
+        (header.classList.contains("is-scrolled") ? 0 : 32);
+      const needed = 2 * Math.max(leftWidth, rightWidth) + navWidth + 44;
+      const compact = needed > available + 1;
+      setCompact(compact);
+      if (compact) setHidden(false);
+      return;
+    }
     const available = Math.min(window.innerWidth - 48, 700);
     const needed =
       brandEl.getBoundingClientRect().width +

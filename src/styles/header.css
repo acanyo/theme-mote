@@ -433,11 +433,15 @@ html:not([data-compact]) .site-header .nav-item.has-sub:focus-within .nav-sub {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--ink-3);
+  color: color-mix(in srgb, var(--ink-2) 82%, var(--ink-3));
   transition:
     color var(--dur-quick) ease,
     background-color var(--dur-quick) ease,
     transform var(--dur-quick) var(--ease-out);
+}
+
+.dock-btn svg {
+  transition: transform 0.2s var(--ease-out);
 }
 
 .dock-btn:hover {
@@ -445,8 +449,16 @@ html:not([data-compact]) .site-header .nav-item.has-sub:focus-within .nav-sub {
   background: var(--hover-soft);
 }
 
+.dock-btn:hover svg {
+  transform: scale(1.06);
+}
+
+.dock-btn.scheme-btn:hover svg {
+  transform: rotate(-14deg) scale(1.06);
+}
+
 .dock-btn:active {
-  transform: scale(0.93);
+  transform: scale(0.92);
 }
 
 /* Header Login / Authenticated User Popover */
@@ -469,8 +481,8 @@ html:not([data-compact]) .site-header .nav-item.has-sub:focus-within .nav-sub {
 }
 
 .user-dock-avatar {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   object-fit: cover;
   box-shadow: 0 0 0 1px var(--line-strong);
@@ -482,18 +494,23 @@ html:not([data-compact]) .site-header .nav-item.has-sub:focus-within .nav-sub {
 }
 
 .user-dock-initial {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 11.5px;
+  font-weight: 620;
   line-height: 1;
   color: var(--accent);
   background: var(--accent-soft);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent);
+  transition: transform 0.18s var(--ease-out);
+}
+
+.user-dock-btn:hover .user-dock-initial {
+  transform: scale(1.06);
 }
 
 .user-popover {
@@ -673,8 +690,277 @@ html.dark .user-popover-item.is-danger:hover {
 .mobile-nav-head,
 .mobile-nav-tools,
 .mobile-nav-tags,
-.mobile-nav-label {
+.mobile-nav-label,
+.capsule-progress-btn {
   display: none;
+}
+
+/* ==========================================================================
+   Header Style Variant · Wide Floating Three-Capsule
+   - Active only on desktop when data-header-style="capsules"
+   - Left Brand Pill + Center Nav Pill (hides on scroll-down, reveals on scroll-up)
+     + Right Actions Pill with live 0–100 scroll percentage badge
+   ========================================================================== */
+html:not([data-compact]) .site-header[data-header-style="capsules"] {
+  --cap-bg: rgba(255, 255, 255, 0.88);
+  --cap-border: rgba(15, 23, 42, 0.08);
+  --cap-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 8px 24px -10px rgba(15, 23, 42, 0.11),
+    0 1px 3px rgba(15, 23, 42, 0.04);
+  padding: 12px 24px;
+}
+
+html.dark:not([data-compact]) .site-header[data-header-style="capsules"] {
+  --cap-bg: rgba(24, 26, 30, 0.88);
+  --cap-border: rgba(255, 255, 255, 0.11);
+  --cap-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 10px 28px -8px rgba(0, 0, 0, 0.52);
+}
+
+html:not([data-compact]) .site-header[data-header-style="capsules"]::before {
+  display: none;
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .header-inner {
+  max-width: 1280px;
+  height: 42px;
+  gap: 16px;
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .header-wing {
+  height: 42px;
+  border-radius: 999px;
+  background: var(--cap-bg);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--cap-border);
+  box-shadow: var(--cap-shadow);
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"].is-scrolled
+  .header-wing {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .header-wing--left {
+  padding: 0 14px 0 9px;
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .brand {
+  height: 42px;
+  gap: 8px;
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .brand-name {
+  font-size: 14px;
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .header-wing--right {
+  padding: 0 5px;
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .header-actions {
+  height: 42px;
+  gap: 2px;
+  margin-right: 0;
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .dock-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .dock-btn:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+/* Center Pill (Navigation <-> Scrolled Page Title) */
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .center-capsule {
+  height: 42px;
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .center-nav-slot {
+  height: 42px;
+  padding: 0 5px;
+  border-radius: 999px;
+  transition:
+    opacity 0.2s var(--ease-out),
+    transform 0.24s var(--ease-out),
+    visibility 0s linear 0s;
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"].is-hidden
+  .center-nav-slot {
+  visibility: hidden;
+  opacity: 0;
+  transform: translate3d(0, -14px, 0) scale(0.96);
+  pointer-events: none;
+  transition:
+    opacity 0.16s ease,
+    transform 0.22s var(--ease-out),
+    visibility 0s linear 0.16s;
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .center-nav-slot::before {
+  opacity: 1;
+  transform: scale(1) translateZ(0);
+  background: var(--cap-bg);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--cap-border);
+  box-shadow: var(--cap-shadow);
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .center-inline-tools {
+  display: none;
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .nav-link {
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .nav-label::after {
+  display: none;
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .nav-link.is-current {
+  color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 560;
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .nav-link:hover,
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .nav-item.has-sub:hover
+  > .nav-link,
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .nav-item.has-sub:focus-within
+  > .nav-link {
+  color: var(--bg);
+  background: var(--accent);
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .nav-sub {
+  border-radius: 999px;
+  padding: 4px 5px;
+  top: calc(100% + 10px);
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .nav-sub
+  a {
+  border-radius: 999px;
+  padding: 5px 12px;
+}
+
+/* Right Capsule Scroll Percentage (0–100) Back-to-Top Badge */
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .capsule-progress-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+  min-width: 0;
+  height: 30px;
+  padding: 0;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  opacity: 0;
+  transform: scale(0.65);
+  pointer-events: none;
+  overflow: hidden;
+  transition:
+    width 0.24s var(--ease-out),
+    margin-left 0.24s var(--ease-out),
+    opacity 0.2s ease,
+    transform 0.24s var(--ease-out),
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"].is-scrolled
+  .capsule-progress-btn {
+  width: 30px;
+  margin-left: 2px;
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+  box-shadow: 0 2px 8px -2px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .capsule-progress-btn:hover {
+  background: color-mix(in srgb, var(--accent) 86%, var(--ink));
+  color: var(--bg);
+}
+
+html:not([data-compact])
+  .site-header[data-header-style="capsules"]
+  .capsule-progress-pct {
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.02em;
 }
 
 body.is-nav-open {
