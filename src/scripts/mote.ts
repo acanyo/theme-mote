@@ -1270,6 +1270,18 @@ export function initMotePage(): () => void {
   mountLazy("[data-quick-filter], [data-list-root]", () =>
     import("./list-enhancements").then((m) => m.initListEnhancements()),
   );
+  const momentComposer = document.querySelector<HTMLElement>("[data-moment-compose]");
+  if (momentComposer) {
+    mountLazy("[data-moment-compose]", () =>
+      import("./moment-compose").then((m) => m.initMomentComposer(momentComposer)),
+    );
+  }
+  const main = document.getElementById("main");
+  if (main) {
+    mountLazy("#main [data-moment-emotion]", () =>
+      import("./moment-emotion").then((m) => m.initMomentEmotions(main)),
+    );
+  }
   mountLazy("[data-link-modal]", () =>
     import("./link-apply").then((m) => m.initLinkApply()),
   );

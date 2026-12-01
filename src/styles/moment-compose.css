@@ -1,0 +1,403 @@
+.page-head:has(.moment-compose-trigger[aria-expanded="true"]) {
+  padding-bottom: 0;
+  margin-bottom: 18px;
+  border-bottom-color: transparent;
+}
+
+.moment-compose-trigger,
+.moment-compose-tool,
+.moment-compose-mood,
+.moment-compose-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 540;
+  line-height: 1.25;
+  white-space: nowrap;
+  transition:
+    color var(--dur-quick) ease,
+    background-color var(--dur-quick) ease;
+}
+
+.moment-compose-trigger {
+  padding-inline: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.moment-compose-trigger:enabled:hover {
+  background: color-mix(in srgb, var(--accent) 15%, var(--bg));
+}
+
+.moment-compose-trigger[aria-expanded="true"] {
+  background: transparent;
+  color: var(--ink-2);
+}
+
+.moment-compose-trigger[aria-expanded="true"]:enabled:hover {
+  background: var(--hover-soft);
+}
+
+.moment-compose-trigger[aria-expanded="false"] .moment-compose-close-icon,
+.moment-compose-trigger[aria-expanded="true"] .moment-compose-write-icon,
+.moment-compose-trigger[hidden],
+.moment-compose[hidden],
+.moment-compose [hidden] {
+  display: none;
+}
+
+.moment-compose {
+  margin-bottom: 24px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--bg);
+  transition: border-color var(--dur-quick) ease;
+}
+
+.moment-compose:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 29%, var(--line-strong));
+}
+
+.moment-compose-fields {
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.moment-compose-writing {
+  padding: 16px 16px 8px;
+}
+
+.moment-compose-text {
+  display: block;
+  width: 100%;
+  min-height: 96px;
+  max-height: min(320px, 45vh);
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 17px;
+  line-height: 1.7;
+  resize: none;
+  field-sizing: content;
+}
+
+.moment-compose-text::placeholder,
+.moment-compose-control::placeholder {
+  color: color-mix(in srgb, var(--ink-2) 82%, var(--bg));
+  opacity: 1;
+}
+
+.moment-compose-notes,
+.moment-compose-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.moment-compose-notes:has(> :not([hidden])) {
+  margin-top: 4px;
+  margin-bottom: 3px;
+}
+
+.moment-compose-tag,
+.moment-compose-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-height: 27px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--hover-soft);
+  color: var(--ink-2);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.moment-compose-tag span {
+  font-size: 14px;
+  line-height: 1;
+}
+
+[data-compose-tag-selected] .moment-compose-tag {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.moment-compose-tag:enabled:hover {
+  background: color-mix(in srgb, var(--accent) 15%, var(--bg));
+  color: var(--accent);
+}
+
+.moment-compose-note svg {
+  flex-shrink: 0;
+}
+
+.moment-compose-toolbar,
+.moment-compose-tools,
+.moment-compose-actions {
+  display: flex;
+  align-items: center;
+}
+
+.moment-compose-toolbar {
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 6px 8px;
+  margin-inline: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.moment-compose-tools {
+  gap: 2px;
+}
+
+.moment-compose-actions {
+  gap: 6px;
+}
+
+.moment-compose-tool,
+.moment-compose-mood {
+  color: var(--ink-2);
+}
+
+.moment-compose-tool:enabled:hover,
+.moment-compose-mood:enabled:hover,
+.moment-compose-visibility:has(select:enabled:hover) {
+  background: var(--hover-soft);
+  color: var(--ink);
+}
+
+.moment-compose-tool[aria-expanded="true"],
+.moment-compose-mood[aria-pressed="true"],
+.moment-compose-tool[aria-expanded="true"]:enabled:hover,
+.moment-compose-mood[aria-pressed="true"]:enabled:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.moment-compose-tool[data-filled] {
+  color: var(--accent);
+}
+
+.moment-compose-visibility {
+  position: relative;
+  border-radius: 7px;
+  color: var(--ink-2);
+}
+
+.moment-compose-visibility svg {
+  position: absolute;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.moment-compose-visibility svg:first-child {
+  inset-inline-start: 7px;
+}
+
+.moment-compose-visibility svg:last-child {
+  inset-inline-end: 6px;
+}
+
+.moment-compose-visibility select {
+  min-height: 34px;
+  appearance: none;
+  padding: 0 22px 0 27px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.moment-compose-visibility option {
+  color: var(--ink);
+  background: var(--bg);
+}
+
+.moment-compose-submit {
+  min-width: 62px;
+  padding-inline: 13px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 620;
+}
+
+.moment-compose-submit:enabled:hover {
+  background: color-mix(in srgb, var(--ink) 85%, var(--accent));
+}
+
+.moment-compose button:disabled,
+.moment-compose-trigger:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.moment-compose-options {
+  padding: 10px 16px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 11px 11px;
+  background: color-mix(in srgb, var(--surface) 60%, var(--bg));
+}
+
+.moment-compose-moods {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.moment-compose-mood span {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.moment-compose-tag-entry {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.moment-compose-control {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--bg);
+  font-size: 14px;
+}
+
+.moment-compose-tag-suggestions {
+  margin-top: 8px;
+}
+
+.moment-compose-weather-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) auto;
+  align-items: end;
+  gap: 6px 10px;
+}
+
+.moment-compose-weather-fields label > span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.moment-compose-locate {
+  justify-self: start;
+  color: var(--accent);
+}
+
+.moment-compose-message,
+.moment-compose-context-status {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+
+.moment-compose-message:not(:empty) {
+  padding: 5px 16px 10px;
+}
+
+.moment-compose-context-status:has(
+  [data-compose-location-message]:not(:empty),
+  [data-compose-credit]:not([hidden])
+) {
+  margin-top: 6px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion-site="false"])
+    .moment-compose:not([hidden]) {
+    animation: moment-compose-enter var(--dur-enter) var(--ease-out) both;
+  }
+}
+
+@keyframes moment-compose-enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .moment-compose-moods {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 500px) {
+  .moment-compose {
+    margin-bottom: 20px;
+  }
+
+  .moment-compose-writing {
+    padding: 13px 12px 7px;
+  }
+
+  .moment-compose-text {
+    min-height: 88px;
+    font-size: 16px;
+  }
+
+  .moment-compose-toolbar {
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 5px 0;
+  }
+
+  .moment-compose-actions {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .moment-compose-tool,
+  .moment-compose-visibility select,
+  .moment-compose-submit,
+  .moment-compose-mood,
+  .moment-compose-tag {
+    min-height: 36px;
+  }
+
+  .moment-compose-options {
+    padding: 9px 12px;
+  }
+
+  .moment-compose-control {
+    font-size: 16px;
+  }
+
+  .moment-compose-weather-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media print {
+  .moment-compose,
+  .moment-compose-trigger {
+    display: none;
+  }
+}

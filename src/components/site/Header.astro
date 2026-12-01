@@ -1,5 +1,6 @@
 ---
 import Icon from "../common/Icon.astro";
+import MusicToggle from "./MusicToggle.astro";
 import { AVATAR } from "../../lib/expressions";
 import "../../styles/header.css";
 
@@ -210,6 +211,7 @@ const fallbackMenu = [
 
           <span class="center-inline-tools" aria-label="快捷操作">
             <span class="center-sep" aria-hidden="true"></span>
+            <MusicToggle inline />
             <button
               class="mini-tool-btn scheme-btn"
               type="button"
@@ -237,6 +239,7 @@ const fallbackMenu = [
     <!-- Bare Editorial Actions (right margin at top, steps aside while scrolling) -->
     <div class="header-wing header-wing--right">
       <div class="header-actions">
+        <MusicToggle />
         <button
           class="dock-btn"
           type="button"

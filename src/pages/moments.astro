@@ -1,8 +1,10 @@
 ---
 /** templates/moments.html: list route provided by plugin-moments. */
+import Icon from "../components/common/Icon.astro";
 import Layout from "../layouts/Layout.astro";
 import PageHead from "../components/common/PageHead.astro";
 import Pagination from "../components/common/Pagination.astro";
+import MomentComposer from "../components/moment/MomentComposer.astro";
 import MomentItem from "../components/moment/MomentItem.astro";
 import SeoHead from "../components/common/SeoHead.astro";
 import "../styles/moments.css";
@@ -17,17 +19,29 @@ import "../styles/moments.css";
     pathExpr="'/moments'"
   />
   <PageHead title="'瞬间'" fallback="瞬间">
+    <button
+      slot="actions"
+      type="button"
+      class="moment-compose-trigger"
+      data-compose-open
+      sec:authorize="isAuthenticated()"
+      aria-expanded="false"
+      aria-controls="moment-composer"
+      hidden
+    >
+      <Icon name="feather" class="moment-compose-write-icon" size={15} />
+      <Icon name="close" class="moment-compose-close-icon" size={15} />
+      <span data-compose-trigger-label>写瞬间</span>
+    </button>
     <p>
       记录日常里的零散念头与片段，共
       <span class="num" th:text="${moments?.total ?: 0}">0</span> 条。
     </p>
   </PageHead>
 
-  <section
-    class="moments wrap"
-    aria-label="瞬间列表"
-    data-list-root
-  >
+  <MomentComposer />
+
+  <section class="moments wrap" aria-label="瞬间列表" data-list-root>
     <nav
       class="moment-filter"
       aria-label="按标签筛选"
@@ -37,11 +51,13 @@ import "../styles/moments.css";
         class="moment-tag-pill"
         href="/moments"
         th:href="@{/moments}"
-        th:classappend="${param.tag == null or #lists.isEmpty(param.tag) or #strings.isEmpty(param.tag[0])} ? 'is-active'">全部</a
+        th:classappend="${param.tag == null or #lists.isEmpty(param.tag) or #strings.isEmpty(param.tag[0])} ? 'is-active'"
+        >全部</a
       >
       <a
         class="moment-tag-pill"
         th:each="tag : ${tags}"
+        th:attr="data-moment-tag=${tag.name}"
         th:href="@{/moments(tag=${tag.name})}"
         th:classappend="${param.tag != null and #lists.contains(param.tag, tag.name)} ? 'is-active'"
       >

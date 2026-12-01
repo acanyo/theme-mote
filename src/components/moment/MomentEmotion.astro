@@ -1,0 +1,44 @@
+---
+import Icon from "../common/Icon.astro";
+
+interface Props {
+  timeline?: boolean;
+}
+
+const { timeline = false } = Astro.props;
+const fields = timeline
+  ? (["weather", "mood"] as const)
+  : (["mood", "weather", "location"] as const);
+const labels = { weather: "天气", mood: "心情", location: "位置" };
+---
+
+<div
+  class={timeline ? "timeline-emotion" : "moment-emotion"}
+  th:attr="data-moment-emotion=${moment.metadata.name}"
+  hidden
+>
+  {
+    fields.map((field) => (
+      <span {...{ [`data-emotion-${field}`]: "" }} hidden>
+        {timeline && (
+          <span class="timeline-emotion-label">{labels[field]}</span>
+        )}
+        {!timeline && field === "weather" && <Icon name="sun" size={13} />}
+        {field === "location" && <Icon name="mapPin" size={13} />}
+        <span data-emotion-text />
+        {field === "weather" && (
+          <a
+            href="https://open-meteo.com/en/licence"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="moment-weather-credit"
+            data-emotion-credit
+            hidden
+          >
+            Open-Meteo
+          </a>
+        )}
+      </span>
+    ))
+  }
+</div>

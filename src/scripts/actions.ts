@@ -5,16 +5,20 @@
 import { toggleScheme } from "./scheme";
 import "./search";
 
-type NavigatorFn = (url: string) => void;
+interface NavigationOptions {
+  refresh?: boolean;
+}
+
+type NavigatorFn = (url: string, options?: NavigationOptions) => void;
 let customNavigate: NavigatorFn | null = null;
 
 export function setNavigator(fn: NavigatorFn | null) {
   customNavigate = fn;
 }
 
-export function navigateTo(url: string) {
+export function navigateTo(url: string, options?: NavigationOptions) {
   if (customNavigate) {
-    customNavigate(url);
+    customNavigate(url, options);
   } else {
     location.href = url;
   }

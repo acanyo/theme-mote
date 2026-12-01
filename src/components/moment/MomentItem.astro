@@ -6,6 +6,7 @@
  */
 import Icon from "../common/Icon.astro";
 import { AVATAR } from "../../lib/expressions";
+import MomentEmotion from "./MomentEmotion.astro";
 
 interface Props {
   detail?: boolean;
@@ -56,6 +57,7 @@ const { detail = false } = Astro.props;
           </a>
         )
       }
+      <span class="moment-visibility" th:if="${moment.spec.visible?.name() == 'PRIVATE'}">仅自己可见</span>
     </div>
 
     <span class="moment-tags" th:if="${not #lists.isEmpty(moment.spec.tags)}">
@@ -107,6 +109,8 @@ const { detail = false } = Astro.props;
         preload="none"></audio>
     </th:block>
   </div>
+
+  <MomentEmotion />
 
   <footer class="moment-foot">
     <div class="moment-actions">

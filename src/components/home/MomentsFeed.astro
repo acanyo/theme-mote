@@ -1,5 +1,6 @@
 ---
 import { momentText } from "../../lib/expressions";
+import MomentEmotion from "../moment/MomentEmotion.astro";
 ---
 
 <th:block
@@ -29,12 +30,21 @@ import { momentText } from "../../lib/expressions";
           th:with={`preview = ${momentText(180)}, media = \${moment.spec.content.medium}`}
         >
           <span class="timeline-node" aria-hidden="true"></span>
-          <a
-            class="timeline-time num"
-            th:href="@{|/moments/${moment.metadata.name}|}"
-            th:text="${#temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd HH:mm')}"
-            >2026-11-24 09:40</a
-          >
+          <div class="timeline-byline">
+            <a
+              class="timeline-time"
+              th:href="@{|/moments/${moment.metadata.name}|}"
+            >
+              发布于
+              <time
+                class="num"
+                th:datetime="${moment.spec.releaseTime}"
+                th:text="${#temporals.format(moment.spec.releaseTime, 'yyyy-MM-dd HH:mm')}"
+                >2026-11-24 09:40</time
+              >
+            </a>
+            <MomentEmotion timeline />
+          </div>
           <a
             class="timeline-text-link"
             th:if="${not #strings.isEmpty(preview)}"
@@ -62,12 +72,17 @@ import { momentText } from "../../lib/expressions";
             </th:block>
           </div>
 
-          <div class="timeline-meta" th:if="${moment.stats.approvedComment > 0}">
+          <div
+            class="timeline-meta"
+            th:if="${moment.stats.approvedComment > 0}"
+          >
             <a
               class="timeline-detail-link"
               th:href="@{|/moments/${moment.metadata.name}|}"
             >
-              <span class="num" th:text="${moment.stats.approvedComment}">0</span> 条评论
+              <span class="num" th:text="${moment.stats.approvedComment}"
+                >0</span
+              > 条评论
             </a>
           </div>
         </li>

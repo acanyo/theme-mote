@@ -8,6 +8,14 @@
   border-bottom: 1px solid var(--line);
 }
 
+.page-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
 .page-title {
   margin: 0;
   font-size: 25px;

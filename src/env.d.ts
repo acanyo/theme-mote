@@ -4,5 +4,6 @@
 declare namespace astroHTML.JSX {
   interface HTMLAttributes {
     [key: `th:${string}`]: string | undefined;
+    "sec:authorize"?: string;
   }
 }

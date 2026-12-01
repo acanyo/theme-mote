@@ -1,7 +1,7 @@
 ---
 /**
  * Title block for list and index pages. The title is a Thymeleaf
- * expression. The `lede` slot carries one line below it.
+ * expression. The default slot carries the lede. Actions sit beside the title.
  */
 import "../../styles/page.css";
 
@@ -14,6 +14,9 @@ const { title, fallback = "" } = Astro.props;
 ---
 
 <header class="page-head wrap">
-  <h1 class="page-title" th:text={title}>{fallback}</h1>
+  <div class="page-head-row">
+    <h1 class="page-title" th:text={title}>{fallback}</h1>
+    <slot name="actions" />
+  </div>
   <div class="page-lede"><slot /></div>
 </header>

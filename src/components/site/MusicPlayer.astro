@@ -1,0 +1,186 @@
+---
+import Icon from "../common/Icon.astro";
+import "../../styles/music-player.css";
+
+const progressBars = [
+  5, 9, 13, 8, 13, 19, 23, 15, 10, 14, 21, 16, 24, 27, 18, 12, 15, 21, 28, 23,
+  19, 13, 9, 14, 22, 25, 17, 23, 19, 12, 16, 11, 18, 13, 9, 13, 8, 5,
+];
+---
+
+<section
+  id="site-music"
+  class="music-panel"
+  role="dialog"
+  aria-labelledby="site-music-title"
+  data-music-panel
+  hidden
+  inert
+  th:if="${theme.config.music?.enabled == true}"
+  th:attr="data-source=${theme.config.music?.source},data-resource=${theme.config.music?.resource_id},data-server=${theme.config.music?.server},data-type=${theme.config.music?.type},data-api=${theme.config.music?.api},data-params=${theme.config.music?.params},data-volume=${theme.config.music?.volume}"
+>
+  <template
+    data-music-settings
+    th:if="${theme.config.music?.source != 'meting'}"
+  >
+    <span
+      th:each="track : ${theme.config.music?.tracks}"
+      th:attr="data-title=${track.title},data-artist=${track.artist},data-url=${track.url},data-cover=${track.cover},data-lrc=${track.lrc}"
+    ></span>
+  </template>
+
+  <h2 id="site-music-title" class="sr-only">音乐播放器</h2>
+
+  <div class="music-deck">
+    <button
+      type="button"
+      class="music-button music-close"
+      data-music-close
+      aria-label="关闭播放器"
+    >
+      <Icon name="close" size={14} />
+    </button>
+
+    <div class="music-track">
+      <div class="music-art" aria-hidden="true">
+        <span class="music-record"></span>
+        <span class="music-cover">
+          <Icon name="music" size={20} />
+          <img
+            data-music-cover
+            data-img-placeholder-ignore
+            alt=""
+            decoding="async"
+            hidden
+          />
+        </span>
+      </div>
+      <div class="music-track-info" data-music-info>
+        <p class="music-state" data-music-state hidden>
+          <span class="music-meter" aria-hidden="true"
+            ><i></i><i></i><i></i></span
+          >
+          <span data-music-state-text>待播放</span>
+        </p>
+        <p class="music-track-title" data-music-title>尚未选择歌曲</p>
+        <p class="music-track-artist" data-music-artist hidden></p>
+      </div>
+    </div>
+
+    <div class="music-timeline">
+      <div class="music-waveform" data-music-waveform>
+        <div class="music-wave-bars" aria-hidden="true">
+          {
+            progressBars.map((height, index) => (
+              <span
+                style={`--bar-height:${height}px;--bar-start:${((index * 100) / progressBars.length).toFixed(2)}%`}
+              />
+            ))
+          }
+        </div>
+        <input
+          class="music-seek"
+          type="range"
+          min="0"
+          max="100"
+          step="0.1"
+          value="0"
+          aria-label="播放进度"
+          data-music-seek
+          disabled
+        />
+      </div>
+      <div class="music-time num" aria-hidden="true">
+        <span data-music-current>0:00</span>
+        <span data-music-duration>0:00</span>
+      </div>
+    </div>
+
+    <p class="music-lyric" data-music-lyric hidden></p>
+
+    <div class="music-transport">
+      <button
+        type="button"
+        class="music-button"
+        data-music-prev
+        aria-label="上一首"
+        disabled
+      >
+        <Icon name="skipBack" size={17} />
+      </button>
+      <button
+        type="button"
+        class="music-button music-play"
+        data-music-play
+        aria-label="播放"
+        disabled
+      >
+        <Icon name="play" size={19} class="music-play-icon" />
+        <Icon name="pause" size={18} class="music-pause-icon" />
+      </button>
+      <button
+        type="button"
+        class="music-button"
+        data-music-next
+        aria-label="下一首"
+        disabled
+      >
+        <Icon name="skipForward" size={17} />
+      </button>
+    </div>
+  </div>
+
+  <div class="music-footer">
+    <div class="music-utility">
+      <button
+        type="button"
+        class="music-button music-queue-toggle"
+        data-music-queue-toggle
+        aria-controls="site-music-queue"
+        aria-expanded="false"
+        disabled
+      >
+        <Icon name="list" size={14} />
+        <span>歌单</span>
+        <Icon name="chevronDown" size={11} class="music-queue-chevron" />
+      </button>
+      <button
+        type="button"
+        class="music-button music-mode"
+        data-music-mode
+        aria-label="播放顺序：列表循环"
+      >
+        <Icon name="repeat" size={15} class="music-mode-list" />
+        <Icon name="repeatOne" size={15} class="music-mode-one" />
+        <Icon name="shuffle" size={15} class="music-mode-shuffle" />
+      </button>
+      <label class="music-volume">
+        <Icon name="volume" size={14} />
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value="60"
+          aria-label="音量"
+          data-music-volume
+        />
+      </label>
+    </div>
+
+    <div class="music-feedback">
+      <p data-music-status role="status"></p>
+      <button type="button" class="music-retry" data-music-retry hidden
+        >重试</button
+      >
+    </div>
+    <ol
+      id="site-music-queue"
+      class="music-queue"
+      aria-label="歌单"
+      data-music-queue
+      hidden
+    >
+    </ol>
+  </div>
+  <audio data-music-audio preload="none"></audio>
+</section>

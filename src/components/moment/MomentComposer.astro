@@ -1,0 +1,182 @@
+---
+import Icon from "../common/Icon.astro";
+import MomentTagPicker from "./MomentTagPicker.astro";
+import "../../styles/moment-compose.css";
+
+const moods = [
+  ["😊", "开心"],
+  ["😌", "平静"],
+  ["🥰", "幸福"],
+  ["🤩", "期待"],
+  ["🥺", "想念"],
+  ["😔", "低落"],
+  ["😴", "疲惫"],
+  ["😶", "放空"],
+];
+---
+
+<section
+  id="moment-composer"
+  class="moment-compose wrap"
+  data-moment-compose
+  sec:authorize="isAuthenticated()"
+  aria-label="发布瞬间"
+  tabindex="-1"
+  hidden
+>
+  <form>
+    <fieldset class="moment-compose-fields">
+      <div class="moment-compose-writing">
+        <textarea
+          class="moment-compose-text"
+          name="content"
+          aria-label="瞬间正文"
+          placeholder="此刻想写点什么？"
+          rows="3"
+          required></textarea>
+        <div class="moment-compose-notes">
+          <div
+            class="moment-compose-tag-list"
+            aria-label="已选标签"
+            role="group"
+            data-compose-tag-selected
+            hidden
+          >
+          </div>
+          <span class="moment-compose-note" data-compose-weather-note hidden>
+            <Icon name="sun" size={13} />
+            <span data-compose-note-text></span>
+          </span>
+          <span class="moment-compose-note" data-compose-location-note hidden>
+            <Icon name="mapPin" size={13} />
+            <span data-compose-note-text></span>
+          </span>
+        </div>
+      </div>
+
+      <div class="moment-compose-toolbar">
+        <div class="moment-compose-tools" role="group" aria-label="附加信息">
+          <button
+            class="moment-compose-tool"
+            type="button"
+            data-compose-tool="tags"
+            aria-expanded="false"
+            aria-controls="moment-composer-tags"
+          >
+            <Icon name="hash" size={15} />
+            标签
+          </button>
+          <button
+            class="moment-compose-tool"
+            type="button"
+            data-compose-tool="mood"
+            aria-expanded="false"
+            aria-controls="moment-composer-moods"
+            aria-label="心情"
+          >
+            <Icon name="smile" size={15} />
+            <span data-compose-mood-label>心情</span>
+          </button>
+          <button
+            class="moment-compose-tool"
+            type="button"
+            data-compose-tool="weather"
+            aria-expanded="false"
+            aria-controls="moment-composer-weather"
+          >
+            <Icon name="sun" size={15} />
+            天气与位置
+          </button>
+        </div>
+        <div class="moment-compose-actions">
+          <label class="moment-compose-visibility">
+            <Icon name="eye" size={15} />
+            <select name="visible" aria-label="可见范围">
+              <option value="PUBLIC">公开可见</option>
+              <option value="PRIVATE">仅自己可见</option>
+            </select>
+            <Icon name="chevronDown" size={13} />
+          </label>
+          <button class="moment-compose-submit" type="submit">发布</button>
+        </div>
+      </div>
+
+      <MomentTagPicker />
+
+      <div
+        id="moment-composer-moods"
+        class="moment-compose-options moment-compose-moods"
+        role="group"
+        aria-label="选择心情"
+        data-compose-panel
+        hidden
+      >
+        {
+          moods.map(([emoji, label]) => (
+            <button
+              class="moment-compose-mood"
+              type="button"
+              data-compose-mood={`${emoji} ${label}`}
+              aria-pressed="false"
+            >
+              <span aria-hidden="true">{emoji}</span>
+              {label}
+            </button>
+          ))
+        }
+      </div>
+
+      <div
+        id="moment-composer-weather"
+        class="moment-compose-options"
+        data-compose-panel
+        hidden
+      >
+        <div class="moment-compose-weather-fields">
+          <label>
+            <span>天气</span>
+            <input
+              class="moment-compose-control"
+              name="weather"
+              type="text"
+              maxlength="100"
+              placeholder="晴 · 22°C"
+            />
+          </label>
+          <label>
+            <span>位置</span>
+            <input
+              class="moment-compose-control"
+              name="location"
+              type="text"
+              maxlength="100"
+              placeholder="城市或地区"
+            />
+          </label>
+          <button
+            type="button"
+            class="moment-compose-tool moment-compose-locate"
+            data-compose-locate
+            aria-label="自动定位并填写位置和天气"
+          >
+            <Icon name="mapPin" size={15} />
+            自动定位
+          </button>
+        </div>
+        <p class="moment-compose-context-status" role="status">
+          <span data-compose-location-message></span>
+          <a
+            href="https://open-meteo.com/en/licence"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="moment-weather-credit"
+            data-compose-credit
+            hidden>Open-Meteo</a
+          >
+        </p>
+      </div>
+    </fieldset>
+
+    <p class="moment-compose-message" data-compose-message role="status"></p>
+  </form>
+</section>

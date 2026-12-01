@@ -16,6 +16,7 @@ import { initTooltip } from "./tooltip";
 import { initMoteGlobal, initMotePage } from "./mote";
 import { initFootprints, recordCurrentVisit } from "./footprints";
 import { initUserMenu } from "./user";
+import { initMusicPlayer } from "./music-player";
 import { initSwup } from "./swup";
 import { animatePageEnter } from "./animation/mote-motion";
 
@@ -30,6 +31,7 @@ export function initSite() {
   initMoteGlobal();
   initFootprints();
   initUserMenu();
+  const music = initMusicPlayer();
   const imageCursor = initImageCursor();
   const tooltip = initTooltip();
 
@@ -44,6 +46,7 @@ export function initSite() {
   const teardownPage = () => {
     imageCursor?.hide();
     tooltip?.hide();
+    music?.close();
     cleanups.forEach((fn) => fn());
     cleanups = [];
   };

@@ -110,7 +110,7 @@ spec:
           name: page_transition
           label: 无刷新平滑切页（Swup）
           value: true
-          help: 切页时顶栏与雨声白噪音保持不断流。
+          help: 切页时顶栏、音乐播放器与雨声白噪音会保留。
         - $formkit: switch
           name: show_login
           label: 顶栏显示登录与足迹入口
@@ -121,6 +121,115 @@ spec:
           label: 移动端启用底部 TabControl 导航栏
           value: true
           help: 在手机端（≤720px）非文章页底部展示悬浮毛玻璃 TabBar（最多 4 个主导航 + 更多抽屉，支持子菜单上拉浮层）；关闭则恢复顶栏汉堡菜单。
+
+    - group: music
+      label: 音乐播放器
+      formSchema:
+        - $formkit: switch
+          name: enabled
+          id: music_enabled
+          label: 在导航栏显示音乐播放器
+          value: false
+        - $formkit: select
+          if: "$get(music_enabled).value === true"
+          name: source
+          id: music_source
+          label: 歌单来源
+          value: list
+          options:
+            - label: 手动添加
+              value: list
+            - label: 在线音乐（Meting）
+              value: meting
+        - $formkit: array
+          if: "$get(music_enabled).value === true && $get(music_source).value === 'list'"
+          name: tracks
+          label: 歌单
+          value: []
+          itemLabels:
+            - type: text
+              label: $value.title
+            - type: text
+              label: $value.artist
+          children:
+            - $formkit: text
+              name: title
+              label: 歌名
+              validation: required
+            - $formkit: text
+              name: artist
+              label: 歌手
+              value: ""
+            - $formkit: attachment
+              name: url
+              label: 音频文件
+              validation: required
+              help: 选择 Halo 附件或填写音频直链，例如 MP3。
+            - $formkit: attachment
+              name: cover
+              label: 封面（可选）
+              value: ""
+              accepts:
+                - "image/*"
+            - $formkit: attachment
+              name: lrc
+              label: LRC 歌词文件（可选）
+              value: ""
+        - $formkit: text
+          if: "$get(music_enabled).value === true && $get(music_source).value === 'meting'"
+          name: resource_id
+          label: 资源 ID / 搜索关键词
+          value: ""
+          help: 歌单、单曲和歌手填写对应 ID，搜索填写关键词。
+        - $formkit: select
+          if: "$get(music_enabled).value === true && $get(music_source).value === 'meting'"
+          name: server
+          label: 音乐平台
+          value: netease
+          options:
+            - label: 网易云音乐
+              value: netease
+            - label: QQ 音乐
+              value: tencent
+            - label: 酷狗音乐
+              value: kugou
+            - label: 酷我音乐
+              value: kuwo
+        - $formkit: select
+          if: "$get(music_enabled).value === true && $get(music_source).value === 'meting'"
+          name: type
+          label: 资源类型
+          value: playlist
+          help: 可用类型以所填 Meting 接口为准，接口需返回歌曲列表。
+          options:
+            - label: 歌单
+              value: playlist
+            - label: 单曲
+              value: song
+            - label: 歌手
+              value: artist
+            - label: 搜索
+              value: search
+        - $formkit: text
+          if: "$get(music_enabled).value === true && $get(music_source).value === 'meting'"
+          name: api
+          label: Meting 接口地址
+          value: https://api.injahow.cn/meting/
+          help: 可替换成自建接口。跨域接口需允许站点发起 CORS 请求。
+        - $formkit: text
+          if: "$get(music_enabled).value === true && $get(music_source).value === 'meting'"
+          name: params
+          label: 额外查询参数（可选）
+          value: ""
+          placeholder: "limit=30"
+          help: 使用 key=value&key2=value2 格式。平台、资源类型和 ID 以上方设置为准。
+        - $formkit: number
+          if: "$get(music_enabled).value === true"
+          name: volume
+          label: 默认音量
+          value: 60
+          min: 0
+          max: 100
 
     - group: home
       label: 首页与首屏

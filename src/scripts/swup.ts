@@ -369,8 +369,8 @@ export function initSwup(onMountPage: () => void, onTeardownPage: () => void) {
     navProgress.done();
   });
 
-  setNavigator((url) => {
-    void swup.navigate(url);
+  setNavigator((url, options) => {
+    void swup.navigate(url, options?.refresh ? { cache: { read: false } } : undefined);
   });
 
   // Pointerdown head-start (~80-150ms before click completes on desktop & hybrid devices)
