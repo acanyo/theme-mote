@@ -5,11 +5,17 @@ import {
   type AdaptivePalette,
 } from "./image-palette";
 
-export function bindMusicArtwork(panel: HTMLElement, cover: HTMLImageElement) {
+export function bindMusicArtwork(
+  panel: HTMLElement,
+  cover: HTMLImageElement,
+  mirrors: { targets?: HTMLElement[]; cover?: HTMLImageElement | null } = {},
+) {
   const palettes = new Map<
     string,
     { result: Promise<AdaptivePalette | null>; color?: AdaptivePalette | null }
   >();
+  const paletteTargets = [panel, ...(mirrors.targets ?? [])];
+  const miniCover = mirrors.cover ?? null;
   let coverUrl = "";
   let requestToken = 0;
 
@@ -20,15 +26,21 @@ export function bindMusicArtwork(panel: HTMLElement, cover: HTMLImageElement) {
       ["--music-secondary-light", palette?.secondaryLight],
       ["--music-secondary-dark", palette?.secondaryDark],
     ] as const;
-    for (const [property, color] of colors) {
-      if (color) panel.style.setProperty(property, color);
-      else panel.style.removeProperty(property);
+    for (const target of paletteTargets) {
+      for (const [property, color] of colors) {
+        if (color) target.style.setProperty(property, color);
+        else target.style.removeProperty(property);
+      }
     }
   }
 
   function handleLoaded(token: number) {
     if (token !== requestToken || !coverUrl || !cover.naturalWidth) return;
     cover.hidden = false;
+    if (miniCover) {
+      miniCover.src = cover.currentSrc || coverUrl;
+      miniCover.hidden = false;
+    }
 
     const paletteUrl = cover.currentSrc || coverUrl;
     let entry = palettes.get(paletteUrl);
@@ -58,6 +70,10 @@ export function bindMusicArtwork(panel: HTMLElement, cover: HTMLImageElement) {
 
   cover.addEventListener("error", () => {
     cover.hidden = true;
+    if (miniCover) {
+      miniCover.hidden = true;
+      miniCover.removeAttribute("src");
+    }
     applyPalette(null);
   });
 
@@ -66,6 +82,10 @@ export function bindMusicArtwork(panel: HTMLElement, cover: HTMLImageElement) {
     coverUrl = url;
     const token = ++requestToken;
     cover.hidden = true;
+    if (miniCover) {
+      miniCover.hidden = true;
+      if (!url) miniCover.removeAttribute("src");
+    }
     applyPalette(palettes.get(url)?.color ?? null);
     if (url) {
       cover.src = url;

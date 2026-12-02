@@ -44,14 +44,16 @@ const resolvedTitleExpr = titlePrefixExpr
   data-scheme-default="light"
   data-excerpt-default="false"
   data-ambient-bg="home"
+  data-circadian="true"
+  data-circadian-default="true"
   data-image-cursor="viewfinder"
   data-cover-palette="true"
   data-lightbox-enabled="true"
   data-code-copy="true"
   th:lang="${site.language ?: 'zh-CN'}"
-  th:with="primaryColor = ${theme.config.basic?.primary_color ?: theme.config.style?.primary_color}, secondaryColor = ${theme.config.basic?.secondary_color ?: theme.config.style?.secondary_color}, schemeDefault = ${theme.config.basic?.color_scheme ?: theme.config.style?.color_scheme ?: 'light'}, ambientBg = ${theme.config.basic?.ambient_bg ?: theme.config.style?.ambient_bg ?: 'home'}, imageCursor = ${theme.config.basic?.image_cursor ?: 'viewfinder'}, imgLoadingSrc = ${theme.config.basic?.image_loading_placeholder ?: ''}, imgErrorSrc = ${theme.config.basic?.image_error_placeholder ?: ''}, pageTrans = ${theme.config.basic?.page_transition != null ? theme.config.basic.page_transition : (theme.config.motion?.page_transition != false)}"
+  th:with="primaryColor = ${theme.config.basic?.primary_color ?: theme.config.style?.primary_color}, secondaryColor = ${theme.config.basic?.secondary_color ?: theme.config.style?.secondary_color}, schemeDefault = ${theme.config.basic?.color_scheme ?: theme.config.style?.color_scheme ?: 'light'}, ambientBg = ${theme.config.basic?.ambient_bg ?: theme.config.style?.ambient_bg ?: 'home'}, circadianDefault = ${theme.config.basic?.circadian_light != false}, imageCursor = ${theme.config.basic?.image_cursor ?: 'viewfinder'}, imgLoadingSrc = ${theme.config.basic?.image_loading_placeholder ?: ''}, imgErrorSrc = ${theme.config.basic?.image_error_placeholder ?: ''}, pageTrans = ${theme.config.basic?.page_transition != null ? theme.config.basic.page_transition : (theme.config.motion?.page_transition != false)}"
   th:style="|${not #strings.isEmpty(primaryColor) ? '--theme-primary:' + primaryColor + ';' : ''}${not #strings.isEmpty(secondaryColor) ? '--theme-secondary:' + secondaryColor + ';' : ''}|"
-  th:attr="data-palette='custom',data-palette-default='custom',data-scheme-default=${schemeDefault},data-ambient-bg=${ambientBg},data-image-cursor=${imageCursor},data-cover-palette=${theme.config.basic?.cover_palette != false},data-cover-palette-api=${theme.config.basic?.cover_palette_api ?: ''},data-has-loading-placeholder=${not #strings.isEmpty(imgLoadingSrc)},data-loading-placeholder-src=${imgLoadingSrc},data-img-error-src=${imgErrorSrc},data-lightbox-enabled=${theme.config.post?.enable_lightbox != false},data-code-copy=${theme.config.post?.enable_code_copy != false},data-excerpt-default=${theme.config.home?.show_excerpt_default == true},data-motion-site=${theme.config.motion?.enabled != false},data-page-transition=${pageTrans},data-mobile-tabbar=${theme.config.basic?.mobile_tabbar != false}"
+  th:attr="data-palette='custom',data-palette-default='custom',data-scheme-default=${schemeDefault},data-ambient-bg=${ambientBg},data-circadian=${circadianDefault},data-circadian-default=${circadianDefault},data-image-cursor=${imageCursor},data-cover-palette=${theme.config.basic?.cover_palette != false},data-cover-palette-api=${theme.config.basic?.cover_palette_api ?: ''},data-has-loading-placeholder=${not #strings.isEmpty(imgLoadingSrc)},data-loading-placeholder-src=${imgLoadingSrc},data-img-error-src=${imgErrorSrc},data-lightbox-enabled=${theme.config.post?.enable_lightbox != false},data-code-copy=${theme.config.post?.enable_code_copy != false},data-excerpt-default=${theme.config.home?.show_excerpt_default == true},data-motion-site=${theme.config.motion?.enabled != false},data-page-transition=${pageTrans},data-mobile-tabbar=${theme.config.basic?.mobile_tabbar != false}"
   {...htmlAttrs}
 >
   <head>
@@ -92,7 +94,20 @@ const resolvedTitleExpr = titlePrefixExpr
           const proseSize = localStorage.getItem("mote-prose-size");
           if (proseSize === "sm" || proseSize === "md" || proseSize === "lg")
             root.dataset.proseSize = proseSize;
+          const circadian = localStorage.getItem("mote-circadian");
+          if (circadian === "true" || circadian === "false")
+            root.dataset.circadian = circadian;
         } catch {}
+
+        const hour = new Date().getHours();
+        root.dataset.dayphase =
+          hour >= 5 && hour < 9
+            ? "dawn"
+            : hour >= 9 && hour < 17
+              ? "day"
+              : hour >= 17 && hour < 20
+                ? "dusk"
+                : "night";
 
         const scheme = storedScheme || root.dataset.schemeDefault || "light";
         const dark =

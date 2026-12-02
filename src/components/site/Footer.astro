@@ -1,42 +1,70 @@
 ---
 import Icon from "../common/Icon.astro";
+import { AVATAR } from "../../lib/expressions";
 import "../../styles/footer.css";
 ---
 
 <footer
   class="site-footer wrap"
-  th:with="brandTitle = ${theme.config.basic?.title ?: theme.config.home?.title ?: site.title ?: 'Mote'}, since = ${#strings.trim(theme.config.footer?.since ?: theme.config.sidebar?.since ?: '')}, socials = ${not #lists.isEmpty(theme.config.footer?.socials) ? theme.config.footer.socials : theme.config.home?.socials}, icp = ${#strings.trim(theme.config.footer?.icp ?: '')}, policeIcp = ${#strings.trim(theme.config.footer?.police_icp ?: '')}, note = ${#strings.trim(theme.config.footer?.note ?: '')}, showRandom = ${theme.config.footer?.show_random == true}, showPowered = ${theme.config.footer?.show_powered_by != false}, hasLegal = ${not #strings.isEmpty(icp) or not #strings.isEmpty(policeIcp)}, hasMetaRow = ${hasLegal or showPowered}"
+  th:with={`avatar = \${${AVATAR}}, brandTitle = \${theme.config.basic?.title ?: theme.config.home?.title ?: site.title ?: 'Mote'}, subtitle = \${#strings.trim(site.subtitle ?: '')}, since = \${#strings.trim(theme.config.footer?.since ?: theme.config.sidebar?.since ?: '')}, socials = \${not #lists.isEmpty(theme.config.footer?.socials) ? theme.config.footer.socials : theme.config.home?.socials}, icp = \${#strings.trim(theme.config.footer?.icp ?: '')}, policeIcp = \${#strings.trim(theme.config.footer?.police_icp ?: '')}, note = \${#strings.trim(theme.config.footer?.note ?: '')}, showRandom = \${theme.config.footer?.show_random == true}, showPowered = \${theme.config.footer?.show_powered_by != false}, hasSocials = \${not #lists.isEmpty(socials)}, hasFeed = \${pluginFinder.available('PluginFeed')}, hasSitemap = \${pluginFinder.available('PluginSitemap')}, hasUtils = \${showRandom or hasFeed or hasSitemap}, hasLinksBar = \${hasSocials or hasUtils}`}
 >
-  <div class="footer-main">
+  <div class="footer-top">
     <div class="footer-identity">
-      <span class="footer-copyright">
-        © <span class="num" th:text="${#temporals.year(#temporals.createNow())}">2026</span>
-        <span class="footer-brand" th:text="${brandTitle}">Mote</span>
-      </span>
-      <span
-        class="footer-sep"
-        aria-hidden="true"
-        th:if="${not #strings.isEmpty(since)}">·</span
-      >
-      <span class="footer-since" th:if="${not #strings.isEmpty(since)}">
-        运行第 <span class="num" th:attr="data-since=${since}">—</span> 天
-      </span>
+      <div class="footer-brand-row">
+        <a
+          class="footer-brand-link"
+          href="/"
+          th:href="@{/}"
+          th:attr="aria-label=|${brandTitle} · 首页|"
+        >
+          <img
+            class="footer-avatar"
+            th:if="${not #strings.isEmpty(avatar)}"
+            th:src="${avatar}"
+            width="22"
+            height="22"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            data-img-placeholder-ignore
+          />
+          <span class="footer-brand" th:text="${brandTitle}">Mote</span>
+        </a>
+        <span class="footer-uptime" th:if="${not #strings.isEmpty(since)}">
+          <span class="footer-uptime-dot" aria-hidden="true"></span>
+          <span>
+            运行第 <strong class="num" th:attr="data-since=${since}">—</strong> 天
+          </span>
+        </span>
+      </div>
+
+      <div
+        class="footer-note"
+        th:if="${not #strings.isEmpty(note)}"
+        th:utext="${note}"
+      ></div>
+      <p
+        class="footer-tagline"
+        th:if="${#strings.isEmpty(note) and not #strings.isEmpty(subtitle)}"
+        th:text="${subtitle}"
+      ></p>
     </div>
 
-    <nav class="footer-nav" aria-label="页脚链接">
-      <button
-        type="button"
-        class="footer-link"
-        data-random-trigger
-        th:if="${showRandom}"
-      >
-        <span class="footer-link-icon" aria-hidden="true">
-          <Icon name="shuffle" size={13} />
-        </span>
-        <span>随机读一篇</span>
-      </button>
+    <button
+      type="button"
+      class="footer-top-btn"
+      data-scroll-top
+      aria-label="回到顶部"
+    >
+      <span>顶部</span>
+      <Icon name="arrowUp" size={12} />
+    </button>
+  </div>
+
+  <nav class="footer-dock" aria-label="页脚链接" th:if="${hasLinksBar}">
+    <div class="footer-socials" th:if="${hasSocials}">
       <a
-        class="footer-link"
+        class="footer-chip"
         th:each="social : ${socials}"
         th:href="${social.url}"
         target="_blank"
@@ -51,46 +79,46 @@ import "../../styles/footer.css";
         ></span>
         <span th:text="${social.name}">社交</span>
       </a>
-      <a
-        class="footer-link"
-        href="/feed.xml"
-        th:if="${pluginFinder.available('PluginFeed')}"
+    </div>
+
+    <div class="footer-utils" th:if="${hasUtils}">
+      <button
+        type="button"
+        class="footer-util"
+        data-random-trigger
+        th:if="${showRandom}"
       >
+        <span class="footer-link-icon" aria-hidden="true">
+          <Icon name="shuffle" size={13} />
+        </span>
+        <span>随机读一篇</span>
+      </button>
+      <a class="footer-util" href="/feed.xml" th:if="${hasFeed}">
         <span class="footer-link-icon" aria-hidden="true">
           <Icon name="rss" size={13} />
         </span>
         <span>RSS</span>
       </a>
-      <a
-        class="footer-link"
-        href="/sitemap.xml"
-        th:if="${pluginFinder.available('PluginSitemap')}"
-      >
+      <a class="footer-util" href="/sitemap.xml" th:if="${hasSitemap}">
         <span class="footer-link-icon" aria-hidden="true">
           <Icon name="sitemap" size={13} />
         </span>
         <span>Sitemap</span>
       </a>
-      <button
-        type="button"
-        class="footer-top-btn"
-        data-scroll-top
-        data-tip="回到顶部"
-        aria-label="回到顶部"
+    </div>
+  </nav>
+
+  <div class="footer-bottom">
+    <div class="footer-colophon">
+      <span class="footer-copyright">
+        © <span class="num" th:text="${#temporals.year(#temporals.createNow())}">2026</span>
+        <span th:text="${brandTitle}">Mote</span>
+      </span>
+      <span
+        class="footer-sep"
+        aria-hidden="true"
+        th:if="${not #strings.isEmpty(icp)}">·</span
       >
-        <Icon name="arrowUp" size={13} />
-      </button>
-    </nav>
-  </div>
-
-  <div
-    class="footer-note"
-    th:if="${not #strings.isEmpty(note)}"
-    th:utext="${note}"
-  ></div>
-
-  <div class="footer-meta" th:if="${hasMetaRow}">
-    <div class="footer-legal" th:if="${hasLegal}">
       <a
         class="footer-legal-link"
         href="https://beian.miit.gov.cn/"
@@ -103,8 +131,7 @@ import "../../styles/footer.css";
       <span
         class="footer-sep"
         aria-hidden="true"
-        th:if="${not #strings.isEmpty(icp) and not #strings.isEmpty(policeIcp)}"
-        >·</span
+        th:if="${not #strings.isEmpty(policeIcp)}">·</span
       >
       <a
         class="footer-legal-link"
@@ -118,7 +145,7 @@ import "../../styles/footer.css";
     </div>
 
     <div class="footer-credit" th:if="${showPowered}">
-      Powered by
+      <span>Powered by</span>
       <a href="https://www.halo.run" target="_blank" rel="noopener">Halo</a>
       <span class="footer-sep" aria-hidden="true">·</span>
       <a

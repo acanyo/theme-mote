@@ -51,7 +51,7 @@ function normalizeTracks(entries: unknown[], base: string): MusicTrack[] {
     const url = webUrl(fields.url, base);
     if (!url) continue;
 
-    const lyrics = text(fields.lrc);
+    const lyrics = text(fields.lrc) || text(fields.lyrics);
     tracks.push({
       title: text(fields.name) || text(fields.title) || "未命名歌曲",
       artist: text(fields.artist) || text(fields.author),
@@ -327,7 +327,7 @@ export async function fetchLyrics(
   let lrc = value;
   if (lrc.search(LRC_TAG) < 0) {
     const response = await fetch(value, { signal });
-    if (!response.ok) return [];
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
     lrc = await response.text();
   }
 
@@ -342,10 +342,12 @@ export async function fetchLyrics(
     }
   }
   const sorted = lyrics.sort((a, b) => a.at - b.at);
-  lyricCache.set(value, sorted);
-  if (lyricCache.size > 64) {
-    const oldest = lyricCache.keys().next().value;
-    if (oldest) lyricCache.delete(oldest);
+  if (sorted.length) {
+    lyricCache.set(value, sorted);
+    if (lyricCache.size > 64) {
+      const oldest = lyricCache.keys().next().value;
+      if (oldest) lyricCache.delete(oldest);
+    }
   }
   return sorted;
 }

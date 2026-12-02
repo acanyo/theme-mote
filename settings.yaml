@@ -52,6 +52,8 @@ spec:
           placeholder: "?imageAve"
           help: 留空默认本地 Canvas 自动取色；若使用外链图床未开跨域，可填七牛/OSS/COS 主色参数（如 ?imageAve 或 ?x-oss-process=image/average-hue）。
         - $formkit: radio
+          key: basic_ambient_bg
+          id: basic_ambient_bg
           name: ambient_bg
           label: 桌面留白窗光背景
           value: home
@@ -62,6 +64,14 @@ spec:
               value: all
             - label: 关闭
               value: none
+        - $formkit: switch
+          key: basic_circadian_light
+          id: basic_circadian_light
+          if: "$get(basic_ambient_bg).value !== 'none'"
+          name: circadian_light
+          label: 昼夜光影微调（窗光随本地时段变化）
+          value: true
+          help: 根据访客本地时间（晨曦 / 午后 / 日落 / 深夜）柔和微调四角漫射窗光色温，不改变正文与强调色；访客可在阅读偏好中随时开关。
         - $formkit: toggle
           name: image_cursor
           label: 图片悬停光标样式
@@ -258,6 +268,14 @@ spec:
           value: 60
           min: 0
           max: 100
+        - $formkit: switch
+          key: music_floating_lyric
+          id: music_floating_lyric
+          if: "$get(music_enabled).value === true"
+          name: floating_lyric
+          label: 播放时显示左下角悬浮歌词微条
+          value: true
+          help: 关闭播放面板后，在页面角落以极简毛玻璃微条静默展示当前单行歌词（访客可在播放器内一键开关）。
 
     - group: home
       label: 首页与首屏

@@ -583,7 +583,8 @@ html.dark .music-footer {
 }
 
 .music-queue-toggle[aria-expanded="true"],
-.music-panel:is([data-mode="one"], [data-mode="shuffle"]) .music-mode {
+.music-panel:is([data-mode="one"], [data-mode="shuffle"]) .music-mode,
+.music-lyric-toggle[aria-pressed="true"] {
   color: var(--music-tone);
   background: var(--music-touch);
 }
@@ -597,10 +598,17 @@ html.dark .music-footer {
   transform: rotate(180deg);
 }
 
-.music-mode {
+.music-mode,
+.music-lyric-toggle {
   width: 28px;
   height: 28px;
   color: var(--ink-3);
+}
+
+.music-lyric-toggle {
+  font-size: 11.5px;
+  font-weight: 560;
+  line-height: 1;
 }
 
 .music-volume {
@@ -722,6 +730,177 @@ html.dark .music-footer {
   color: var(--music-tone);
 }
 
+/* ==========================================================================
+   Floating Single-Line Lyric Micro-Capsule (persists across Swup visits)
+   ========================================================================== */
+.music-float-bar {
+  --music-default-tone: var(--accent);
+  --music-primary: light-dark(
+    var(--music-primary-light, var(--music-default-tone)),
+    var(--music-primary-dark, var(--music-default-tone))
+  );
+  --music-tone: color-mix(in srgb, var(--music-primary) 86%, var(--ink));
+  --music-touch: color-mix(in srgb, var(--music-primary) 10%, transparent);
+
+  position: fixed;
+  left: 20px;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 160;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  max-width: min(376px, calc(100vw - 40px));
+  padding: 4px 5px 4px 5px;
+  border-radius: 999px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  border: 1px solid color-mix(in srgb, var(--music-primary) 15%, rgba(15, 23, 42, 0.08));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    0 12px 30px -12px rgba(15, 23, 42, 0.16),
+    0 2px 6px -1px rgba(15, 23, 42, 0.05);
+}
+
+html.dark .music-float-bar {
+  background: rgba(24, 26, 30, 0.88);
+  border-color: color-mix(in srgb, var(--music-primary) 22%, rgba(255, 255, 255, 0.1));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 14px 36px -10px rgba(0, 0, 0, 0.62);
+}
+
+.music-float-bar[hidden],
+.music-float-bar [hidden] {
+  display: none;
+}
+
+.music-float-bar[hidden] {
+  pointer-events: none;
+}
+
+.music-float-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px 0 1px;
+  border-radius: 999px;
+  text-align: left;
+}
+
+.music-float-disc {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  color: var(--music-tone);
+  background: var(--music-touch);
+  border: 1px solid color-mix(in srgb, var(--music-primary) 22%, transparent);
+}
+
+.music-float-disc .music-meter {
+  height: 10px;
+}
+
+.music-float-disc img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.music-float-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 480;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+
+.music-float-text[data-fallback="true"] {
+  color: var(--ink-2);
+}
+
+.music-float-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  color: var(--ink-3);
+  transition:
+    color var(--dur-quick) ease,
+    background-color var(--dur-quick) ease,
+    transform var(--dur-quick) var(--ease-out);
+}
+
+.music-float-btn:hover {
+  color: var(--ink);
+  background: var(--hover-soft);
+}
+
+.music-float-btn:active {
+  transform: scale(0.92);
+}
+
+.music-float-play-icon {
+  margin-inline-start: 1px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.music-float-pause-icon {
+  stroke-width: 2.6;
+}
+
+.music-float-pause-icon,
+.music-float-bar[data-can-pause] .music-float-play-icon {
+  display: none;
+}
+
+.music-float-bar[data-can-pause] .music-float-pause-icon {
+  display: block;
+}
+
+@media (max-width: 720px) {
+  .music-float-bar {
+    left: 14px;
+    bottom: max(16px, calc(10px + env(safe-area-inset-bottom)));
+    height: 34px;
+    max-width: calc(100vw - 116px);
+  }
+
+  html[data-mobile-tabbar="true"]
+    body:not([data-page="post"])
+    .music-float-bar {
+    bottom: max(68px, calc(64px + env(safe-area-inset-bottom)));
+  }
+
+  .music-float-disc {
+    width: 22px;
+    height: 22px;
+  }
+
+  .music-float-text {
+    font-size: 12px;
+  }
+}
+
 @media (max-width: 480px) {
   .music-panel {
     inset-inline: 0;
@@ -766,6 +945,26 @@ html.dark .music-footer {
       }
     }
 
+    .music-float-bar {
+      transition:
+        opacity 220ms ease,
+        transform 300ms var(--ease-out),
+        border-color 240ms ease,
+        display 240ms allow-discrete;
+    }
+
+    .music-float-bar[hidden] {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+
+    @starting-style {
+      .music-float-bar:not([hidden]) {
+        opacity: 0;
+        transform: translateY(10px) scale(0.95);
+      }
+    }
+
     .music-record,
     .music-queue-chevron {
       transition: transform 330ms var(--ease-out);
@@ -776,6 +975,14 @@ html.dark .music-footer {
     }
 
     .music-panel[data-playing] .music-record::before {
+      animation-play-state: running;
+    }
+
+    .music-float-disc img {
+      animation: music-record-spin 11s linear infinite paused;
+    }
+
+    .music-float-bar[data-playing] .music-float-disc img {
       animation-play-state: running;
     }
 
@@ -795,7 +1002,9 @@ html.dark .music-footer {
       animation: music-cover-in 290ms var(--ease-out) both;
     }
 
-    :is(.music-toggle, .music-panel)[data-playing] .music-meter i {
+    :is(.music-toggle, .music-panel, .music-float-bar)[data-playing]
+      .music-meter
+      i {
       animation: music-meter 640ms ease-in-out infinite alternate;
       animation-delay: var(--music-delay, 0ms);
     }

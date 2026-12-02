@@ -2,6 +2,7 @@ export function bindMusicPanel(
   panel: HTMLElement,
   toggles: HTMLButtonElement[],
   onOpen: () => void,
+  onVisibilityChange?: (isOpen: boolean) => void,
 ) {
   const dismiss = panel.querySelector<HTMLButtonElement>("[data-music-close]")!;
   let opener: HTMLButtonElement | undefined;
@@ -29,6 +30,20 @@ export function bindMusicPanel(
     panel.style.setProperty("--music-origin", `${Math.round(anchor)}px`);
   }
 
+  function open(trigger?: HTMLButtonElement) {
+    if (!panel.hidden) return;
+    const anchor = trigger ?? visibleToggle() ?? toggles[0];
+    opener = anchor;
+    panel.hidden = false;
+    panel.inert = false;
+    if (anchor) position(anchor);
+    for (const toggle of toggles)
+      toggle.setAttribute("aria-expanded", "true");
+    dismiss.focus({ preventScroll: true });
+    onOpen();
+    onVisibilityChange?.(true);
+  }
+
   function close(restoreFocus = false) {
     if (panel.hidden) return;
     panel.inert = true;
@@ -36,6 +51,7 @@ export function bindMusicPanel(
     for (const button of toggles) button.setAttribute("aria-expanded", "false");
     if (restoreFocus) visibleToggle()?.focus({ preventScroll: true });
     opener = undefined;
+    onVisibilityChange?.(false);
   }
 
   for (const button of toggles) {
@@ -44,14 +60,7 @@ export function bindMusicPanel(
         close(true);
         return;
       }
-      opener = button;
-      panel.hidden = false;
-      panel.inert = false;
-      position(button);
-      for (const toggle of toggles)
-        toggle.setAttribute("aria-expanded", "true");
-      dismiss.focus({ preventScroll: true });
-      onOpen();
+      open(button);
     });
   }
 
@@ -91,5 +100,5 @@ export function bindMusicPanel(
   window.addEventListener("resize", schedulePosition);
   window.addEventListener("scroll", schedulePosition, { passive: true });
 
-  return { close };
+  return { open, close };
 }

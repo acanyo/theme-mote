@@ -8,17 +8,17 @@ const progressBars = [
 ];
 ---
 
-<section
-  id="site-music"
-  class="music-panel"
-  role="dialog"
-  aria-labelledby="site-music-title"
-  data-music-panel
-  hidden
-  inert
-  th:if="${theme.config.music?.enabled == true}"
-  th:attr="data-source=${theme.config.music?.source ?: 'list'},data-resource=${theme.config.music?.resource_id},data-server=${theme.config.music?.server ?: 'netease'},data-type=${theme.config.music?.type ?: 'playlist'},data-api=${theme.config.music?.api ?: 'https://api.injahow.cn/meting/'},data-params=${theme.config.music?.params},data-volume=${theme.config.music?.volume ?: 60}"
->
+<th:block th:if="${theme.config.music?.enabled == true}">
+  <section
+    id="site-music"
+    class="music-panel"
+    role="dialog"
+    aria-labelledby="site-music-title"
+    data-music-panel
+    hidden
+    inert
+    th:attr="data-source=${theme.config.music?.source ?: 'list'},data-resource=${theme.config.music?.resource_id},data-server=${theme.config.music?.server ?: 'netease'},data-type=${theme.config.music?.type ?: 'playlist'},data-api=${theme.config.music?.api ?: 'https://api.injahow.cn/meting/'},data-params=${theme.config.music?.params},data-volume=${theme.config.music?.volume ?: 60},data-floating-lyric=${theme.config.music?.floating_lyric != false}"
+  >
   <template
     data-music-settings
     th:if="${theme.config.music?.source != 'meting'}"
@@ -155,6 +155,16 @@ const progressBars = [
         <Icon name="repeatOne" size={15} class="music-mode-one" />
         <Icon name="shuffle" size={15} class="music-mode-shuffle" />
       </button>
+      <button
+        type="button"
+        class="music-button music-lyric-toggle"
+        data-music-lyric-toggle
+        aria-pressed="true"
+        data-tip="悬浮歌词：已开启"
+        aria-label="切换悬浮歌词"
+      >
+        <span aria-hidden="true">词</span>
+      </button>
       <label class="music-volume">
         <Icon name="volume" size={14} />
         <input
@@ -184,4 +194,51 @@ const progressBars = [
     </ol>
   </div>
   <audio data-music-audio preload="none"></audio>
-</section>
+  </section>
+
+  <div
+    class="music-float-bar"
+    data-music-float
+    role="region"
+    aria-label="悬浮歌词"
+    hidden
+  >
+    <button
+      type="button"
+      class="music-float-main"
+      data-music-float-open
+      aria-label="展开音乐播放器"
+    >
+      <span class="music-float-disc" aria-hidden="true">
+        <span class="music-meter"><i></i><i></i><i></i></span>
+        <img
+          data-music-float-cover
+          data-img-placeholder-ignore
+          alt=""
+          decoding="async"
+          hidden
+        />
+      </span>
+      <span class="music-float-text" data-music-float-text></span>
+    </button>
+    <button
+      type="button"
+      class="music-float-btn"
+      data-music-float-play
+      aria-label="暂停"
+      data-tip="暂停"
+    >
+      <Icon name="play" size={11} class="music-float-play-icon" />
+      <Icon name="pause" size={11} class="music-float-pause-icon" />
+    </button>
+    <button
+      type="button"
+      class="music-float-btn music-float-hide"
+      data-music-float-close
+      aria-label="隐藏悬浮歌词"
+      data-tip="隐藏悬浮歌词"
+    >
+      <Icon name="close" size={11} />
+    </button>
+  </div>
+</th:block>

@@ -1,6 +1,7 @@
 import { bindMusicArtwork } from "./music-artwork";
 import { bindMusicPanel } from "./music-panel";
 import { motionAllowed, onMotionChange } from "./motion";
+import { toast } from "./toast";
 import {
   MetingError,
   fetchLyrics,
@@ -23,8 +24,15 @@ function isSaveData(): boolean {
   return Boolean(conn?.saveData);
 }
 
-function readPreferences(defaultVolume?: string) {
-  let stored: { volume?: unknown; mode?: unknown } | null = null;
+function readPreferences(
+  defaultVolume?: string,
+  defaultFloatingLyric?: boolean,
+) {
+  let stored: {
+    volume?: unknown;
+    mode?: unknown;
+    floatingLyric?: unknown;
+  } | null = null;
   try {
     stored = JSON.parse(localStorage.getItem(PREFERENCES_KEY) ?? "null");
   } catch {
@@ -37,6 +45,10 @@ function readPreferences(defaultVolume?: string) {
   return {
     volume: Number.isFinite(volume) ? Math.min(100, Math.max(0, volume)) : 60,
     mode: MODES.find((option) => option === stored?.mode) ?? "list",
+    floatingLyric:
+      typeof stored?.floatingLyric === "boolean"
+        ? stored.floatingLyric
+        : (defaultFloatingLyric ?? true),
   };
 }
 
@@ -75,7 +87,26 @@ export function initMusicPlayer() {
   let activeAudio = audioA;
   let standbyAudio = audioB;
 
-  const showArtwork = bindMusicArtwork(panel, get<HTMLImageElement>("cover"));
+  const floatBar = document.querySelector<HTMLElement>("[data-music-float]");
+  const floatCover =
+    floatBar?.querySelector<HTMLImageElement>("[data-music-float-cover]") ??
+    null;
+  const floatText =
+    floatBar?.querySelector<HTMLElement>("[data-music-float-text]") ?? null;
+  const floatOpen =
+    floatBar?.querySelector<HTMLButtonElement>("[data-music-float-open]") ??
+    null;
+  const floatPlay =
+    floatBar?.querySelector<HTMLButtonElement>("[data-music-float-play]") ??
+    null;
+  const floatClose =
+    floatBar?.querySelector<HTMLButtonElement>("[data-music-float-close]") ??
+    null;
+
+  const showArtwork = bindMusicArtwork(panel, get<HTMLImageElement>("cover"), {
+    targets: floatBar ? [floatBar] : [],
+    cover: floatCover,
+  });
   const ui = {
     info: get("info"),
     state: get("state"),
@@ -87,6 +118,9 @@ export function initMusicPlayer() {
     prev: get<HTMLButtonElement>("prev"),
     next: get<HTMLButtonElement>("next"),
     mode: get<HTMLButtonElement>("mode"),
+    lyricToggle: panel.querySelector<HTMLButtonElement>(
+      "[data-music-lyric-toggle]",
+    ),
     seek: get<HTMLInputElement>("seek"),
     waveform: get("waveform"),
     volume: get<HTMLInputElement>("volume"),
@@ -100,10 +134,20 @@ export function initMusicPlayer() {
     queue: get<HTMLOListElement>("queue"),
   };
 
-  const { source, api, resource, server, type, params, volume } = panel.dataset;
+  const {
+    source,
+    api,
+    resource,
+    server,
+    type,
+    params,
+    volume,
+    floatingLyric: defaultFloatingAttr,
+  } = panel.dataset;
   const metingSettings = { api, resource, server, type, params };
-  const preferences = readPreferences(volume);
+  const preferences = readPreferences(volume, defaultFloatingAttr !== "false");
   let mode = preferences.mode;
+  let floatingLyric = preferences.floatingLyric;
   let tracks: MusicTrack[] | null = null;
   let loading = false;
   let selected = -1;
@@ -116,6 +160,8 @@ export function initMusicPlayer() {
   let lyricForUrl = "";
   let lyricRequest: AbortController | null = null;
   let trackTransition: Animation | undefined;
+  let floatLyricTransition: Animation | undefined;
+  let currentLyricLine = "";
   const warmedCovers = new Set<string>();
 
   function warmCover(url?: string) {
@@ -146,10 +192,57 @@ export function initMusicPlayer() {
     try {
       localStorage.setItem(
         PREFERENCES_KEY,
-        JSON.stringify({ volume: ui.volume.valueAsNumber, mode }),
+        JSON.stringify({
+          volume: ui.volume.valueAsNumber,
+          mode,
+          floatingLyric,
+        }),
       );
     } catch {
       // Playback works without storage.
+    }
+  }
+
+  function syncLyricToggle() {
+    if (!ui.lyricToggle) return;
+    ui.lyricToggle.setAttribute("aria-pressed", String(floatingLyric));
+    const tip = floatingLyric ? "悬浮歌词：已开启" : "悬浮歌词：已关闭";
+    ui.lyricToggle.dataset.tip = tip;
+    ui.lyricToggle.setAttribute("aria-label", tip);
+  }
+
+  function syncFloatingBar() {
+    if (!floatBar || !floatText) return;
+    const canPause =
+      !activeAudio.paused && !activeAudio.ended && !activeAudio.error;
+    const track = selected >= 0 ? tracks?.[selected] : null;
+    const visible = Boolean(floatingLyric && panel.hidden && canPause && track);
+    floatBar.hidden = !visible;
+    floatBar.toggleAttribute("data-can-pause", canPause);
+    if (floatPlay) {
+      const label = canPause ? "暂停" : "播放";
+      floatPlay.setAttribute("aria-label", label);
+      floatPlay.dataset.tip = label;
+    }
+    if (!track) return;
+    const fallback = track.artist
+      ? `${track.title} · ${track.artist}`
+      : track.title;
+    const nextText = currentLyricLine || fallback;
+    const isFallback = !currentLyricLine;
+    floatText.dataset.fallback = String(isFallback);
+    if (floatText.textContent !== nextText) {
+      floatText.textContent = nextText;
+      if (visible && motionAllowed()) {
+        floatLyricTransition?.cancel();
+        floatLyricTransition = floatText.animate(
+          [
+            { opacity: 0.28, transform: "translateY(3px)" },
+            { opacity: 1, transform: "translateY(0)" },
+          ],
+          { duration: 200, easing: "cubic-bezier(.22, 1, .36, 1)" },
+        );
+      }
     }
   }
 
@@ -207,7 +300,9 @@ export function initMusicPlayer() {
     const line =
       lyrics.findLast((entry) => entry.at <= activeAudio.currentTime)?.text ??
       "";
+    currentLyricLine = line;
     if (ui.lyric.textContent !== line) ui.lyric.textContent = line;
+    syncFloatingBar();
   }
 
   function primeCurrentAudio(index: number) {
@@ -281,7 +376,9 @@ export function initMusicPlayer() {
     lyricRequest = null;
     lyricForUrl = "";
     lyrics = [];
+    currentLyricLine = "";
     ui.lyric.hidden = true;
+    syncFloatingBar();
   }
 
   function loadLyrics(track: MusicTrack) {
@@ -476,6 +573,7 @@ export function initMusicPlayer() {
     const playing = isAudible && canPause;
     panel.toggleAttribute("data-can-pause", canPause);
     panel.toggleAttribute("data-playing", playing);
+    floatBar?.toggleAttribute("data-playing", playing);
     for (const button of toggles)
       button.toggleAttribute("data-playing", playing);
     ui.play.setAttribute("aria-label", canPause ? "暂停" : "播放");
@@ -488,6 +586,7 @@ export function initMusicPlayer() {
             !activeAudio.error
           ? "已暂停"
           : "待播放";
+    syncFloatingBar();
   }
 
   function bindAudioEvents(el: HTMLAudioElement) {
@@ -549,6 +648,16 @@ export function initMusicPlayer() {
     updateMode();
     savePreferences();
   });
+  ui.lyricToggle?.addEventListener("click", () => {
+    floatingLyric = !floatingLyric;
+    syncLyricToggle();
+    syncFloatingBar();
+    savePreferences();
+    toast(
+      floatingLyric ? "悬浮歌词已开启（关闭面板后显示）" : "已关闭悬浮歌词",
+      "info",
+    );
+  });
   ui.volume.addEventListener("input", () => {
     updateVolume();
     savePreferences();
@@ -571,10 +680,35 @@ export function initMusicPlayer() {
   ui.volume.value = String(preferences.volume);
   updateVolume();
   updateMode();
+  syncLyricToggle();
   onMotionChange((allowed) => {
-    if (!allowed) trackTransition?.cancel();
+    if (!allowed) {
+      trackTransition?.cancel();
+      floatLyricTransition?.cancel();
+    }
   });
 
   // The player is outside #main so Swup can close the panel without losing playback.
-  return bindMusicPanel(panel, toggles, () => void loadTracks(true));
+  const panelCtrl = bindMusicPanel(
+    panel,
+    toggles,
+    () => void loadTracks(true),
+    () => syncFloatingBar(),
+  );
+
+  floatOpen?.addEventListener("click", () => panelCtrl.open());
+  floatPlay?.addEventListener("click", () => {
+    if (activeAudio.paused || activeAudio.ended || activeAudio.error)
+      playTrack(selected);
+    else activeAudio.pause();
+  });
+  floatClose?.addEventListener("click", () => {
+    floatingLyric = false;
+    syncLyricToggle();
+    syncFloatingBar();
+    savePreferences();
+    toast("已隐藏悬浮歌词，可在播放器「词」中重新开启", "info");
+  });
+
+  return panelCtrl;
 }

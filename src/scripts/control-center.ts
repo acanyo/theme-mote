@@ -5,6 +5,13 @@
  */
 import { openRandomPost, openSearch } from "./actions";
 import { resetAmbientPreset } from "./ambient-audio";
+import {
+  CIRCADIAN_EVENT,
+  DAY_PHASE_LABELS,
+  currentDayPhase,
+  isCircadianEnabled,
+  setCircadian,
+} from "./circadian";
 import { COVER_PALETTE_EVENT } from "./cover-palette";
 import { MOTION_EVENT } from "./motion";
 import {
@@ -105,12 +112,38 @@ export function initControlCenter(showShortcuts: () => void): Overlay | null {
   document.addEventListener(COVER_PALETTE_EVENT, syncSwatches);
   syncSwatches();
 
+  // 2b. Circadian Window Light Toggle
+  const circadianBtn = root.querySelector<HTMLButtonElement>(
+    "[data-circadian-toggle]",
+  );
+  const circadianPhase = root.querySelector<HTMLElement>(
+    "[data-circadian-phase]",
+  );
+  const syncCircadian = () => {
+    const enabled = isCircadianEnabled();
+    const phaseLabel = DAY_PHASE_LABELS[currentDayPhase()];
+    circadianBtn?.setAttribute("aria-pressed", String(enabled));
+    if (circadianPhase) circadianPhase.textContent = phaseLabel;
+  };
+  circadianBtn?.addEventListener("click", () => {
+    const next = !isCircadianEnabled();
+    setCircadian(next);
+    const phaseLabel = DAY_PHASE_LABELS[currentDayPhase()];
+    toast(
+      next ? `昼夜窗光已开启 · 当前：${phaseLabel}` : "已关闭昼夜窗光",
+      "info",
+    );
+  });
+  document.addEventListener(CIRCADIAN_EVENT, syncCircadian);
+  syncCircadian();
+
   // 3. Reset Preferences to Site Defaults
   const resetBtn = root.querySelector<HTMLButtonElement>("[data-cc-reset]");
   resetBtn?.addEventListener("click", (event) => {
     delete document.documentElement.dataset.coverPaletteOverride;
     setScheme(null, true, event);
     setPalette(null);
+    setCircadian(null);
     delete document.documentElement.dataset.motion;
     try {
       localStorage.removeItem("mote-motion");

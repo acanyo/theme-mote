@@ -278,6 +278,25 @@ import "../../styles/control-center.css";
         <button
           type="button"
           class="cc-switch-row"
+          data-circadian-toggle
+          aria-pressed="true"
+          th:if="${(theme.config.basic?.ambient_bg ?: theme.config.style?.ambient_bg ?: 'home') != 'none'}"
+        >
+          <span class="cc-switch-info">
+            <span class="cc-row-label-line">
+              <span class="cc-row-label">昼夜窗光</span>
+              <span class="cc-phase-pill" data-circadian-phase>午后</span>
+            </span>
+            <span class="cc-row-desc">随本地时段微调四角漫射窗光色温</span>
+          </span>
+          <span class="cc-switch" aria-hidden="true">
+            <span class="cc-switch-thumb"></span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="cc-switch-row"
           data-motion-toggle
           aria-pressed="false"
         >

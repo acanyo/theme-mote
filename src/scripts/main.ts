@@ -1,5 +1,6 @@
 import { initMotionToggle } from "./motion";
 import { initScheme } from "./scheme";
+import { initCircadian } from "./circadian";
 import { initNav } from "./nav";
 import { initProgressDrop } from "./progress";
 import { initPageTransition } from "./page-transition";
@@ -23,6 +24,7 @@ import { animatePageEnter } from "./animation/mote-motion";
 export function initSite() {
   initMotionToggle();
   initScheme();
+  initCircadian();
   const nav = initNav();
   initSearch();
   const progress = initProgressDrop();
