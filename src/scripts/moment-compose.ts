@@ -5,8 +5,10 @@ import {
   publishMoment,
   type MomentEmotion,
 } from "./moment-api";
-import { renderMomentContent } from "./moment-content";
+import { renderMomentHtml } from "./moment-content";
+import type { MomentEditorController } from "./moment-editor";
 import { getMomentCoordinates, lookupMomentLocation } from "./moment-location";
+import { initMomentMedia } from "./moment-media";
 import { initMomentTags } from "./moment-tags";
 import { lookupMomentWeather } from "./moment-weather";
 import { toast } from "./toast";
@@ -17,9 +19,7 @@ export function initMomentComposer(root: HTMLElement): () => void {
   const triggerLabel = trigger?.querySelector("[data-compose-trigger-label]");
   const form = root.querySelector("form");
   const fields = form?.querySelector("fieldset");
-  const content = form?.querySelector<HTMLTextAreaElement>(
-    "textarea[name='content']",
-  );
+  const editorMount = root.querySelector<HTMLElement>("[data-compose-editor]");
   const weather = form?.querySelector<HTMLInputElement>(
     "input[name='weather']",
   );
@@ -43,7 +43,7 @@ export function initMomentComposer(root: HTMLElement): () => void {
     !triggerLabel ||
     !form ||
     !fields ||
-    !content ||
+    !editorMount ||
     !weather ||
     !locationInput ||
     !weatherNote ||
@@ -86,6 +86,49 @@ export function initMomentComposer(root: HTMLElement): () => void {
   let automaticWeather = false;
   let submitting = false;
   let draftName: string | undefined;
+
+  let editor: MomentEditorController | undefined;
+  let editorPromise: Promise<MomentEditorController | undefined> | undefined;
+
+  const media = initMomentMedia(root, () => group, signal);
+
+  const ensureEditor = async (): Promise<MomentEditorController | undefined> => {
+    if (editor) return editor;
+    if (editorPromise) return editorPromise;
+
+    editorMount.dataset.loading = "true";
+    editorPromise = import("./moment-editor")
+      .then(({ createMomentEditor }) => {
+        if (signal.aborted || !editorMount.isConnected) return undefined;
+        delete editorMount.dataset.loading;
+        editor = createMomentEditor({
+          root,
+          mount: editorMount,
+          existingTags,
+          signal,
+          onFiles: (files) => media.addFiles(files),
+          onSubmit: () => {
+            form.requestSubmit();
+          },
+          onChange: () => {
+            if (message.textContent && !submitting) {
+              message.textContent = "";
+            }
+          },
+        });
+        return editor;
+      })
+      .catch(() => {
+        delete editorMount.dataset.loading;
+        editorPromise = undefined;
+        if (!signal.aborted) {
+          message.textContent = "编辑器加载失败，请刷新页面后重试。";
+        }
+        return undefined;
+      });
+
+    return editorPromise;
+  };
 
   const setTool = (button?: HTMLButtonElement) => {
     activeTool = button;
@@ -135,7 +178,10 @@ export function initMomentComposer(root: HTMLElement): () => void {
     root.hidden = !open;
     trigger.setAttribute("aria-expanded", String(open));
     triggerLabel.textContent = open ? "收起" : "写瞬间";
-    if (!open) cancelLocation();
+    if (!open) {
+      cancelLocation();
+      editor?.closePopovers();
+    }
   };
 
   void getMomentPublishGroup(signal)
@@ -151,7 +197,16 @@ export function initMomentComposer(root: HTMLElement): () => void {
     () => {
       const open = root.hidden;
       setOpen(open);
-      if (open) (narrow.matches ? root : content).focus();
+      if (open) {
+        void ensureEditor().then((instance) => {
+          if (signal.aborted || root.hidden) return;
+          if (narrow.matches) {
+            root.focus();
+          } else {
+            instance?.focus();
+          }
+        });
+      }
     },
     { signal },
   );
@@ -182,6 +237,11 @@ export function initMomentComposer(root: HTMLElement): () => void {
     "keydown",
     (event) => {
       if (event.key !== "Escape" || event.isComposing || submitting) return;
+      if (editor?.closePopovers()) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
       if (activeTool) {
@@ -194,6 +254,7 @@ export function initMomentComposer(root: HTMLElement): () => void {
     },
     { signal },
   );
+
   moodButtons.forEach((button) => {
     button.addEventListener(
       "click",
@@ -304,14 +365,30 @@ export function initMomentComposer(root: HTMLElement): () => void {
       event.preventDefault();
       if (!group || submitting) return;
 
-      const text = content.value.trim();
-      if (!text) {
-        message.textContent = "请输入瞬间正文。";
-        content.focus();
+      const activeEditor = editor ?? (await ensureEditor());
+      if (!activeEditor || signal.aborted) return;
+
+      if (media.isUploading()) {
+        message.textContent = "附件仍在上传中，请稍候片刻再发布。";
         return;
       }
-      const formData = new FormData(form);
+
       const selectedTags = tags?.getTags() ?? [];
+      const rendered = renderMomentHtml(activeEditor.getHTML(), selectedTags);
+      const medium = media.getMedia();
+
+      if (!rendered.hasVisibleContent && medium.length === 0) {
+        message.textContent = "请输入瞬间正文或附加至少一项媒体。";
+        activeEditor.focus();
+        return;
+      }
+
+      if (media.hasFailed()) {
+        message.textContent = "有未上传成功的媒体项，请先移除后再发布。";
+        return;
+      }
+
+      const formData = new FormData(form);
       const mood = selectedMood;
       const location = locationInput.value.trim();
       const weatherValue = weather.value.trim();
@@ -331,6 +408,7 @@ export function initMomentComposer(root: HTMLElement): () => void {
       submitting = true;
       cancelLocation();
       fields.disabled = true;
+      activeEditor.setEditable(false);
       trigger.disabled = true;
       message.textContent = "正在发布…";
 
@@ -340,7 +418,9 @@ export function initMomentComposer(root: HTMLElement): () => void {
           group,
           {
             name: draftName,
-            ...renderMomentContent(text, selectedTags),
+            html: rendered.html,
+            tags: rendered.tags,
+            medium,
             visible,
             emotion,
           },
@@ -362,6 +442,8 @@ export function initMomentComposer(root: HTMLElement): () => void {
           : "瞬间已提交，等待审核";
 
         form.reset();
+        activeEditor.clear();
+        media.reset();
         tags?.reset();
         setTool();
         setMood("");
@@ -392,6 +474,7 @@ export function initMomentComposer(root: HTMLElement): () => void {
       } finally {
         submitting = false;
         fields.disabled = false;
+        activeEditor.setEditable(true);
         trigger.disabled = false;
       }
     },
@@ -400,6 +483,8 @@ export function initMomentComposer(root: HTMLElement): () => void {
 
   return () => {
     controller.abort();
+    editor?.destroy();
+    editor = undefined;
     setOpen(false);
     trigger.hidden = true;
   };

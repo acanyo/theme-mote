@@ -63,6 +63,12 @@
   border-color: color-mix(in srgb, var(--accent) 29%, var(--line-strong));
 }
 
+.moment-compose.is-dragover {
+  border-style: dashed;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 4%, var(--bg));
+}
+
 .moment-compose-fields {
   min-inline-size: 0;
   padding: 0;
@@ -70,27 +76,437 @@
   border: 0;
 }
 
-.moment-compose-writing {
-  padding: 16px 16px 8px;
+/* ==========================================================================
+   Rich Text Format Bar, Link Popover, Selection Bubble & #Tag Autocomplete
+   ========================================================================== */
+.moment-editor-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 11px 11px 0 0;
+  background: color-mix(in srgb, var(--surface) 45%, var(--bg));
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.moment-compose-text {
+.moment-editor-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.moment-editor-bar-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.moment-editor-bar-history {
+  margin-left: auto;
+}
+
+.moment-editor-sep {
+  width: 1px;
+  height: 14px;
+  margin-inline: 3px;
+  background: var(--line-strong);
+  flex-shrink: 0;
+}
+
+.moment-editor-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 6px;
+  color: var(--ink-2);
+  transition:
+    color var(--dur-quick) ease,
+    background-color var(--dur-quick) ease;
+}
+
+.moment-editor-btn:enabled:hover {
+  background: var(--hover-soft);
+  color: var(--ink);
+}
+
+.moment-editor-btn[aria-pressed="true"],
+.moment-editor-btn[aria-pressed="true"]:enabled:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.moment-editor-link-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 65%, var(--bg));
+}
+
+.moment-editor-link-icon {
+  color: var(--ink-3);
+  flex-shrink: 0;
+}
+
+.moment-editor-link-input {
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+.moment-editor-link-apply {
+  min-height: 30px;
+  padding-inline: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.moment-compose-writing {
+  position: relative;
+  padding: 14px 16px 8px;
+}
+
+.moment-compose-editor-host {
+  position: relative;
+  min-height: 98px;
+}
+
+.moment-compose-editor-host[data-loading="true"]::after {
+  content: "编辑器加载中…";
+  display: block;
+  color: var(--ink-3);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.moment-editor-prosemirror {
+  min-height: 98px;
+  max-height: min(360px, 48vh);
+  overflow-y: auto;
+  outline: 0;
+  color: var(--ink);
+  font-size: 15.5px;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+}
+
+.moment-editor-prosemirror > :first-child {
+  margin-top: 0;
+}
+
+.moment-editor-prosemirror > :last-child {
+  margin-bottom: 0;
+}
+
+.moment-editor-prosemirror p {
+  margin: 0 0 0.55em;
+}
+
+.moment-editor-prosemirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: color-mix(in srgb, var(--ink-2) 72%, var(--bg));
+  pointer-events: none;
+}
+
+.moment-editor-prosemirror blockquote {
+  margin: 0.55em 0;
+  padding: 2px 0 2px 12px;
+  border-left: 2.5px solid color-mix(in srgb, var(--accent) 45%, var(--line-strong));
+  color: var(--ink-2);
+}
+
+.moment-editor-prosemirror ul,
+.moment-editor-prosemirror ol {
+  margin: 0.45em 0;
+  padding-left: 1.35em;
+}
+
+.moment-editor-prosemirror li {
+  margin: 0.18em 0;
+}
+
+.moment-editor-prosemirror code {
+  padding: 0.1em 0.36em;
+  border-radius: 5px;
+  background: var(--hover-soft);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.moment-editor-prosemirror pre {
+  margin: 0.55em 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--surface) 75%, var(--bg));
+  overflow-x: auto;
+}
+
+.moment-editor-prosemirror pre code {
+  padding: 0;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.moment-editor-prosemirror a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.moment-editor-bubble {
+  position: absolute;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.1);
+  transform: translateX(-50%);
+}
+
+html.dark .moment-editor-bubble {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38);
+}
+
+.moment-tag-suggest {
+  position: absolute;
+  z-index: 14;
+  min-width: 156px;
+  max-width: 240px;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+}
+
+html.dark .moment-tag-suggest {
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+}
+
+.moment-tag-suggest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.moment-tag-suggest-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--ink);
+  font-size: 13px;
+  text-align: left;
+  transition: background-color var(--dur-quick) ease;
+}
+
+.moment-tag-suggest-item:hover,
+.moment-tag-suggest-item[aria-selected="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.moment-tag-suggest-hash {
+  color: var(--ink-3);
+  font-family: var(--font-mono);
+}
+
+.moment-tag-suggest-item[aria-selected="true"] .moment-tag-suggest-hash {
+  color: var(--accent);
+}
+
+.moment-tag-suggest-new {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+/* ==========================================================================
+   Media Preview Grid & Upload Panel
+   ========================================================================== */
+.moment-compose-media-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.moment-media-item {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.moment-media-item.is-photo {
+  width: 78px;
+  height: 78px;
+}
+
+.moment-media-item.is-photo img {
   display: block;
   width: 100%;
-  min-height: 96px;
-  max-height: min(320px, 45vh);
-  padding: 0;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--ink);
-  font-size: 17px;
-  line-height: 1.7;
-  resize: none;
-  field-sizing: content;
+  height: 100%;
+  object-fit: cover;
 }
 
-.moment-compose-text::placeholder,
+.moment-media-item.is-video,
+.moment-media-item.is-audio {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 220px;
+  min-height: 36px;
+  padding: 6px 28px 6px 9px;
+}
+
+.moment-media-kind {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.moment-media-name {
+  font-size: 12px;
+  color: var(--ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.moment-media-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(15, 23, 42, 0.52);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 540;
+  pointer-events: none;
+}
+
+.moment-media-overlay.is-error {
+  background: rgba(185, 28, 28, 0.72);
+}
+
+.moment-media-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.62);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1;
+  transition: background-color var(--dur-quick) ease;
+}
+
+.moment-media-remove:hover {
+  background: rgba(15, 23, 42, 0.88);
+}
+
+.moment-compose-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.moment-compose-media-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.moment-compose-media-upload-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.moment-compose-upload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 520;
+  transition:
+    border-color var(--dur-quick) ease,
+    color var(--dur-quick) ease,
+    background-color var(--dur-quick) ease;
+}
+
+.moment-compose-upload-btn:enabled:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 5%, var(--bg));
+}
+
+.moment-compose-media-hint {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.moment-compose-media-url-row {
+  display: grid;
+  grid-template-columns: 98px minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.moment-compose-media-type {
+  padding-inline: 7px;
+  font-size: 13px;
+}
+
 .moment-compose-control::placeholder {
   color: color-mix(in srgb, var(--ink-2) 82%, var(--bg));
   opacity: 1;
@@ -194,6 +610,7 @@
 
 .moment-compose-visibility {
   position: relative;
+  flex-shrink: 0;
   border-radius: 7px;
   color: var(--ink-2);
 }
@@ -223,6 +640,7 @@
   color: inherit;
   font: inherit;
   font-size: 12px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -355,18 +773,43 @@
   }
 
   .moment-compose-writing {
-    padding: 13px 12px 7px;
+    padding: 12px 12px 7px;
   }
 
-  .moment-compose-text {
+  .moment-editor-bar {
+    padding: 5px 8px;
+  }
+
+  .moment-editor-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .moment-editor-prosemirror {
     min-height: 88px;
     font-size: 16px;
   }
 
+  .moment-editor-bubble {
+    display: none;
+  }
+
+  .moment-compose-tools {
+    flex-wrap: wrap;
+  }
+
   .moment-compose-toolbar {
     flex-wrap: wrap;
-    gap: 2px;
-    padding: 5px 0;
+    gap: 4px;
+    padding: 6px 0;
+  }
+
+  .moment-compose-media-url-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .moment-compose-media-type {
+    grid-column: 1 / -1;
   }
 
   .moment-compose-actions {

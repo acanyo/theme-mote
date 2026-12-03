@@ -26,14 +26,267 @@ const moods = [
 >
   <form>
     <fieldset class="moment-compose-fields">
+      <div
+        class="moment-editor-bar"
+        role="toolbar"
+        aria-label="文本格式"
+        data-editor-toolbar
+      >
+        <div class="moment-editor-bar-group">
+          <button
+            type="button"
+            class="moment-editor-btn"
+            data-editor-cmd="bold"
+            aria-pressed="false"
+            aria-label="加粗"
+            data-tip="加粗"
+          >
+            <Icon name="bold" size={14} />
+          </button>
+          <button
+            type="button"
+            class="moment-editor-btn"
+            data-editor-cmd="italic"
+            aria-pressed="false"
+            aria-label="斜体"
+            data-tip="斜体"
+          >
+            <Icon name="italic" size={14} />
+          </button>
+          <button
+            type="button"
+            class="moment-editor-btn"
+            data-editor-cmd="underline"
+            aria-pressed="false"
+            aria-label="下划线"
+            data-tip="下划线"
+          >
+            <Icon name="underline" size={14} />
+          </button>
+          <button
+            type="button"
+            class="moment-editor-btn"
+            data-editor-cmd="strike"
+            aria-pressed="false"
+            aria-label="删除线"
+            data-tip="删除线"
+          >
+            <Icon name="strikethrough" size={14} />
+          </button>
+        </div>
+
+        <span class="moment-editor-sep" aria-hidden="true"></span>
+
+        <div class="moment-editor-bar-group">
+          <button
+            type="button"
+            class="moment-editor-btn"
+            data-editor-cmd="blockquote"
+            aria-pressed="false"
+            aria-label="引用"
+            data-tip="引用"
+          >
+            <Icon name="quote" size={14} />
+          </button>
+          <button
+            type="button"
+            class="moment-editor-btn"
+            data-editor-cmd="bulletList"
+            aria-pressed="false"
+            aria-label="无序列表"
+            data-tip="无序列表"
+          >
+            <Icon name="list" size={14} />
+          </button>
+          <button
+            type="button"
+            class="moment-editor-btn"
+            data-editor-cmd="orderedList"
+            aria-pressed="false"
+            aria-label="有序列表"
+            data-tip="有序列表"
+          >
+            <Icon name="listOrdered" size={14} />
+          </button>
+        </div>
+
+        <span class="moment-editor-sep" aria-hidden="true"></span>
+
+        <div class="moment-editor-bar-group">
+          <button
+            type="button"
+            class="moment-editor-btn"
+            data-editor-cmd="code"
+            aria-pressed="false"
+            aria-label="行内代码"
+            data-tip="行内代码"
+          >
+            <Icon name="code" size={14} />
+          </button>
+          <button
+            type="button"
+            class="moment-editor-btn"
+            data-editor-cmd="codeBlock"
+            aria-pressed="false"
+            aria-label="代码块"
+            data-tip="代码块"
+          >
+            <Icon name="codeBlock" size={14} />
+          </button>
+          <button
+            type="button"
+            class="moment-editor-btn"
+            data-editor-cmd="link"
+            aria-pressed="false"
+            aria-label="插入链接"
+            data-tip="插入链接 (⌘K)"
+          >
+            <Icon name="link" size={14} />
+          </button>
+        </div>
+
+        <div class="moment-editor-bar-group moment-editor-bar-history">
+          <button
+            type="button"
+            class="moment-editor-btn"
+            data-editor-cmd="undo"
+            aria-label="撤销"
+            data-tip="撤销"
+          >
+            <Icon name="undo" size={14} />
+          </button>
+          <button
+            type="button"
+            class="moment-editor-btn"
+            data-editor-cmd="redo"
+            aria-label="重做"
+            data-tip="重做"
+          >
+            <Icon name="redo" size={14} />
+          </button>
+        </div>
+      </div>
+
+      <div class="moment-editor-link-bar" data-editor-link-bar hidden>
+        <Icon name="link" size={14} class="moment-editor-link-icon" />
+        <input
+          type="url"
+          class="moment-compose-control moment-editor-link-input"
+          placeholder="输入链接地址，如 https://example.com"
+          aria-label="链接地址"
+          data-editor-link-input
+        />
+        <button
+          type="button"
+          class="moment-compose-tool moment-editor-link-apply"
+          data-editor-link-apply
+        >
+          应用
+        </button>
+        <button
+          type="button"
+          class="moment-compose-tool"
+          data-editor-link-remove
+          aria-label="移除链接"
+          hidden
+        >
+          <Icon name="unlink" size={14} />
+        </button>
+        <button
+          type="button"
+          class="moment-compose-tool"
+          data-editor-link-close
+          aria-label="关闭链接编辑"
+        >
+          <Icon name="close" size={14} />
+        </button>
+      </div>
+
       <div class="moment-compose-writing">
-        <textarea
-          class="moment-compose-text"
-          name="content"
-          aria-label="瞬间正文"
-          placeholder="此刻想写点什么？"
-          rows="3"
-          required></textarea>
+        <div
+          class="moment-editor-bubble"
+          role="toolbar"
+          aria-label="快捷格式"
+          data-editor-bubble
+          hidden
+        >
+          <button
+            type="button"
+            class="moment-editor-btn"
+            data-editor-cmd="bold"
+            aria-pressed="false"
+            aria-label="加粗"
+          >
+            <Icon name="bold" size={13} />
+          </button>
+          <button
+            type="button"
+            class="moment-editor-btn"
+            data-editor-cmd="italic"
+            aria-pressed="false"
+            aria-label="斜体"
+          >
+            <Icon name="italic" size={13} />
+          </button>
+          <button
+            type="button"
+            class="moment-editor-btn"
+            data-editor-cmd="underline"
+            aria-pressed="false"
+            aria-label="下划线"
+          >
+            <Icon name="underline" size={13} />
+          </button>
+          <button
+            type="button"
+            class="moment-editor-btn"
+            data-editor-cmd="strike"
+            aria-pressed="false"
+            aria-label="删除线"
+          >
+            <Icon name="strikethrough" size={13} />
+          </button>
+          <button
+            type="button"
+            class="moment-editor-btn"
+            data-editor-cmd="code"
+            aria-pressed="false"
+            aria-label="行内代码"
+          >
+            <Icon name="code" size={13} />
+          </button>
+          <button
+            type="button"
+            class="moment-editor-btn"
+            data-editor-cmd="link"
+            aria-pressed="false"
+            aria-label="链接"
+          >
+            <Icon name="link" size={13} />
+          </button>
+        </div>
+
+        <div
+          class="moment-tag-suggest"
+          role="listbox"
+          aria-label="标签建议"
+          data-editor-tag-suggest
+          hidden
+        >
+          <div class="moment-tag-suggest-list" data-editor-tag-suggest-list>
+          </div>
+        </div>
+
+        <div class="moment-compose-editor-host" data-compose-editor></div>
+
+        <div
+          class="moment-compose-media-grid"
+          aria-label="已附加媒体"
+          data-compose-media-list
+          hidden
+        >
+        </div>
+
         <div class="moment-compose-notes">
           <div
             class="moment-compose-tag-list"
@@ -56,6 +309,18 @@ const moods = [
 
       <div class="moment-compose-toolbar">
         <div class="moment-compose-tools" role="group" aria-label="附加信息">
+          <button
+            class="moment-compose-tool"
+            type="button"
+            data-compose-tool="media"
+            aria-expanded="false"
+            aria-controls="moment-composer-media"
+          >
+            <Icon name="image" size={15} />
+            <span>媒体</span>
+            <span class="moment-compose-badge num" data-compose-media-count hidden
+            ></span>
+          </button>
           <button
             class="moment-compose-tool"
             type="button"
@@ -97,8 +362,74 @@ const moods = [
             </select>
             <Icon name="chevronDown" size={13} />
           </label>
-          <button class="moment-compose-submit" type="submit">发布</button>
+          <button
+            class="moment-compose-submit"
+            type="submit"
+            data-tip="发布瞬间 (⌘↵)"
+          >
+            发布
+          </button>
         </div>
+      </div>
+
+      <div
+        id="moment-composer-media"
+        class="moment-compose-options moment-compose-media-panel"
+        data-compose-panel
+        hidden
+      >
+        <input
+          type="file"
+          accept="image/*,video/*,audio/*"
+          multiple
+          hidden
+          data-compose-media-file
+        />
+        <div class="moment-compose-media-upload-row">
+          <button
+            type="button"
+            class="moment-compose-upload-btn"
+            data-compose-media-pick
+          >
+            <Icon name="upload" size={14} />
+            <span>选择图片 / 视频 / 音频</span>
+          </button>
+          <span class="moment-compose-media-hint">
+            也支持直接粘贴或拖拽图片到编辑区（最多 9 项）
+          </span>
+        </div>
+        <div class="moment-compose-media-url-row">
+          <select
+            class="moment-compose-control moment-compose-media-type"
+            aria-label="媒体类型"
+            data-compose-media-type
+          >
+            <option value="">自动识别</option>
+            <option value="PHOTO">图片</option>
+            <option value="VIDEO">视频</option>
+            <option value="AUDIO">音频</option>
+          </select>
+          <input
+            type="url"
+            class="moment-compose-control"
+            placeholder="或粘贴外链地址，如 https://…"
+            aria-label="媒体外链地址"
+            data-compose-media-url
+          />
+          <button
+            type="button"
+            class="moment-compose-tool"
+            data-compose-media-url-add
+          >
+            添加
+          </button>
+        </div>
+        <p
+          class="moment-compose-context-status"
+          data-compose-media-status
+          role="status"
+        >
+        </p>
       </div>
 
       <MomentTagPicker />

@@ -1,0 +1,476 @@
+---
+/**
+ * templates/page_now.html: Rich yet disciplined editorial "/now" custom page template.
+ * Create or edit a SinglePage in Halo Console (e.g. /now) and select
+ * "此刻（/now 近况与动态页）".
+ */
+import Layout from "../layouts/Layout.astro";
+import ArticleCover from "../components/post/ArticleCover.astro";
+import Comments from "../components/post/Comments.astro";
+import Icon from "../components/common/Icon.astro";
+import MomentEmotion from "../components/moment/MomentEmotion.astro";
+import SeoHead from "../components/common/SeoHead.astro";
+import { momentText } from "../lib/expressions";
+import "../styles/article.css";
+import "../styles/now.css";
+---
+
+<Layout page="single" titlePrefixExpr="singlePage.spec.title ?: '此刻'">
+  <SeoHead
+    slot="head"
+    type="website"
+    titleExpr="(singlePage.spec.title ?: '此刻') + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
+    descExpr="not #strings.isEmpty(singlePage.status?.excerpt) ? singlePage.status.excerpt : (singlePage.spec.excerpt?.raw ?: (theme.config.now?.lede ?: (site.subtitle ?: '')))"
+    imageExpr="singlePage.spec.cover ?: ''"
+    pathExpr="singlePage.status?.permalink ?: '/now'"
+    modifiedTimeExpr="singlePage.status?.lastModifyTime != null ? singlePage.status.lastModifyTime.toString() : (singlePage.spec.publishTime != null ? singlePage.spec.publishTime.toString() : '')"
+    jsonLdKind="WebPage"
+  />
+
+  <article
+    class="now-page wrap--text"
+    th:with="hideCover = ${#annotations.getOrDefault(singlePage, 'mote/hide_cover', 'false') == 'true'}, customNotice = ${#strings.trim(#annotations.getOrDefault(singlePage, 'mote/notice_text', ''))}, customAccent = ${#strings.trim(#annotations.getOrDefault(singlePage, 'mote/accent_color', ''))}, eyebrow = ${not #strings.isEmpty(#strings.trim(theme.config.now?.eyebrow ?: '')) ? #strings.trim(theme.config.now.eyebrow) : 'NOW'}, nowTitle = ${not #strings.isEmpty(#strings.trim(theme.config.now?.title ?: '')) ? #strings.trim(theme.config.now.title) : (singlePage.spec.title ?: '此刻')}, nowLead = ${singlePage.spec.excerpt?.autoGenerate == false and not #strings.isEmpty(singlePage.spec.excerpt?.raw) ? singlePage.spec.excerpt.raw : (not #strings.isEmpty(#strings.trim(theme.config.now?.lede ?: '')) ? #strings.trim(theme.config.now.lede) : '如果许久未见，这里记录着我此刻最在意的事。')}, nowStatus = ${not #strings.isEmpty(#strings.trim(theme.config.now?.status ?: '')) ? #strings.trim(theme.config.now.status) : (#strings.trim(theme.config.home?.location ?: '') != '' ? #strings.trim(theme.config.home.location) : '保持记录与更新')}, autoUpdated = ${singlePage.status?.lastModifyTime != null ? #temporals.format(singlePage.status.lastModifyTime, 'yyyy-MM-dd') : (singlePage.spec.publishTime != null ? #temporals.format(singlePage.spec.publishTime, 'yyyy-MM-dd') : '')}, updatedAt = ${not #strings.isEmpty(#strings.trim(theme.config.now?.updated_at ?: '')) ? #strings.trim(theme.config.now.updated_at) : autoUpdated}, since = ${#strings.trim(theme.config.footer?.since ?: theme.config.sidebar?.since ?: '')}, stats = ${siteStatsFinder.getStats()}, focusItems = ${theme.config.now?.focus_items}, hasFocusItems = ${not #lists.isEmpty(focusItems)}, fallbackNow = ${#strings.trim(theme.config.home?.now ?: '')}, fallbackReading = ${#strings.trim(theme.config.home?.reading ?: '')}, hasFallbackFocus = ${not hasFocusItems and (not #strings.isEmpty(fallbackNow) or not #strings.isEmpty(fallbackReading))}, hasContent = ${not #strings.isEmpty(#strings.trim(singlePage.content?.content ?: ''))}, showRecentPhotos = ${theme.config.now?.show_recent_photos != false and pluginFinder.available('PluginPhotos')}, showRecentProjects = ${theme.config.now?.show_recent_projects != false and pluginFinder.available('portfolio')}, showRecentMoments = ${theme.config.now?.show_recent_moments != false and pluginFinder.available('PluginMoments')}, showRecentPosts = ${theme.config.now?.show_recent_posts != false}, nowEmail = ${not #strings.isEmpty(#strings.trim(theme.config.about?.email ?: '')) ? #strings.trim(theme.config.about.email) : #strings.trim(theme.config.modules?.closing_email ?: '')}, guestbookUrl = ${#strings.trim(theme.config.modules?.closing_link ?: '')}, guestbookLabel = ${not #strings.isEmpty(theme.config.modules?.closing_link_label) ? theme.config.modules.closing_link_label : '去留言'}, enableHoverCover = ${theme.config.home?.enable_hover_cover != false}"
+    th:attr="data-cover-palette-src=${not #strings.isEmpty(singlePage.spec.cover) ? singlePage.spec.cover : null},data-cover-palette-accent=${not #strings.isEmpty(customAccent) ? customAccent : null}"
+  >
+    <!-- 1. Editorial Masthead + Structured Pulse Strip -->
+    <header class="now-head">
+      <div class="now-head-top">
+        <span class="now-eyebrow" th:text="${eyebrow}">NOW</span>
+        <span class="now-updated" th:if="${not #strings.isEmpty(updatedAt)}">
+          <span>更新于</span>
+          <time class="num" th:datetime="${updatedAt}" th:text="${updatedAt}"
+            >2026-12-03</time
+          >
+        </span>
+      </div>
+
+      <h1 class="now-title" th:text="${nowTitle}">此刻</h1>
+
+      <p
+        class="now-lead"
+        th:if="${not #strings.isEmpty(nowLead)}"
+        th:text="${nowLead}"
+      >
+        如果许久未见，这里记录着我此刻最在意的事。
+      </p>
+
+      <dl class="now-pulse-strip" aria-label="当下状态概览">
+        <div class="now-pulse-cell now-pulse-cell--status">
+          <dt class="now-pulse-label">当下状态</dt>
+          <dd class="now-pulse-val">
+            <span class="now-live-dot" aria-hidden="true"></span>
+            <span th:text="${nowStatus}">保持记录与更新</span>
+          </dd>
+        </div>
+
+        <div class="now-pulse-cell">
+          <dt class="now-pulse-label">累计写作</dt>
+          <dd class="now-pulse-val">
+            <span class="num" th:text="${stats?.post ?: 0}">0</span>
+            <span class="now-pulse-unit">篇</span>
+            <th:block th:if="${stats != null and stats.category > 0}">
+              <span class="now-pulse-sep" aria-hidden="true">·</span>
+              <span class="num" th:text="${stats.category}">0</span>
+              <span class="now-pulse-unit">个分类</span>
+            </th:block>
+          </dd>
+        </div>
+
+        <div class="now-pulse-cell" th:if="${not #strings.isEmpty(since)}">
+          <dt class="now-pulse-label">独立运行</dt>
+          <dd class="now-pulse-val">
+            <span class="num" th:attr="data-since=${since}">—</span>
+            <span class="now-pulse-unit">天</span>
+          </dd>
+        </div>
+        <div class="now-pulse-cell" th:if="${#strings.isEmpty(since)}">
+          <dt class="now-pulse-label">总计访问</dt>
+          <dd class="now-pulse-val">
+            <span class="num" th:text="${stats?.visit ?: 0}">0</span>
+            <span class="now-pulse-unit">次</span>
+          </dd>
+        </div>
+      </dl>
+    </header>
+
+    <!-- Optional Cover Image -->
+    <div
+      class="now-cover"
+      th:if="${not hideCover and not #strings.isEmpty(singlePage.spec.cover)}"
+    >
+      <ArticleCover item="singlePage" />
+    </div>
+
+    <!-- Optional SinglePage Custom Notice -->
+    <div
+      class="article-notices now-notices"
+      th:if="${not #strings.isEmpty(customNotice)}"
+    >
+      <div class="article-notice article-notice--custom" role="note">
+        <svg
+          class="article-notice-icon"
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 8h.01M11 12h1v4h1"></path>
+        </svg>
+        <span th:text="${customNotice}">页面提示</span>
+      </div>
+    </div>
+
+    <!-- 2. Main Freeform Prose (The Personal Dispatch) -->
+    <section class="now-story" aria-label="近况正文" th:if="${hasContent}">
+      <div
+        class="prose"
+        data-article-body
+        data-lightbox-gallery
+        th:utext="${singlePage.content.content}"
+      >
+      </div>
+    </section>
+
+    <!-- 3. Current Focus Cards (2-Column Editorial Slice Grid) -->
+    <section
+      class="now-section"
+      aria-labelledby="now-focus-title"
+      th:if="${hasFocusItems or hasFallbackFocus}"
+    >
+      <header class="now-section-head">
+        <h2 class="now-section-title" id="now-focus-title">近期关注</h2>
+      </header>
+
+      <div class="now-cards" th:if="${hasFocusItems}">
+        <div class="now-card" th:each="item : ${focusItems}">
+          <div class="now-card-head">
+            <span class="now-card-cat" th:text="${item.category}">正在做</span>
+            <span
+              class="now-card-badge"
+              th:if="${not #strings.isEmpty(item.badge)}"
+              th:text="${item.badge}">进行中</span
+            >
+          </div>
+          <a
+            class="now-card-title now-card-link"
+            th:if="${not #strings.isEmpty(item.url)}"
+            th:href="${item.url}"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span th:text="${item.title}">事项标题</span>
+            <span class="now-ext" aria-hidden="true">↗</span>
+          </a>
+          <p
+            class="now-card-title"
+            th:if="${#strings.isEmpty(item.url)}"
+            th:text="${item.title}"
+          >
+            事项标题
+          </p>
+          <p
+            class="now-card-note"
+            th:if="${not #strings.isEmpty(item.note)}"
+            th:text="${item.note}"
+          >
+            补充说明
+          </p>
+        </div>
+      </div>
+
+      <div class="now-cards" th:if="${hasFallbackFocus}">
+        <div class="now-card" th:if="${not #strings.isEmpty(fallbackNow)}">
+          <div class="now-card-head">
+            <span class="now-card-cat">近况</span>
+          </div>
+          <div class="now-card-html" th:utext="${fallbackNow}"></div>
+        </div>
+        <div class="now-card" th:if="${not #strings.isEmpty(fallbackReading)}">
+          <div class="now-card-head">
+            <span class="now-card-cat">在读</span>
+          </div>
+          <p class="now-card-title" th:text="${fallbackReading}">
+            《设计的法则》
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Recent Projects (Auto-aggregated from Portfolio Plugin, max 2) -->
+    <th:block
+      th:if="${showRecentProjects}"
+      th:with="featuredRes = ${projectFinder.featured(1, 2)}, nowProjects = ${featuredRes != null and not #lists.isEmpty(featuredRes.items) ? featuredRes.items : projectFinder.list(1, 2).items}"
+    >
+      <section
+        class="now-section"
+        aria-labelledby="now-projects-title"
+        th:if="${nowProjects != null and not #lists.isEmpty(nowProjects)}"
+      >
+        <header class="now-section-head">
+          <h2 class="now-section-title" id="now-projects-title">正在打磨</h2>
+          <a class="quiet-link" href="/portfolio" th:href="@{/portfolio}">
+            <span>全部项目</span>
+            <span class="quiet-arrow" aria-hidden="true">→</span>
+          </a>
+        </header>
+
+        <div class="now-cards">
+          <a
+            class="now-card now-card--interactive"
+            th:each="project : ${nowProjects}"
+            th:href="@{/portfolio/{slug}(slug=${project.slug})}"
+          >
+            <div class="now-card-head">
+              <span class="now-project-ident">
+                <img
+                  class="now-project-icon"
+                  th:if="${not #strings.isEmpty(project.cover)}"
+                  th:src="${project.cover}"
+                  width="18"
+                  height="18"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span
+                  class="now-project-icon-fallback"
+                  th:if="${#strings.isEmpty(project.cover)}"
+                  aria-hidden="true"
+                >
+                  <Icon name="cube" size={14} />
+                </span>
+                <span class="now-card-title" th:text="${project.title}"
+                  >项目名称</span
+                >
+              </span>
+              <span
+                class="now-card-badge num"
+                th:if="${project.repository != null and project.repository.stars > 0}"
+              >
+                ★ <span th:text="${project.repository.stars}">0</span>
+              </span>
+            </div>
+            <p
+              class="now-card-note"
+              th:if="${not #strings.isEmpty(project.summary)}"
+              th:text="${project.summary}"
+            >
+              项目简介
+            </p>
+          </a>
+        </div>
+      </section>
+    </th:block>
+
+    <!-- 5. Recent Photos Contact Sheet (Uniform 4x 4:3 Filmstrip) -->
+    <th:block th:if="${showRecentPhotos}">
+      <th:block th:with="nowPhotos = ${photoFinder.listAll()}">
+        <section
+          class="now-section"
+          aria-labelledby="now-photos-title"
+          th:if="${nowPhotos != null and not #lists.isEmpty(nowPhotos)}"
+        >
+          <header class="now-section-head">
+            <h2 class="now-section-title" id="now-photos-title">近期光影</h2>
+            <a class="quiet-link" href="/photos" th:href="@{/photos}">
+              <span>全部图库</span>
+              <span class="quiet-arrow" aria-hidden="true">→</span>
+            </a>
+          </header>
+
+          <div class="now-filmstrip" data-lightbox-gallery>
+            <th:block th:each="photo, iter : ${nowPhotos}">
+              <button
+                type="button"
+                class="now-film-frame"
+                th:if="${iter.index < 4}"
+                th:attr="data-lightbox-trigger=${photo.spec.url}"
+                th:aria-label="|查看原图：${photo.spec.displayName ?: '图库照片'}|"
+              >
+                <img
+                  th:src="${not #strings.isEmpty(photo.spec.cover) ? photo.spec.cover : photo.spec.url}"
+                  th:alt="${photo.spec.displayName ?: ''}"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <span
+                  class="now-film-cap"
+                  th:if="${not #strings.isEmpty(photo.spec.displayName)}"
+                  th:text="${photo.spec.displayName}">光影</span
+                >
+              </button>
+            </th:block>
+          </div>
+        </section>
+      </th:block>
+    </th:block>
+
+    <!-- 6. Recent Moments (Clean 2-Column Editorial Rail with Soft Tags/Emotion) -->
+    <th:block th:if="${showRecentMoments}">
+      <th:block
+        th:with="nowMoments = ${momentFinder.list({page: 1, size: 3, sort: {'spec.releaseTime,desc'}})}"
+      >
+        <section
+          class="now-section"
+          aria-labelledby="now-moments-title"
+          th:if="${nowMoments != null and not #lists.isEmpty(nowMoments.items)}"
+        >
+          <header class="now-section-head">
+            <h2 class="now-section-title" id="now-moments-title">近来念头</h2>
+            <a class="quiet-link" href="/moments" th:href="@{/moments}">
+              <span>全部瞬间</span>
+              <span class="quiet-arrow" aria-hidden="true">→</span>
+            </a>
+          </header>
+
+          <ul class="now-grid-list">
+            <li
+              class="now-grid-row"
+              th:each="moment : ${nowMoments.items}"
+              th:with={`preview = ${momentText(115)}, mediaCount = \${not #lists.isEmpty(moment.spec.content.medium) ? #lists.size(moment.spec.content.medium) : 0}`}
+            >
+              <time
+                class="now-grid-key num"
+                th:datetime="${moment.spec.releaseTime}"
+                th:text="${#temporals.format(moment.spec.releaseTime, 'MM-dd')}"
+                >11-25</time
+              >
+              <div class="now-grid-val">
+                <a
+                  class="now-row-link"
+                  th:href="@{|/moments/${moment.metadata.name}|}"
+                >
+                  <span
+                    th:text="${not #strings.isEmpty(preview) ? preview : '一条图文瞬间'}"
+                    >瞬间摘要</span
+                  >
+                  <span
+                    class="now-inline-meta num"
+                    th:if="${mediaCount > 0}"
+                    th:text="|[${mediaCount} 图]|">[3 图]</span
+                  >
+                </a>
+                <div class="now-moment-sub">
+                  <span
+                    class="now-moment-tag"
+                    th:if="${not #lists.isEmpty(moment.spec.tags)}"
+                    th:text="|#${moment.spec.tags[0]}|">#日常</span
+                  >
+                  <MomentEmotion timeline />
+                </div>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </th:block>
+    </th:block>
+
+    <!-- 7. Recent Posts (Same 2-Column Editorial Rail + Subtle Category + Hover Cover) -->
+    <th:block th:if="${showRecentPosts}">
+      <th:block th:with="nowPosts = ${postFinder.list({page: 1, size: 3})}">
+        <section
+          class="now-section"
+          aria-labelledby="now-posts-title"
+          th:if="${nowPosts != null and not #lists.isEmpty(nowPosts.items)}"
+        >
+          <header class="now-section-head">
+            <h2 class="now-section-title" id="now-posts-title">最近写作</h2>
+            <a class="quiet-link" href="/archives" th:href="@{/archives}">
+              <span>全部归档</span>
+              <span class="quiet-arrow" aria-hidden="true">→</span>
+            </a>
+          </header>
+
+          <ul class="now-grid-list" data-post-rows>
+            <li class="now-grid-row" th:each="post : ${nowPosts.items}">
+              <time
+                class="now-grid-key num"
+                th:datetime="${post.spec.publishTime}"
+                th:text="${#temporals.format(post.spec.publishTime, 'MM-dd')}"
+                >11-24</time
+              >
+              <div class="now-grid-val now-post-val">
+                <a
+                  class="now-row-link"
+                  th:href="@{${post.status.permalink}}"
+                  th:attr="data-hover-cover=${enableHoverCover and not #strings.isEmpty(post.spec.cover) ? post.spec.cover : null}"
+                  th:text="${post.spec.title}"
+                >
+                  文章标题
+                </a>
+                <span
+                  class="now-post-cat"
+                  th:if="${not #lists.isEmpty(post.categories)}"
+                  th:text="${post.categories[0].spec.displayName}">随笔</span
+                >
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <div
+          class="hover-cover-preview"
+          data-hover-preview
+          aria-hidden="true"
+          th:if="${enableHoverCover}"
+        >
+          <div class="hover-cover-stage" data-hover-preview-stage>
+            <img
+              class="hover-cover-layer"
+              src=""
+              alt=""
+              data-hover-preview-layer="0"
+              data-img-placeholder-ignore
+              decoding="async"
+            />
+            <img
+              class="hover-cover-layer"
+              src=""
+              alt=""
+              data-hover-preview-layer="1"
+              data-img-placeholder-ignore
+              decoding="async"
+            />
+          </div>
+        </div>
+      </th:block>
+    </th:block>
+
+    <!-- 8. Quick Contact Links (only when email or guestbook is configured) -->
+    <footer
+      class="now-closing"
+      th:if="${not #strings.isEmpty(nowEmail) or not #strings.isEmpty(guestbookUrl)}"
+    >
+      <div class="now-footnote-actions">
+        <button
+          type="button"
+          class="now-action-chip"
+          th:if="${not #strings.isEmpty(nowEmail)}"
+          th:attr="data-copy-email=${nowEmail}"
+        >
+          <Icon name="mail" size={13} />
+          <span>写信聊聊</span>
+        </button>
+        <a
+          class="now-action-chip"
+          th:if="${not #strings.isEmpty(guestbookUrl)}"
+          th:href="${guestbookUrl}"
+        >
+          <Icon name="chat" size={13} />
+          <span th:text="${guestbookLabel}">去留言</span>
+        </a>
+      </div>
+    </footer>
+
+    <!-- 9. Comments -->
+    <div class="now-comments">
+      <Comments kind="SinglePage" item="singlePage" />
+    </div>
+  </article>
+</Layout>

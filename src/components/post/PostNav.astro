@@ -1,29 +1,34 @@
 ---
-/** Previous / next post links (postFinder.cursor). */
+/**
+ * Previous / next post links (postFinder.cursor).
+ * Halo defines cursor.next as newer and cursor.previous as older;
+ * mapped to reverse-chronological reading order (matching post lists):
+ * left "上一篇" = newer (cursor.next), right "下一篇" = older (cursor.previous).
+ */
 ---
 
 <th:block th:with="cursor = ${postFinder.cursor(post.metadata.name)}">
   <nav
     class="post-nav wrap--text"
     aria-label="相邻文章"
-    th:if="${cursor.hasPrevious() or cursor.hasNext()}"
+    th:if="${cursor.hasNext() or cursor.hasPrevious()}"
   >
     <a
       class="post-nav-link is-prev"
-      th:if="${cursor.hasPrevious()}"
-      th:href="@{${cursor.previous.status.permalink}}"
+      th:if="${cursor.hasNext()}"
+      th:href="@{${cursor.next.status.permalink}}"
     >
       <span class="post-nav-label">
         <span class="post-nav-arrow" aria-hidden="true">←</span>
         <span>上一篇</span>
       </span>
-      <span class="post-nav-title" th:text="${cursor.previous.spec.title}"
+      <span class="post-nav-title" th:text="${cursor.next.spec.title}"
         >上一篇</span
       >
     </a>
     <div
       class="post-nav-link is-prev is-empty"
-      th:if="${not cursor.hasPrevious()}"
+      th:if="${not cursor.hasNext()}"
     >
       <span class="post-nav-label">
         <span class="post-nav-dot" aria-hidden="true"></span>
@@ -34,20 +39,20 @@
 
     <a
       class="post-nav-link is-next"
-      th:if="${cursor.hasNext()}"
-      th:href="@{${cursor.next.status.permalink}}"
+      th:if="${cursor.hasPrevious()}"
+      th:href="@{${cursor.previous.status.permalink}}"
     >
       <span class="post-nav-label">
         <span>下一篇</span>
         <span class="post-nav-arrow" aria-hidden="true">→</span>
       </span>
-      <span class="post-nav-title" th:text="${cursor.next.spec.title}"
+      <span class="post-nav-title" th:text="${cursor.previous.spec.title}"
         >下一篇</span
       >
     </a>
     <div
       class="post-nav-link is-next is-empty"
-      th:if="${not cursor.hasNext()}"
+      th:if="${not cursor.hasPrevious()}"
     >
       <span class="post-nav-label">
         <span>最初一篇</span>

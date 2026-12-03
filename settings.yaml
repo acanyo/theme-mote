@@ -603,6 +603,96 @@ spec:
           placeholder: "本站原创文章采用 CC BY-NC-SA 4.0 许可协议，转载请注明出处。"
           help: 显示在正文末尾的细字版权声明，支持内联 HTML；留空不显示。
 
+    - group: now
+      label: 此刻页面 (/now)
+      formSchema:
+        - $formkit: text
+          name: eyebrow
+          label: 页眉小标（可选）
+          value: ""
+          placeholder: "NOW"
+          help: 显示在 /now 页面顶部的细字标签，留空默认显示 NOW。使用方式：在后台「页面」新建独立页（如别名填 now），在页面设置中选择「此刻（/now 近况与动态页）」模板。
+        - $formkit: text
+          name: title
+          label: 页面主标题（可选）
+          value: ""
+          placeholder: "此刻"
+          help: 留空自动使用该独立页的标题。
+        - $formkit: textarea
+          name: lede
+          label: 顶部导语（可选）
+          value: "如果许久未见，这里记录着我此刻最在意的事。"
+          placeholder: "如果许久未见，这里记录着我此刻最在意的事。"
+          help: 显示在页面标题下方，支持自定义修改；留空默认显示「如果许久未见，这里记录着我此刻最在意的事。」（若该独立页填写了自定义摘要则优先显示单页摘要）。
+        - $formkit: text
+          name: status
+          label: 此刻状态 / 所在地（可选）
+          value: ""
+          placeholder: "杭州 · 正在打磨博客与写作"
+          help: 显示在呼吸绿点旁；留空自动复用「首页与首屏」的此刻状态。
+        - $formkit: text
+          name: updated_at
+          label: 更新日期（可选）
+          value: ""
+          placeholder: "2026-12-03"
+          help: 留空自动读取该独立页的最后修改或发布日期。
+        - $formkit: array
+          name: focus_items
+          label: 此刻在做 / 在读 / 在听清单（可选）
+          value: []
+          help: 记录近期专注事项、在读的书、在追的剧或在听的专辑；留空时会自动回退展示「首页与首屏」中的近况与在读。
+          itemLabels:
+            - type: text
+              label: $value.category
+            - type: text
+              label: $value.title
+          children:
+            - $formkit: text
+              name: category
+              label: 分类标签
+              placeholder: "正在做 / 在读 / 在看 / 在听 / 在学"
+              validation: required
+            - $formkit: text
+              name: title
+              label: 内容标题
+              placeholder: "例如《设计的法则》或某项正在推进的小项目"
+              validation: required
+            - $formkit: text
+              name: badge
+              label: 状态 / 进度短签（可选）
+              value: ""
+              placeholder: "例如 进行中 / 60% / 单曲循环"
+            - $formkit: text
+              name: note
+              label: 简短补充（可选）
+              value: ""
+              placeholder: "一句进度或感想"
+            - $formkit: text
+              name: url
+              label: 相关链接（可选）
+              value: ""
+              placeholder: "https://..."
+        - $formkit: switch
+          name: show_recent_photos
+          label: 自动聚合近期光影
+          value: true
+          help: 需安装 Halo 官方图库插件（PluginPhotos），以整齐的 4 格胶片条展示最近 4 张摄影作品；未安装时自动隐藏。
+        - $formkit: switch
+          name: show_recent_projects
+          label: 自动聚合正在做的项目
+          value: true
+          help: 需安装项目集插件（portfolio），以双列卡片展示最多 2 个推荐/近期项目；未安装时自动隐藏。
+        - $formkit: switch
+          name: show_recent_moments
+          label: 自动聚合最近瞬间
+          value: true
+          help: 需安装 Halo 瞬间插件（PluginMoments），展示最近 3 条瞬间动态；未安装时自动隐藏。
+        - $formkit: switch
+          name: show_recent_posts
+          label: 自动聚合最近文章
+          value: true
+          help: 自动展示最近发布的 3 篇文章。
+
     - group: footer
       label: 页脚与社交
       formSchema:
