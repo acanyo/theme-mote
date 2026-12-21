@@ -1,3 +1,4 @@
+import { uiText } from "./i18n";
 import { Editor } from "@tiptap/core";
 import { Placeholder } from "@tiptap/extensions";
 import StarterKit from "@tiptap/starter-kit";
@@ -162,7 +163,7 @@ export function createMomentEditor({
     }
     const href = normalizeLinkUrl(raw);
     if (!href) {
-      linkInput.setCustomValidity("请输入有效的 http(s) 链接地址");
+      linkInput.setCustomValidity(uiText("请输入有效的 http(s) 链接地址", "Enter a valid HTTP or HTTPS URL"));
       linkInput.reportValidity();
       return;
     }
@@ -312,7 +313,7 @@ export function createMomentEditor({
         if (!knownTags.includes(tag)) {
           const hint = document.createElement("span");
           hint.className = "moment-tag-suggest-new";
-          hint.textContent = "新建";
+          hint.textContent = uiText("新建", "Create");
           btn.append(hint);
         }
         return btn;
@@ -445,7 +446,7 @@ export function createMomentEditor({
         },
       }),
       Placeholder.configure({
-        placeholder: "此刻想写点什么？支持 Markdown 快捷输入，输入 # 关联标签…",
+        placeholder: uiText("此刻想写点什么？支持 Markdown 快捷输入，输入 # 关联标签…", "What’s on your mind? Use Markdown shortcuts and # for tags…"),
       }),
     ],
     editorProps: {
@@ -453,7 +454,7 @@ export function createMomentEditor({
         class: "moment-editor-prosemirror prose",
         role: "textbox",
         "aria-multiline": "true",
-        "aria-label": "瞬间正文",
+        "aria-label": uiText("瞬间正文", "Moment text"),
       },
       handleKeyDown: (_view, event) => {
         if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {

@@ -6,11 +6,11 @@ import SeoHead from "../components/common/SeoHead.astro";
 import "../styles/taxonomy.css";
 ---
 
-<Layout page="categories" titlePrefixExpr="'分类'">
+<Layout page="categories" titlePrefixExpr="#messages.msg('mote.categories')">
   <SeoHead
     slot="head"
     type="website"
-    titleExpr="'分类 ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
+    titleExpr="#messages.msg('mote.categories') + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
     descExpr="site.subtitle ?: ''"
     pathExpr="'/categories'"
   />
@@ -18,13 +18,13 @@ import "../styles/taxonomy.css";
     class="taxonomy-page"
     th:with="totalCats = ${categories != null ? #lists.size(categories) : 0}, stats = ${siteStatsFinder.getStats()}, totalPosts = ${stats?.post ?: 0}"
   >
-    <PageHead title="'分类'" fallback="分类">
+    <PageHead title="#{mote.categories}" fallback="分类">
       <div class="taxonomy-head-bar">
         <p class="taxonomy-summary">
-          按主题浏览文章，共 <span class="num" th:text="${totalCats}">0</span> 个分类
+          <th:block th:text="#{mote.browse-by-topic}">按主题浏览文章，共</th:block> <span class="num" th:text="${totalCats}">0</span> <th:block th:text="#{mote.category-count(${totalCats})}">个分类</th:block>
           <th:block th:if="${totalPosts > 0}">
             <span class="taxonomy-summary-sep" aria-hidden="true">·</span>
-            <span class="num" th:text="${totalPosts}">0</span> 篇文章
+            <span class="num" th:text="${totalPosts}">0</span> <th:block th:text="#{mote.post-count(${totalPosts})}">篇文章</th:block>
           </th:block>
         </p>
 
@@ -33,8 +33,8 @@ import "../styles/taxonomy.css";
           <input
             type="search"
             class="taxonomy-search-input"
-            placeholder="筛选分类…"
-            aria-label="筛选分类"
+            th:placeholder="#{mote.filter-categories}"
+            th:aria-label="#{mote.filter-categories-label}"
             data-quick-filter="categories"
           />
           <span
@@ -45,7 +45,7 @@ import "../styles/taxonomy.css";
       </div>
     </PageHead>
 
-    <section class="taxonomy wrap" aria-label="全部分类">
+    <section class="taxonomy wrap" th:aria-label="#{mote.all-categories}">
       <ul
         class="taxonomy-index"
         data-quick-list="categories"
@@ -68,7 +68,7 @@ import "../styles/taxonomy.css";
                 </span>
                 <span
                   class="taxonomy-count num"
-                  th:text="|${category.postCount ?: 0} 篇|">0 篇</span
+                  th:text="|${category.postCount ?: 0} ${#messages.msg('mote.post-unit', category.postCount ?: 0)}|">0 篇</span
                 >
               </div>
               <p
@@ -95,7 +95,7 @@ import "../styles/taxonomy.css";
                   >
                   <span
                     class="taxonomy-count num"
-                    th:text="|${child.postCount ?: 0} 篇|">0 篇</span
+                    th:text="|${child.postCount ?: 0} ${#messages.msg('mote.post-unit', child.postCount ?: 0)}|">0 篇</span
                   >
                 </a>
               </li>
@@ -109,9 +109,9 @@ import "../styles/taxonomy.css";
         data-quick-filter-empty="categories"
         hidden
       >
-        没有找到匹配的分类。
+        <th:block th:text="#{mote.no-matching-categories}">没有找到匹配的分类。</th:block>
       </p>
-      <p class="empty-note" th:if="${#lists.isEmpty(categories)}">还没有分类。</p>
+      <p class="empty-note" th:if="${#lists.isEmpty(categories)}" th:text="#{mote.no-categories-yet}">还没有分类。</p>
     </section>
   </div>
 </Layout>

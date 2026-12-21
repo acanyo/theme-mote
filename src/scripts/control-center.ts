@@ -3,6 +3,7 @@
  * Coordinates appearance mode (light/dark/auto), accent palette, typography
  * (font/size), rain & motion toggles, preference reset, and quick shortcuts.
  */
+import { english, uiText } from "./i18n";
 import { openRandomPost, openSearch } from "./actions";
 import { resetAmbientPreset } from "./ambient-audio";
 import {
@@ -41,6 +42,19 @@ export function initControlCenter(showShortcuts: () => void): Overlay | null {
       button.addEventListener("click", () => overlay.toggle(button)),
     );
 
+  // A full visit refreshes localized menus, settings and Swup's page cache.
+  root
+    .querySelectorAll<HTMLButtonElement>("[data-language]")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        const language = button.dataset.language;
+        if (!language || button.getAttribute("aria-pressed") === "true") return;
+        const url = new URL(window.location.href);
+        url.searchParams.set("language", language);
+        window.location.assign(url);
+      });
+    });
+
   // 1. Appearance Mode (Light / Dark / Auto)
   const schemeBtns = Array.from(
     root.querySelectorAll<HTMLButtonElement>("[data-scheme-pick]"),
@@ -75,13 +89,15 @@ export function initControlCenter(showShortcuts: () => void): Overlay | null {
       docRoot.dataset.coverPaletteActive === "true" &&
       docRoot.dataset.coverPaletteOverride !== "true";
     const active = coverOnPage ? "custom" : currentPalette();
-    let activeName = coverOnPage ? "随封面取色" : "站点默认";
+    let activeName = coverOnPage
+      ? uiText("随封面取色", "From cover")
+      : uiText("站点默认", "Site default");
     swatches.forEach((swatch) => {
       const matched = swatch.dataset.palettePick === active;
       swatch.setAttribute("aria-checked", String(matched));
       if (matched) {
         if (swatch.dataset.palettePick === "custom" && coverOnPage) {
-          activeName = "随封面取色";
+          activeName = uiText("随封面取色", "From cover");
         } else if (swatch.dataset.paletteName) {
           activeName = swatch.dataset.paletteName;
         }
@@ -103,7 +119,9 @@ export function initControlCenter(showShortcuts: () => void): Overlay | null {
       const isCoverDefault =
         isDefaultSlot && docRoot.dataset.coverPaletteActive === "true";
       toast(
-        `强调色：${isCoverDefault ? "随封面取色" : (swatch.dataset.paletteName ?? pick)}`,
+        english
+          ? `Accent · ${isCoverDefault ? "From cover" : (swatch.dataset.paletteName ?? pick)}`
+          : `强调色：${isCoverDefault ? "随封面取色" : (swatch.dataset.paletteName ?? pick)}`,
         "info",
       );
     }),
@@ -130,7 +148,11 @@ export function initControlCenter(showShortcuts: () => void): Overlay | null {
     setCircadian(next);
     const phaseLabel = DAY_PHASE_LABELS[currentDayPhase()];
     toast(
-      next ? `昼夜窗光已开启 · 当前：${phaseLabel}` : "已关闭昼夜窗光",
+      next
+        ? english
+          ? `Daylight on · ${phaseLabel}`
+          : `昼夜窗光已开启 · 当前：${phaseLabel}`
+        : uiText("已关闭昼夜窗光", "Daylight off"),
       "info",
     );
   });
@@ -157,14 +179,14 @@ export function initControlCenter(showShortcuts: () => void): Overlay | null {
     resetAmbientPreset();
     document.dispatchEvent(new CustomEvent(MOTION_EVENT));
     document.dispatchEvent(new CustomEvent("mote:reader-sync"));
-    toast("已恢复默认阅读偏好", "success");
+    toast(uiText("已恢复默认阅读偏好", "Reading preferences reset"), "success");
   });
 
   // 4. Compact Footer Shortcuts
   const actions: Record<string, () => void> = {
     random: () => {
       overlay.close();
-      if (!openRandomPost()) toast("还没有其他文章");
+      if (!openRandomPost()) toast(uiText("还没有其他文章", "No other posts"));
     },
     footprints: () => {
       overlay.close();

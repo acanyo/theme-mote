@@ -20,13 +20,14 @@ import "../../styles/control-center.css";
     </template>
 
     <header class="cc-head">
-      <h2 id="cc-title">阅读偏好</h2>
+      <h2 id="cc-title" th:text="#{mote.preferences}">阅读偏好</h2>
       <div class="cc-head-actions">
         <button
           class="cc-reset-btn"
           type="button"
           data-cc-reset
-          data-tip="恢复所有阅读偏好为默认"
+          th:data-tip="#{mote.reset-all-reading-preferences}"
+          th:text="#{mote.reset}"
         >
           恢复默认
         </button>
@@ -34,7 +35,7 @@ import "../../styles/control-center.css";
           class="cc-close-btn"
           type="button"
           data-cc-close
-          aria-label="关闭阅读偏好"
+          th:aria-label="#{mote.close-preferences}"
         >
           <Icon name="close" size={15} />
         </button>
@@ -45,14 +46,19 @@ import "../../styles/control-center.css";
       <!-- 1. Appearance Mode & Accent Palette -->
       <div class="cc-section">
         <div class="cc-row">
-          <span class="cc-row-label">外观</span>
-          <div class="cc-seg" role="radiogroup" aria-label="明暗外观">
+          <span class="cc-row-label" th:text="#{mote.appearance}">外观</span>
+          <div
+            class="cc-seg"
+            role="radiogroup"
+            th:aria-label="#{mote.color-scheme}"
+          >
             <button
               type="button"
               class="cc-seg-btn"
               role="radio"
               aria-checked="false"
               data-scheme-pick="light"
+              th:text="#{mote.light}"
             >
               浅色
             </button>
@@ -62,6 +68,7 @@ import "../../styles/control-center.css";
               role="radio"
               aria-checked="false"
               data-scheme-pick="dark"
+              th:text="#{mote.dark}"
             >
               深色
             </button>
@@ -71,27 +78,60 @@ import "../../styles/control-center.css";
               role="radio"
               aria-checked="false"
               data-scheme-pick="auto"
+              th:text="#{mote.auto}"
             >
               自动
             </button>
           </div>
         </div>
 
+        <div class="cc-row">
+          <span class="cc-row-label" id="cc-language" th:text="#{mote.language}"
+            >界面语言</span
+          >
+          <div class="cc-seg" role="group" aria-labelledby="cc-language">
+            <button
+              type="button"
+              class="cc-seg-btn"
+              data-language="zh-CN"
+              lang="zh-CN"
+              th:classappend="${#locale.language != 'en'} ? 'is-active'"
+              th:aria-pressed="${#locale.language != 'en'}">中文</button
+            >
+            <button
+              type="button"
+              class="cc-seg-btn"
+              data-language="en"
+              lang="en"
+              th:classappend="${#locale.language == 'en'} ? 'is-active'"
+              th:aria-pressed="${#locale.language == 'en'}">English</button
+            >
+          </div>
+        </div>
+
         <div class="cc-row cc-row--stack">
           <div class="cc-row-head">
-            <span class="cc-row-label">强调色</span>
-            <span class="cc-row-val" data-palette-label>站点默认</span>
+            <span class="cc-row-label" th:text="#{mote.accent}">强调色</span>
+            <span
+              class="cc-row-val"
+              data-palette-label
+              th:text="#{mote.site-default}">站点默认</span
+            >
           </div>
-          <div class="cc-palettes" role="radiogroup" aria-label="强调色">
+          <div
+            class="cc-palettes"
+            role="radiogroup"
+            th:aria-label="#{mote.accent}"
+          >
             <button
               class="cc-swatch"
               type="button"
               role="radio"
               aria-checked="false"
               data-palette-pick="custom"
-              data-palette-name="站点默认"
-              data-tip="站点默认配色"
-              aria-label="站点默认配色"
+              th:data-palette-name="#{mote.site-default}"
+              th:data-tip="#{mote.site-colors}"
+              th:aria-label="#{mote.site-colors}"
               ><span class="swatch swatch--custom"></span></button
             >
             <button
@@ -100,9 +140,10 @@ import "../../styles/control-center.css";
               role="radio"
               aria-checked="false"
               data-palette-pick="clear"
-              data-palette-name="纯墨"
-              data-tip="纯墨"
-              aria-label="纯墨"><span class="swatch swatch--clear"></span></button
+              th:data-palette-name="#{mote.black}"
+              th:data-tip="#{mote.black}"
+              th:aria-label="#{mote.black}"
+              ><span class="swatch swatch--clear"></span></button
             >
             <button
               class="cc-swatch"
@@ -110,9 +151,10 @@ import "../../styles/control-center.css";
               role="radio"
               aria-checked="false"
               data-palette-pick="sky"
-              data-palette-name="静蓝"
-              data-tip="静蓝"
-              aria-label="静蓝"><span class="swatch swatch--sky"></span></button
+              th:data-palette-name="#{mote.blue}"
+              th:data-tip="#{mote.blue}"
+              th:aria-label="#{mote.blue}"
+              ><span class="swatch swatch--sky"></span></button
             >
             <button
               class="cc-swatch"
@@ -120,9 +162,10 @@ import "../../styles/control-center.css";
               role="radio"
               aria-checked="false"
               data-palette-pick="lagoon"
-              data-palette-name="松绿"
-              data-tip="松绿"
-              aria-label="松绿"><span class="swatch swatch--lagoon"></span></button
+              th:data-palette-name="#{mote.pine}"
+              th:data-tip="#{mote.pine}"
+              th:aria-label="#{mote.pine}"
+              ><span class="swatch swatch--lagoon"></span></button
             >
             <button
               class="cc-swatch"
@@ -130,9 +173,10 @@ import "../../styles/control-center.css";
               role="radio"
               aria-checked="false"
               data-palette-pick="dusk"
-              data-palette-name="暖琥珀"
-              data-tip="暖琥珀"
-              aria-label="暖琥珀"><span class="swatch swatch--dusk"></span></button
+              th:data-palette-name="#{mote.amber}"
+              th:data-tip="#{mote.amber}"
+              th:aria-label="#{mote.amber}"
+              ><span class="swatch swatch--dusk"></span></button
             >
             <button
               class="cc-swatch"
@@ -140,9 +184,10 @@ import "../../styles/control-center.css";
               role="radio"
               aria-checked="false"
               data-palette-pick="ink"
-              data-palette-name="靛墨"
-              data-tip="靛墨"
-              aria-label="靛墨"><span class="swatch swatch--ink"></span></button
+              th:data-palette-name="#{mote.indigo}"
+              th:data-tip="#{mote.indigo}"
+              th:aria-label="#{mote.indigo}"
+              ><span class="swatch swatch--ink"></span></button
             >
           </div>
         </div>
@@ -151,14 +196,19 @@ import "../../styles/control-center.css";
       <!-- 2. Reading Typography (Font & Size) -->
       <div class="cc-section">
         <div class="cc-row">
-          <span class="cc-row-label">正文字体</span>
-          <div class="cc-seg" role="radiogroup" aria-label="正文字体">
+          <span class="cc-row-label" th:text="#{mote.typeface}">正文字体</span>
+          <div
+            class="cc-seg"
+            role="radiogroup"
+            th:aria-label="#{mote.typeface}"
+          >
             <button
               type="button"
               class="cc-seg-btn"
               role="radio"
               aria-checked="true"
               data-prose-font-pick="sans"
+              th:text="#{mote.sans}"
             >
               无衬线
             </button>
@@ -168,6 +218,7 @@ import "../../styles/control-center.css";
               role="radio"
               aria-checked="false"
               data-prose-font-pick="serif"
+              th:text="#{mote.serif}"
             >
               书刊体
             </button>
@@ -175,14 +226,19 @@ import "../../styles/control-center.css";
         </div>
 
         <div class="cc-row">
-          <span class="cc-row-label">正文字号</span>
-          <div class="cc-seg" role="radiogroup" aria-label="正文字号">
+          <span class="cc-row-label" th:text="#{mote.text-size}">正文字号</span>
+          <div
+            class="cc-seg"
+            role="radiogroup"
+            th:aria-label="#{mote.text-size}"
+          >
             <button
               type="button"
               class="cc-seg-btn"
               role="radio"
               aria-checked="false"
               data-prose-size-pick="sm"
+              th:text="#{mote.small}"
             >
               紧凑
             </button>
@@ -192,6 +248,7 @@ import "../../styles/control-center.css";
               role="radio"
               aria-checked="true"
               data-prose-size-pick="md"
+              th:text="#{mote.normal}"
             >
               标准
             </button>
@@ -201,6 +258,7 @@ import "../../styles/control-center.css";
               role="radio"
               aria-checked="false"
               data-prose-size-pick="lg"
+              th:text="#{mote.large}"
             >
               大号
             </button>
@@ -221,8 +279,15 @@ import "../../styles/control-center.css";
             aria-pressed="false"
           >
             <span class="cc-switch-info">
-              <span class="cc-row-label" data-ambient-label>细雨白噪音</span>
-              <span class="cc-row-desc" data-ambient-desc
+              <span
+                class="cc-row-label"
+                data-ambient-label
+                th:text="#{mote.rain-sounds}">细雨白噪音</span
+              >
+              <span
+                class="cc-row-desc"
+                data-ambient-desc
+                th:text="#{mote.continuous-audio-across-pages}"
                 >纯 Web Audio 合成，切页不断流</span
               >
             </span>
@@ -234,7 +299,7 @@ import "../../styles/control-center.css";
           <div
             class="cc-seg cc-ambient-seg"
             role="radiogroup"
-            aria-label="环境白噪音音色"
+            th:aria-label="#{mote.ambient-sounds}"
           >
             <button
               type="button"
@@ -242,6 +307,7 @@ import "../../styles/control-center.css";
               role="radio"
               aria-checked="true"
               data-ambient-pick="rain"
+              th:text="#{mote.rain-label}"
             >
               细雨
             </button>
@@ -251,6 +317,7 @@ import "../../styles/control-center.css";
               role="radio"
               aria-checked="false"
               data-ambient-pick="fire"
+              th:text="#{mote.fire}"
             >
               壁炉
             </button>
@@ -260,6 +327,7 @@ import "../../styles/control-center.css";
               role="radio"
               aria-checked="false"
               data-ambient-pick="wind"
+              th:text="#{mote.wind}"
             >
               夜风
             </button>
@@ -269,6 +337,7 @@ import "../../styles/control-center.css";
               role="radio"
               aria-checked="false"
               data-ambient-pick="study"
+              th:text="#{mote.study}"
             >
               书房
             </button>
@@ -284,10 +353,20 @@ import "../../styles/control-center.css";
         >
           <span class="cc-switch-info">
             <span class="cc-row-label-line">
-              <span class="cc-row-label">昼夜窗光</span>
-              <span class="cc-phase-pill" data-circadian-phase>午后</span>
+              <span class="cc-row-label" th:text="#{mote.daylight}"
+                >昼夜窗光</span
+              >
+              <span
+                class="cc-phase-pill"
+                data-circadian-phase
+                th:text="#{mote.afternoon}">午后</span
+              >
             </span>
-            <span class="cc-row-desc">随本地时段微调四角漫射窗光色温</span>
+            <span
+              class="cc-row-desc"
+              th:text="#{mote.match-the-background-light-to-local}"
+              >随本地时段微调四角漫射窗光色温</span
+            >
           </span>
           <span class="cc-switch" aria-hidden="true">
             <span class="cc-switch-thumb"></span>
@@ -301,8 +380,15 @@ import "../../styles/control-center.css";
           aria-pressed="false"
         >
           <span class="cc-switch-info">
-            <span class="cc-row-label">减弱动效</span>
-            <span class="cc-row-desc" data-motion-desc>减少过渡与入场动画</span>
+            <span class="cc-row-label" th:text="#{mote.reduce-motion}"
+              >减弱动效</span
+            >
+            <span
+              class="cc-row-desc"
+              data-motion-desc
+              th:text="#{mote.limit-transitions-and-animations}"
+              >减少过渡与入场动画</span
+            >
           </span>
           <span class="cc-switch" aria-hidden="true">
             <span class="cc-switch-thumb"></span>
@@ -319,16 +405,16 @@ import "../../styles/control-center.css";
         th:if="${pluginFinder.available('PluginSearchWidget')}"
       >
         <Icon name="search" size={13} />
-        <span>搜索</span>
+        <span th:text="#{mote.search}">搜索</span>
         <kbd>⌘K</kbd>
       </button>
       <button class="cc-foot-btn" type="button" data-action="random">
         <Icon name="shuffle" size={13} />
-        <span>随机漫步</span>
+        <span th:text="#{mote.random}">随机漫步</span>
       </button>
       <button class="cc-foot-btn" type="button" data-action="footprints">
         <Icon name="clock" size={13} />
-        <span>足迹</span>
+        <span th:text="#{mote.history}">足迹</span>
       </button>
       <button
         class="cc-foot-btn"
@@ -337,7 +423,7 @@ import "../../styles/control-center.css";
         th:if="${theme.config.motion?.shortcuts != false}"
       >
         <Icon name="keyboard" size={13} />
-        <span>快捷键</span>
+        <span th:text="#{mote.shortcuts}">快捷键</span>
         <kbd>?</kbd>
       </button>
     </footer>

@@ -3,6 +3,7 @@
  * Motion stops when the system asks for reduced motion, when the site
  * owner disables it in theme settings, or when the visitor pauses it.
  */
+import { uiText } from "./i18n";
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const root = document.documentElement;
 
@@ -32,15 +33,15 @@ export function initMotionToggle() {
   const sync = () => {
     const siteOff = root.dataset.motionSite === "false";
     const text = reduced.matches
-      ? "已按系统设置减少动画"
+      ? uiText("已按系统设置减少动画", "Reduced motion is enabled by your system")
       : motionAllowed()
-        ? "暂停动画"
-        : "播放动画";
+        ? uiText("暂停动画", "Pause animations")
+        : uiText("播放动画", "Play animations");
     const desc = reduced.matches
-      ? "已遵循系统的减少动态效果设置"
+      ? uiText("已遵循系统的减少动态效果设置", "Using system motion settings")
       : motionAllowed()
-        ? "减少页面过渡与入场动效"
-        : "已减弱页面过渡与入场动效";
+        ? uiText("减少页面过渡与入场动效", "Limit transitions and animations")
+        : uiText("已减弱页面过渡与入场动效", "Motion reduced");
     buttons.forEach((button) => {
       button.hidden = siteOff;
       button.disabled = reduced.matches;

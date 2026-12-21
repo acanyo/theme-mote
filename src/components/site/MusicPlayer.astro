@@ -29,14 +29,14 @@ const progressBars = [
     ></span>
   </template>
 
-  <h2 id="site-music-title" class="sr-only">音乐播放器</h2>
+  <h2 id="site-music-title" class="sr-only" th:text="#{mote.music-player}">音乐播放器</h2>
 
   <div class="music-deck">
     <button
       type="button"
       class="music-button music-close"
       data-music-close
-      aria-label="关闭播放器"
+      th:aria-label="#{mote.close-player}"
     >
       <Icon name="close" size={14} />
     </button>
@@ -60,9 +60,9 @@ const progressBars = [
           <span class="music-meter" aria-hidden="true"
             ><i></i><i></i><i></i></span
           >
-          <span data-music-state-text>待播放</span>
+          <span data-music-state-text th:text="#{mote.ready-to-play}">待播放</span>
         </p>
-        <p class="music-track-title" data-music-title>尚未选择歌曲</p>
+        <p class="music-track-title" data-music-title th:text="#{mote.no-track-selected}">尚未选择歌曲</p>
         <p class="music-track-artist" data-music-artist hidden></p>
       </div>
     </div>
@@ -85,7 +85,7 @@ const progressBars = [
           max="100"
           step="0.1"
           value="0"
-          aria-label="播放进度"
+          th:aria-label="#{mote.playback-progress}"
           data-music-seek
           disabled
         />
@@ -103,7 +103,7 @@ const progressBars = [
         type="button"
         class="music-button"
         data-music-prev
-        aria-label="上一首"
+        th:aria-label="#{mote.previous-track}"
         disabled
       >
         <Icon name="skipBack" size={17} />
@@ -112,7 +112,7 @@ const progressBars = [
         type="button"
         class="music-button music-play"
         data-music-play
-        aria-label="播放"
+        th:aria-label="#{mote.play}"
         disabled
       >
         <Icon name="play" size={19} class="music-play-icon" />
@@ -122,7 +122,7 @@ const progressBars = [
         type="button"
         class="music-button"
         data-music-next
-        aria-label="下一首"
+        th:aria-label="#{mote.next-track}"
         disabled
       >
         <Icon name="skipForward" size={17} />
@@ -141,7 +141,7 @@ const progressBars = [
         disabled
       >
         <Icon name="list" size={14} />
-        <span>歌单</span>
+        <span th:text="#{mote.playlist}">歌单</span>
         <span class="music-queue-count num" data-music-count hidden></span>
         <Icon name="chevronDown" size={11} class="music-queue-chevron" />
       </button>
@@ -149,7 +149,7 @@ const progressBars = [
         type="button"
         class="music-button music-mode"
         data-music-mode
-        aria-label="播放顺序：列表循环"
+        th:aria-label="#{mote.playback-order-repeat-all}"
       >
         <Icon name="repeat" size={15} class="music-mode-list" />
         <Icon name="repeatOne" size={15} class="music-mode-one" />
@@ -160,10 +160,10 @@ const progressBars = [
         class="music-button music-lyric-toggle"
         data-music-lyric-toggle
         aria-pressed="true"
-        data-tip="悬浮歌词：已开启"
-        aria-label="切换悬浮歌词"
+        th:data-tip="#{mote.floating-lyrics-on}"
+        th:aria-label="#{mote.toggle-floating-lyrics}"
       >
-        <span aria-hidden="true">词</span>
+        <span aria-hidden="true" th:text="#{mote.lyrics}">词</span>
       </button>
       <label class="music-volume">
         <Icon name="volume" size={14} />
@@ -172,7 +172,7 @@ const progressBars = [
           min="0"
           max="100"
           value="60"
-          aria-label="音量"
+          th:aria-label="#{mote.volume}"
           data-music-volume
         />
       </label>
@@ -180,14 +180,14 @@ const progressBars = [
 
     <div class="music-feedback" data-music-feedback hidden>
       <p data-music-status role="status"></p>
-      <button type="button" class="music-retry" data-music-retry hidden
+      <button type="button" class="music-retry" data-music-retry hidden th:text="#{mote.retry}"
         >重试</button
       >
     </div>
     <ol
       id="site-music-queue"
       class="music-queue"
-      aria-label="歌单"
+      th:aria-label="#{mote.playlist}"
       data-music-queue
       hidden
     >
@@ -200,14 +200,14 @@ const progressBars = [
     class="music-float-bar"
     data-music-float
     role="region"
-    aria-label="悬浮歌词"
+    th:aria-label="#{mote.floating-lyrics}"
     hidden
   >
     <button
       type="button"
       class="music-float-main"
       data-music-float-open
-      aria-label="展开音乐播放器"
+      th:aria-label="#{mote.expand-player}"
     >
       <span class="music-float-disc" aria-hidden="true">
         <span class="music-meter"><i></i><i></i><i></i></span>
@@ -225,8 +225,8 @@ const progressBars = [
       type="button"
       class="music-float-btn"
       data-music-float-play
-      aria-label="暂停"
-      data-tip="暂停"
+      th:aria-label="#{mote.pause}"
+      th:data-tip="#{mote.pause}"
     >
       <Icon name="play" size={11} class="music-float-play-icon" />
       <Icon name="pause" size={11} class="music-float-pause-icon" />
@@ -235,8 +235,8 @@ const progressBars = [
       type="button"
       class="music-float-btn music-float-hide"
       data-music-float-close
-      aria-label="隐藏悬浮歌词"
-      data-tip="隐藏悬浮歌词"
+      th:aria-label="#{mote.hide-lyrics}"
+      th:data-tip="#{mote.hide-lyrics}"
     >
       <Icon name="close" size={11} />
     </button>

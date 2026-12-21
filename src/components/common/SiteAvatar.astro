@@ -1,0 +1,32 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends HTMLAttributes<"img"> {
+  /** Template variable with the resolved light image. */
+  source?: string;
+  /** An explicit page or author image takes precedence over the site logo. */
+  override?: string;
+}
+
+const { source = "avatar", override, ...attrs } = Astro.props;
+const useDark =
+  "not #strings.isEmpty(moteDarkLogo) and not #strings.isEmpty(site.logo)" +
+  (override ? ` and #strings.isEmpty(${override})` : "");
+---
+
+<th:block
+  th:if={`\${not #strings.isEmpty(${source})}`}
+  th:with={`hasDarkLogo = \${${useDark}}`}
+>
+  <img
+    {...attrs}
+    th:src={`\${${source}}`}
+    th:attr="data-site-logo=${hasDarkLogo ? 'light' : null}"
+  />
+  <img
+    {...attrs}
+    th:if="${hasDarkLogo}"
+    th:src="${moteDarkLogo}"
+    data-site-logo="dark"
+  />
+</th:block>

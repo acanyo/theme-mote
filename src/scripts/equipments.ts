@@ -6,6 +6,7 @@
  * - Smart multi-token specification badge splitting
  * - Clean product hostname extraction & portrait image aspect-ratio protection
  */
+import { english } from "./i18n";
 import { gsap, settleEase } from "./animation/engine";
 import { motionAllowed } from "./motion";
 
@@ -49,7 +50,7 @@ function createSpecChip(text: string): HTMLButtonElement {
   chip.type = "button";
   chip.className = "eq-spec-badge";
   chip.dataset.eqSpecChip = text;
-  chip.dataset.tip = `按「${text}」筛选`;
+  chip.dataset.tip = (english ? `Filter by ${text}` : `按「${text}」筛选`);
   chip.setAttribute("aria-pressed", "false");
   chip.textContent = text;
   return chip;
@@ -243,8 +244,8 @@ export function initEquipments(): () => void {
       group.hidden = groupVisible === 0;
       if (countEl) {
         countEl.textContent = q
-          ? `${groupVisible} / ${cards.length} 件`
-          : `${cards.length} 件`;
+          ? (english ? `${groupVisible} / ${cards.length} items` : `${groupVisible} / ${cards.length} 件`)
+          : (english ? `${cards.length} items` : `${cards.length} 件`);
       }
     });
 
@@ -256,7 +257,7 @@ export function initEquipments(): () => void {
     }
     if (searchCount) {
       if (q) {
-        searchCount.textContent = `${totalVisible} 件`;
+        searchCount.textContent = (english ? `${totalVisible} items` : `${totalVisible} 件`);
         searchCount.hidden = false;
       } else {
         searchCount.hidden = true;

@@ -177,7 +177,7 @@
 }
 
 .moment-compose-editor-host[data-loading="true"]::after {
-  content: "编辑器加载中…";
+  content: attr(data-loading-label);
   display: block;
   color: var(--ink-3);
   font-size: 14px;
@@ -680,7 +680,11 @@ html.dark .moment-tag-suggest {
   gap: 4px;
 }
 
-.moment-compose-mood span {
+html:lang(en) .moment-compose-moods {
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+}
+
+.moment-compose-mood span[aria-hidden] {
   font-size: 15px;
   line-height: 1;
 }

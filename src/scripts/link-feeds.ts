@@ -6,6 +6,7 @@
  * - Cursor-based infinite scroll + manual load-more fallback (beforePublishedAt / beforeId)
  * - Enriches feed authors & logos from SSR link directory metadata bridge
  */
+import { english, uiText } from "./i18n";
 import { gsap, settleEase } from "./animation/engine";
 import { motionAllowed } from "./motion";
 import { toast } from "./toast";
@@ -90,12 +91,12 @@ function formatFeedDate(iso?: string): { label: string; full: string } {
 
   if (diffMs >= 0) {
     const mins = Math.floor(diffMs / 60000);
-    if (mins < 5) return { label: "刚刚", full };
-    if (mins < 60) return { label: `${mins} 分钟前`, full };
+    if (mins < 5) return { label: uiText("刚刚", "Just now"), full };
+    if (mins < 60) return { label: (english ? `${mins} min ago` : `${mins} 分钟前`), full };
     const hours = Math.floor(mins / 60);
-    if (hours < 24) return { label: `${hours} 小时前`, full };
+    if (hours < 24) return { label: (english ? `${hours} h ago` : `${hours} 小时前`), full };
     const days = Math.floor(hours / 24);
-    if (days < 7) return { label: `${days} 天前`, full };
+    if (days < 7) return { label: (english ? `${days} days ago` : `${days} 天前`), full };
   }
 
   const nowYear = new Date().getFullYear();
@@ -110,7 +111,7 @@ function buildAvatarFallback(name: string): HTMLSpanElement {
   const span = document.createElement("span");
   span.className = "feed-avatar-char";
   span.setAttribute("aria-hidden", "true");
-  span.textContent = (name.trim().charAt(0) || "友").toUpperCase();
+  span.textContent = (name.trim().charAt(0) || uiText("友", "F")).toUpperCase();
   return span;
 }
 
@@ -251,7 +252,7 @@ export function initLinkFeeds(): () => void {
     if (hasNext) {
       loader.hidden = false;
       loadBtn.disabled = loading;
-      loadLabel.textContent = loading ? "正在加载动态..." : "加载更早动态";
+      loadLabel.textContent = loading ? uiText("正在加载动态...", "Loading updates…") : uiText("加载更早动态", "Older updates");
       if (endNote) endNote.hidden = true;
     } else {
       loader.hidden = true;
@@ -272,7 +273,7 @@ export function initLinkFeeds(): () => void {
       dirMeta?.displayName ||
       (item.author ?? "").trim() ||
       hostFromUrl(item.authorUrl || dirMeta?.url || articleUrl) ||
-      "友邻";
+      uiText("友邻", "Friend");
     const authorLogo =
       safeHttpUrl(item.authorLogo) || safeHttpUrl(dirMeta?.logo);
     const summaryText = stripSummary(item.summary);
@@ -291,7 +292,7 @@ export function initLinkFeeds(): () => void {
     if (linkName) {
       authorBtn.dataset.feedFilterLink = linkName;
       authorBtn.dataset.feedFilterLabel = authorLabel;
-      authorBtn.dataset.tip = `只看 ${authorLabel} 的动态`;
+      authorBtn.dataset.tip = (english ? `Only show posts by ${authorLabel}` : `只看 ${authorLabel} 的动态`);
     } else {
       authorBtn.disabled = true;
     }
@@ -335,7 +336,7 @@ export function initLinkFeeds(): () => void {
       if (item.publishedAt) time.dateTime = item.publishedAt;
       time.textContent = dateInfo.label;
       if (dateInfo.full) {
-        time.dataset.tip = `发布于 ${dateInfo.full}`;
+        time.dataset.tip = (english ? `Published ${dateInfo.full}` : `发布于 ${dateInfo.full}`);
       }
       meta.append(dot, time);
     }
@@ -473,10 +474,10 @@ export function initLinkFeeds(): () => void {
     if (!res.ok || !res.data) {
       if (reset) {
         setEmptyState(
-          "暂未开启公开订阅动态，请在 Halo 后台「链接管理 → RSS 订阅」中开启「公开 RSS 订阅动态」。",
+          uiText("暂未开启公开订阅动态，请在 Halo 后台「链接管理 → RSS 订阅」中开启「公开 RSS 订阅动态」。", "Turn on public RSS updates in the link settings."),
         );
       } else {
-        toast("加载更多动态失败，请稍后重试", "warn");
+        toast(uiText("加载更多动态失败，请稍后重试", "Could not load more updates. Try again."), "warn");
       }
       syncLoaderUi();
       return;
@@ -486,13 +487,13 @@ export function initLinkFeeds(): () => void {
     if (stream.children.length === 0) {
       if (currentLinkName) {
         setEmptyState(
-          `暂无「${currentLinkLabel || currentLinkName}」的近期订阅动态。`,
+          (english ? `No recent updates from ${currentLinkLabel || currentLinkName}.` : `暂无「${currentLinkLabel || currentLinkName}」的近期订阅动态。`),
         );
       } else if (currentGroup) {
-        setEmptyState("该分组下暂未抓取到友链订阅动态。");
+        setEmptyState(uiText("该分组下暂未抓取到友链订阅动态。", "No updates in this group yet."));
       } else {
         setEmptyState(
-          "暂未抓取到友链订阅动态，请先在链接管理中为友链配置 RSS 地址。",
+          uiText("暂未抓取到友链订阅动态，请先在链接管理中为友链配置 RSS 地址。", "Add an RSS URL in the link settings to see updates."),
         );
       }
     }

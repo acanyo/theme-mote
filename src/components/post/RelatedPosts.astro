@@ -13,13 +13,13 @@
     th:if="${relSource != null and #lists.size(relSource) > 1}"
   >
     <header class="related-head">
-      <h2 class="related-title" id="related-posts-title">继续阅读</h2>
+      <h2 class="related-title" id="related-posts-title" th:text="#{mote.keep-reading}">继续阅读</h2>
       <a
         class="related-more"
         th:if="${relCat != null}"
         th:href="@{${relCat.status.permalink}}"
       >
-        <span th:text="|更多「${relCat.spec.displayName}」|">更多</span>
+        <span th:text="#{mote.more-in-category(${relCat.spec.displayName})}">更多</span>
         <span class="related-more-arrow" aria-hidden="true">→</span>
       </a>
     </header>

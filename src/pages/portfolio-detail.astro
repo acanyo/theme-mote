@@ -14,7 +14,7 @@ import "../styles/portfolio.css";
   <SeoHead
     slot="head"
     type="website"
-    titleExpr="(project != null ? project.title : (title ?: '项目详情')) + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
+    titleExpr="(project != null ? project.title : (title ?: #messages.msg('mote.project-details'))) + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
     descExpr="not #strings.isEmpty(description) ? description : (project?.summary ?: '')"
     imageExpr="project?.cover ?: ''"
     pathExpr="project != null ? ('/portfolio/' + project.slug) : '/portfolio'"
@@ -29,7 +29,7 @@ import "../styles/portfolio.css";
       <div class="article-topbar">
         <a class="article-back" href="/portfolio" th:href="@{/portfolio}">
           <span class="back-arrow" aria-hidden="true">←</span>
-          <span>返回项目集</span>
+          <span th:text="#{mote.back-to-projects}">返回项目集</span>
         </a>
 
         <div class="article-cats">
@@ -50,7 +50,7 @@ import "../styles/portfolio.css";
         </div>
       </div>
 
-      <h1 class="article-title" th:text="${project?.title ?: '项目详情'}">
+      <h1 class="article-title" th:text="${project?.title ?: #messages.msg('mote.project-details')}">
         项目标题
       </h1>
 
@@ -89,7 +89,7 @@ import "../styles/portfolio.css";
           <span
             class="portfolio-stat-item num"
             th:if="${not #strings.isEmpty(project?.updateTime)}"
-            th:text="|更新于 ${#strings.length(project.updateTime) >= 10 ? #strings.substring(project.updateTime, 0, 10) : project.updateTime}|"
+            th:text="|${#messages.msg('mote.updated')} ${#strings.length(project.updateTime) >= 10 ? #strings.substring(project.updateTime, 0, 10) : project.updateTime}|"
           ></span>
         </div>
 
@@ -101,7 +101,7 @@ import "../styles/portfolio.css";
             target="_blank"
             rel="noopener noreferrer"
           >
-            <span>在线预览</span>
+            <span th:text="#{mote.live-demo}">在线预览</span>
             <Icon name="external" size={12} />
           </a>
           <a
@@ -112,7 +112,7 @@ import "../styles/portfolio.css";
             rel="noopener noreferrer"
           >
             <Icon name="code" size={12} />
-            <span>源码仓库</span>
+            <span th:text="#{mote.repository}">源码仓库</span>
           </a>
           <a
             class="portfolio-action-btn"
@@ -122,7 +122,7 @@ import "../styles/portfolio.css";
             rel="noopener noreferrer"
           >
             <Icon name="book" size={12} />
-            <span>文档</span>
+            <span th:text="#{mote.docs}">文档</span>
           </a>
         </div>
       </div>
@@ -182,10 +182,10 @@ import "../styles/portfolio.css";
               data-prose-font-toggle
               aria-pressed="false"
             >
-              <span>书刊衬线体</span>
+              <span th:text="#{mote.serif-font}">书刊衬线体</span>
             </button>
             <button type="button" class="aside-tool-btn" data-scroll-top>
-              <span>回到顶部 ↑</span>
+              <span th:text="#{mote.back-to-top-label}">回到顶部 ↑</span>
             </button>
           </div>
         </div>

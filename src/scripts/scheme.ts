@@ -2,6 +2,7 @@
  * Keep the theme and Halo widgets on the same color scheme, with a silky
  * View Transitions API radial clip-path reveal radiating from the click point.
  */
+import { uiText } from "./i18n";
 import { motionAllowed } from "./motion";
 import { toast } from "./toast";
 import { refreshTooltip } from "./tooltip";
@@ -66,7 +67,7 @@ function apply(dark: boolean) {
   root.classList.toggle("color-scheme-light", !dark);
   root.dataset.colorScheme = dark ? "dark" : "light";
 
-  const label = dark ? "切换浅色模式" : "切换深色模式";
+  const label = dark ? uiText("切换浅色模式", "Switch to light mode") : uiText("切换深色模式", "Switch to dark mode");
   document
     .querySelectorAll<HTMLElement>("[data-scheme-toggle]")
     .forEach((button) => {
@@ -155,10 +156,10 @@ export function setScheme(
   if (!silent) {
     const msg =
       effective === "auto"
-        ? "外观已设为跟随系统"
+        ? uiText("外观已设为跟随系统", "Following system theme")
         : dark
-          ? "已切换为柔和暗色"
-          : "已切换为纯净亮色";
+          ? uiText("已切换为柔和暗色", "Dark mode on")
+          : uiText("已切换为纯净亮色", "Light mode on");
     toast(msg, "info");
   }
 }

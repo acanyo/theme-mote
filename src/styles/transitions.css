@@ -14,10 +14,9 @@ html.is-leaving .transition-main {
   transition: opacity 0.1s ease-out;
 }
 
-/* Crisp settle-in once the new #main DOM replaces the old one */
-html.is-rendering .transition-main {
+/* Swup measures the duration here, then removes is-animating to fade in. */
+html.is-rendering.is-animating .transition-main {
   opacity: 0;
-  transition: none;
 }
 
 /* 120ms-Delayed Minimal Swup Navigation Progress Filament (top 2px) */

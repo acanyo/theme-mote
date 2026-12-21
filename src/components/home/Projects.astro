@@ -14,9 +14,9 @@ import Icon from "../common/Icon.astro";
     th:if="${not #lists.isEmpty(portfolioItems)}"
   >
     <header class="section-bar">
-      <h2 class="section-label" id="projects-title">在做的小东西</h2>
+      <h2 class="section-label" id="projects-title" th:text="#{mote.current-projects}">在做的小东西</h2>
       <a class="quiet-link" href="/portfolio" th:href="@{/portfolio}">
-        <span>全部</span>
+        <span th:text="#{mote.all}">全部</span>
         <span class="quiet-arrow" aria-hidden="true">→</span>
       </a>
     </header>
@@ -88,7 +88,7 @@ import Icon from "../common/Icon.astro";
     th:if="${not #lists.isEmpty(projectItems)}"
   >
     <header class="section-bar">
-      <h2 class="section-label" id="projects-title">在做的小东西</h2>
+      <h2 class="section-label" id="projects-title" th:text="#{mote.current-projects}">在做的小东西</h2>
     </header>
 
     <ul class="minimal-grid">

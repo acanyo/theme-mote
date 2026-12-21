@@ -3,6 +3,7 @@
  * Styles A (viewfinder), B (loupe), C (expand), and system are pure CSS SVG cursors
  * with zero JS overhead.
  */
+import { uiText } from "./i18n";
 import { gsap } from "./animation/engine";
 import { motionAllowed } from "./motion";
 
@@ -26,7 +27,7 @@ function buildCursorMarkup(style: string): string {
   if (style === "aperture") {
     return `<span class="mote-image-cursor-inner"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 2v8M2 6h8" /></svg></span>`;
   }
-  return `<span class="mote-image-cursor-inner"><span>查看</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></span>`;
+  return `<span class="mote-image-cursor-inner"><span>${uiText("查看", "View")}</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></span>`;
 }
 
 export function initImageCursor(): { hide: () => void } | null {

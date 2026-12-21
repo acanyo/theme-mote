@@ -3,6 +3,7 @@
  * - Instant client-side filter for Categories & Tags (`[data-quick-filter]`)
  * - Seamless IntersectionObserver + button lazy load-more for PostList & Moments (`[data-list-loader]`)
  */
+import { english, uiText } from "./i18n";
 import { gsap, settleEase } from "./animation/engine";
 import { motionAllowed } from "./motion";
 import { syncUpvotedButtons } from "./upvote";
@@ -48,7 +49,7 @@ export function initListEnhancements(): () => void {
         if (emptyEl) emptyEl.hidden = !q || visible > 0;
         if (countEl && wrap) {
           if (q) {
-            countEl.textContent = `${visible} 项`;
+            countEl.textContent = (english ? `${visible} items` : `${visible} 项`);
             countEl.hidden = false;
             wrap.classList.add("has-count");
           } else {
@@ -83,7 +84,7 @@ export function initListEnhancements(): () => void {
 
       if (fallback) fallback.hidden = true;
 
-      const defaultBtnLabel = loadLabel?.textContent ?? "加载更多";
+      const defaultBtnLabel = loadLabel?.textContent ?? uiText("加载更多", "Load more");
       let loading = false;
       let observer: IntersectionObserver | null = null;
 
@@ -92,7 +93,7 @@ export function initListEnhancements(): () => void {
         if (!nextUrl || loading) return;
         loading = true;
         loadBtn.disabled = true;
-        if (loadLabel) loadLabel.textContent = "加载中…";
+        if (loadLabel) loadLabel.textContent = uiText("加载中…", "Loading…");
 
         try {
           const res = await fetch(nextUrl, {
@@ -143,10 +144,10 @@ export function initListEnhancements(): () => void {
             loader.dataset.nextUrl = "";
             observer?.disconnect();
             loader.innerHTML =
-              '<p class="list-end-note">— 已展示全部内容 —</p>';
+              `<p class="list-end-note">— ${uiText("已展示全部内容", "All items loaded")} —</p>`;
           }
         } catch {
-          if (loadLabel) loadLabel.textContent = "加载失败，点击重试";
+          if (loadLabel) loadLabel.textContent = uiText("加载失败，点击重试", "Could not load. Click to retry");
           loadBtn.disabled = false;
         } finally {
           loading = false;

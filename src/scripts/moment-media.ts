@@ -1,3 +1,4 @@
+import { english, uiText } from "./i18n";
 import {
   createMomentMediaFromUrl,
   inferMediaType,
@@ -95,7 +96,7 @@ export function initMomentMedia(
         } else {
           const badge = document.createElement("span");
           badge.className = "moment-media-kind";
-          badge.textContent = entry.type === "VIDEO" ? "视频" : "音频";
+          badge.textContent = entry.type === "VIDEO" ? uiText("视频", "Video") : uiText("音频", "Audio");
           const name = document.createElement("span");
           name.className = "moment-media-name";
           name.textContent = entry.label;
@@ -105,13 +106,13 @@ export function initMomentMedia(
         if (entry.status === "uploading") {
           const overlay = document.createElement("span");
           overlay.className = "moment-media-overlay";
-          overlay.textContent = "上传中…";
+          overlay.textContent = uiText("上传中…", "Uploading…");
           card.append(overlay);
         } else if (entry.status === "error") {
           const overlay = document.createElement("span");
           overlay.className = "moment-media-overlay is-error";
-          overlay.textContent = "失败";
-          overlay.title = entry.error ?? "上传失败";
+          overlay.textContent = uiText("失败", "Failed");
+          overlay.title = entry.error ?? uiText("上传失败", "Upload failed");
           card.append(overlay);
         }
 
@@ -119,7 +120,7 @@ export function initMomentMedia(
         remove.type = "button";
         remove.className = "moment-media-remove";
         remove.dataset.mediaRemove = entry.id;
-        remove.setAttribute("aria-label", `移除 ${entry.label}`);
+        remove.setAttribute("aria-label", (english ? `Remove ${entry.label}` : `移除 ${entry.label}`));
         remove.textContent = "×";
         card.append(remove);
 
@@ -152,7 +153,7 @@ export function initMomentMedia(
 
     const remaining = MAX_MEDIA_ITEMS - entries.length;
     if (remaining <= 0) {
-      setStatus(`最多附加 ${MAX_MEDIA_ITEMS} 个媒体文件。`);
+      setStatus((english ? `Attach up to ${MAX_MEDIA_ITEMS} files.` : `最多附加 ${MAX_MEDIA_ITEMS} 个媒体文件。`));
       return;
     }
 
@@ -166,12 +167,12 @@ export function initMomentMedia(
       .slice(0, remaining);
 
     if (!accepted.length) {
-      setStatus("仅支持上传图片、视频或音频文件。");
+      setStatus(uiText("仅支持上传图片、视频或音频文件。", "Only photos, video and audio are supported."));
       return;
     }
 
     if (files.length > remaining) {
-      setStatus(`已选取前 ${remaining} 个文件（单条瞬间最多 ${MAX_MEDIA_ITEMS} 个）。`);
+      setStatus((english ? `Selected the first ${remaining} files (limit ${MAX_MEDIA_ITEMS}).` : `已选取前 ${remaining} 个文件（单条瞬间最多 ${MAX_MEDIA_ITEMS} 个）。`));
     } else {
       setStatus("");
     }
@@ -186,7 +187,7 @@ export function initMomentMedia(
         previewUrl: objectUrl ?? "",
         objectUrl,
         status: "uploading",
-        label: file.name || "媒体文件",
+        label: file.name || uiText("媒体文件", "Media file"),
       };
       entries.push(entry);
       render();
@@ -213,7 +214,7 @@ export function initMomentMedia(
           }
           entry.status = "error";
           entry.error =
-            error instanceof Error ? error.message : "上传失败，请重试。";
+            error instanceof Error ? error.message : uiText("上传失败，请重试。", "Upload failed. Try again.");
           setStatus(entry.error);
           render();
         });
@@ -223,7 +224,7 @@ export function initMomentMedia(
   const addFromUrl = () => {
     if (!urlInput) return;
     if (entries.length >= MAX_MEDIA_ITEMS) {
-      setStatus(`最多附加 ${MAX_MEDIA_ITEMS} 个媒体文件。`);
+      setStatus((english ? `Attach up to ${MAX_MEDIA_ITEMS} files.` : `最多附加 ${MAX_MEDIA_ITEMS} 个媒体文件。`));
       return;
     }
     const forced = (typeSelect?.value || "") as MomentMediaType | "";
@@ -232,16 +233,16 @@ export function initMomentMedia(
       forced || undefined,
     );
     if (!media) {
-      setStatus("请输入有效的图片 / 视频 / 音频链接地址。");
+      setStatus(uiText("请输入有效的图片 / 视频 / 音频链接地址。", "Enter a valid image, video or audio URL."));
       urlInput.focus();
       return;
     }
     if (entries.some((item) => item.media?.url === media.url)) {
-      setStatus("该媒体链接已添加。");
+      setStatus(uiText("该媒体链接已添加。", "This URL has already been added."));
       return;
     }
     const label =
-      media.url.split("/").pop()?.split(/[?#]/, 1)[0] || "外链媒体";
+      media.url.split("/").pop()?.split(/[?#]/, 1)[0] || uiText("外链媒体", "External media");
     entries.push({
       id: `m-${++seq}`,
       type: media.type,

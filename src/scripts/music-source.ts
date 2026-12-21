@@ -1,3 +1,4 @@
+import { english, uiText } from "./i18n";
 export interface MusicTrack {
   title: string;
   artist: string;
@@ -53,7 +54,7 @@ function normalizeTracks(entries: unknown[], base: string): MusicTrack[] {
 
     const lyrics = text(fields.lrc) || text(fields.lyrics);
     tracks.push({
-      title: text(fields.name) || text(fields.title) || "未命名歌曲",
+      title: text(fields.name) || text(fields.title) || uiText("未命名歌曲", "Untitled track"),
       artist: text(fields.artist) || text(fields.author),
       url,
       cover:
@@ -148,17 +149,17 @@ function explainMetingPayloadError(errorText: string): MetingError {
   const lower = errorText.toLowerCase();
   if (lower.includes("unknown type")) {
     return new MetingError(
-      "当前 Meting 接口不支持该资源类型，请切换为歌单或单曲，或更换接口。",
+      uiText("当前 Meting 接口不支持该资源类型，请切换为歌单或单曲，或更换接口。", "Use a playlist or a single track, or change the Meting endpoint."),
       false,
     );
   }
   if (lower.includes("unknown")) {
     return new MetingError(
-      "未找到对应资源，请检查平台、类型与 ID（歌单需公开）。",
+      uiText("未找到对应资源，请检查平台、类型与 ID（歌单需公开）。", "No results. Check the platform, type and ID. Playlists must be public."),
       false,
     );
   }
-  return new MetingError(`Meting 接口返回错误：${errorText}`, true);
+  return new MetingError((english ? `Meting error · ${errorText}` : `Meting 接口返回错误：${errorText}`), true);
 }
 
 const PLAYLIST_CACHE_KEY = "mote-music-playlist-v1";
@@ -241,7 +242,7 @@ export async function fetchMetingPlaylist(settings: MetingSettings) {
       text(settings.params),
     );
   } catch {
-    throw new MetingError("Meting 接口地址格式无效，请检查后台设置。", false);
+    throw new MetingError(uiText("Meting 接口地址格式无效，请检查后台设置。", "Check the Meting URL in settings."), false);
   }
 
   const controller = new AbortController();
@@ -251,7 +252,7 @@ export async function fetchMetingPlaylist(settings: MetingSettings) {
     if (!response.ok) {
       console.warn("[mote-music] Meting HTTP error:", response.status, url.href);
       throw new MetingError(
-        `Meting 接口请求失败（HTTP ${response.status}），可重试或更换接口。`,
+        (english ? `Meting failed (HTTP ${response.status}). Try another endpoint.` : `Meting 接口请求失败（HTTP ${response.status}），可重试或更换接口。`),
         true,
       );
     }
@@ -262,7 +263,7 @@ export async function fetchMetingPlaylist(settings: MetingSettings) {
     } catch {
       console.warn("[mote-music] Meting returned non-JSON:", url.href);
       throw new MetingError(
-        "Meting 接口返回非 JSON 内容，请检查接口地址。",
+        uiText("Meting 接口返回非 JSON 内容，请检查接口地址。", "Meting did not return JSON. Check the endpoint."),
         true,
       );
     }
@@ -286,7 +287,7 @@ export async function fetchMetingPlaylist(settings: MetingSettings) {
     if (!entries) {
       console.warn("[mote-music] Unexpected Meting payload:", payload, url.href);
       throw new MetingError(
-        "Meting 接口返回格式不兼容，请检查资源类型或更换接口。",
+        uiText("Meting 接口返回格式不兼容，请检查资源类型或更换接口。", "Unsupported Meting response. Check the type or endpoint."),
         false,
       );
     }
@@ -298,11 +299,11 @@ export async function fetchMetingPlaylist(settings: MetingSettings) {
     if (error instanceof MetingError) throw error;
     if (error instanceof DOMException && error.name === "AbortError") {
       console.warn("[mote-music] Meting request timed out:", url.href);
-      throw new MetingError("歌单请求超时，请重试或更换 Meting 接口。", true);
+      throw new MetingError(uiText("歌单请求超时，请重试或更换 Meting 接口。", "Playlist timed out. Retry or change the Meting endpoint."), true);
     }
     console.warn("[mote-music] Meting fetch failed:", error, url.href);
     throw new MetingError(
-      "无法连接 Meting 接口（网络或跨域受限），请检查接口地址或稍后重试。",
+      uiText("无法连接 Meting 接口（网络或跨域受限），请检查接口地址或稍后重试。", "Cannot reach Meting. Check the URL or retry later."),
       true,
     );
   } finally {

@@ -8,16 +8,17 @@ import Layout from "../layouts/Layout.astro";
 import PageHead from "../components/common/PageHead.astro";
 import Icon from "../components/common/Icon.astro";
 import SeoHead from "../components/common/SeoHead.astro";
+import SiteAvatar from "../components/common/SiteAvatar.astro";
 import { AVATAR } from "../lib/expressions";
 import "../styles/links.css";
 import "../styles/comments.css";
 ---
 
-<Layout page="links" titlePrefixExpr="linksTitle ?: '友链'">
+<Layout page="links" titlePrefixExpr="linksTitle ?: #messages.msg('mote.links')">
   <SeoHead
     slot="head"
     type="website"
-    titleExpr="(linksTitle ?: '友链') + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
+    titleExpr="(linksTitle ?: #messages.msg('mote.links')) + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
     descExpr="site.subtitle ?: ''"
     pathExpr="'/links'"
   />
@@ -25,16 +26,16 @@ import "../styles/comments.css";
     class="links-page"
     th:with={`baseAvatar = \${${AVATAR}}, siteName = \${not #strings.isEmpty(theme.config.links?.site_name) ? theme.config.links.site_name : (not #strings.isEmpty(theme.config.basic?.title) ? theme.config.basic.title : (site.title ?: 'Mote'))}, siteUrl = \${not #strings.isEmpty(theme.config.links?.site_url) ? theme.config.links.site_url : site.url}, siteAvatar = \${not #strings.isEmpty(theme.config.links?.site_avatar) ? theme.config.links.site_avatar : baseAvatar}, siteDesc = \${not #strings.isEmpty(theme.config.links?.site_desc) ? theme.config.links.site_desc : (not #strings.isEmpty(site.subtitle) ? site.subtitle : (theme.config.home?.now ?: ''))}, siteFeed = \${not #strings.isEmpty(theme.config.links?.site_feed) ? theme.config.links.site_feed : (pluginFinder.available('PluginFeed') ? '/feed.xml' : '')}, applyNotice = \${theme.config.links?.apply_notice}, friendsUrl = \${#strings.trim(theme.config.links?.friends_url ?: '')}`}
   >
-    <PageHead title="${linksTitle ?: '友链'}" fallback="友链">
+    <PageHead title="${linksTitle ?: #messages.msg('mote.links')}" fallback="友链">
       <div class="links-head-bar">
-        <p>常逛的朋友与同路人，也欢迎交换链接。</p>
+        <p th:text="#{mote.sites-i-enjoy-link-exchanges-are}">常逛的朋友与同路人，也欢迎交换链接。</p>
         <div class="links-head-actions">
           <a
             class="links-friends-entry"
             th:if="${not #strings.isEmpty(friendsUrl)}"
             th:href="@{${friendsUrl}}"
           >
-            <span>朋友圈</span>
+            <span th:text="#{mote.friends-feed}">朋友圈</span>
             <span class="links-friends-arrow" aria-hidden="true">→</span>
           </a>
           <button
@@ -44,16 +45,16 @@ import "../styles/comments.css";
             th:if="${linkApplicationEnabled}"
           >
             <span aria-hidden="true">+</span>
-            <span>申请友链</span>
+            <span th:text="#{mote.suggest-a-site}">申请友链</span>
           </button>
         </div>
       </div>
     </PageHead>
 
-    <section class="links-body wrap" aria-label="友情链接">
+    <section class="links-body wrap" th:aria-label="#{mote.friend-links}">
       <nav
         class="link-tabs"
-        aria-label="友链分组"
+        th:aria-label="#{mote.link-groups}"
         th:if="${not #lists.isEmpty(simpleGroups) and #lists.size(simpleGroups) > 1}"
       >
         <a
@@ -62,14 +63,14 @@ import "../styles/comments.css";
           th:href="@{/links}"
           th:classappend="${group == null or #strings.isEmpty(group)} ? 'is-active'"
         >
-          全部
+          <th:block th:text="#{mote.all}">全部</th:block>
         </a>
         <a
           class="link-tab"
           th:each="item : ${simpleGroups}"
           th:href="@{/links(group=${item.metadata.name})}"
           th:classappend="${group == item.metadata.name} ? 'is-active'"
-          th:text="${item.spec.displayName ?: '未分组'}">分组</a
+          th:text="${item.spec.displayName ?: #messages.msg('mote.ungrouped')}">分组</a
         >
       </nav>
 
@@ -82,13 +83,13 @@ import "../styles/comments.css";
             <header class="link-group-head">
               <h2
                 class="link-group-title"
-                th:text="${item.spec.displayName ?: '未分组'}"
+                th:text="${item.spec.displayName ?: #messages.msg('mote.ungrouped')}"
               >
                 友链分组
               </h2>
               <span
                 class="link-group-count num"
-                th:text="|${#lists.size(item.links)} 位|"
+                th:text="|${#lists.size(item.links)} ${#messages.msg('mote.link-count', #lists.size(item.links))}|"
                 >0 位</span
               >
             </header>
@@ -114,7 +115,7 @@ import "../styles/comments.css";
                   <span
                     class="link-avatar-char"
                     th:if="${#strings.isEmpty(link.spec.logo)}"
-                    th:text="${not #strings.isEmpty(link.spec.displayName) ? #strings.substring(link.spec.displayName, 0, 1) : '友'}"
+                    th:text="${not #strings.isEmpty(link.spec.displayName) ? #strings.substring(link.spec.displayName, 0, 1) : #messages.msg('mote.f')}"
                     aria-hidden="true">友</span
                   >
                   <span class="link-info">
@@ -139,7 +140,7 @@ import "../styles/comments.css";
       </div>
 
       <p class="empty-note" th:if="${#lists.isEmpty(groups)}">
-        还没有添加友链。
+        <th:block th:text="#{mote.no-links-yet}">还没有添加友链。</th:block>
       </p>
     </section>
 
@@ -148,7 +149,7 @@ import "../styles/comments.css";
       aria-labelledby="comments-heading"
       th:if="${haloCommentEnabled and not #strings.isEmpty(pluginName)}"
     >
-      <h2 class="comments-heading" id="comments-heading">留言</h2>
+      <h2 class="comments-heading" id="comments-heading" th:text="#{mote.leave-a-message-label}">留言</h2>
       <halo:comment
         group="plugin.halo.run"
         kind="Plugin"
@@ -174,10 +175,10 @@ import "../styles/comments.css";
       >
         <header class="link-modal-head">
           <div>
-            <h2 id="link-apply-title">申请交换友链</h2>
+            <h2 id="link-apply-title" th:text="#{mote.request-a-link-exchange}">申请交换友链</h2>
             <p
               class="link-modal-notice"
-              th:text="${not #strings.isEmpty(applyNotice) ? applyNotice : '提交后将进入待审核队列，审核通过即会自动展示在友链页。'}"
+              th:text="${not #strings.isEmpty(applyNotice) ? applyNotice : #messages.msg('mote.your-link-will-appear-here-after')}"
             >
               提交后将进入待审核队列，审核通过即会自动展示在友链页。
             </p>
@@ -186,7 +187,7 @@ import "../styles/comments.css";
             class="icon-btn link-modal-close"
             type="button"
             data-link-modal-close
-            aria-label="关闭友链申请弹窗"
+            th:aria-label="#{mote.close-link-request}"
           >
             <Icon name="close" size={17} />
           </button>
@@ -196,10 +197,9 @@ import "../styles/comments.css";
         <div class="site-snippet-card">
           <div class="site-snippet-top">
             <div class="site-snippet-identity">
-              <img
+              <SiteAvatar
                 class="site-snippet-avatar"
-                th:if="${not #strings.isEmpty(siteAvatar)}"
-                th:src="${siteAvatar}"
+                source="siteAvatar" override="theme.config.links?.site_avatar"
                 width="34"
                 height="34"
                 alt=""
@@ -220,7 +220,7 @@ import "../styles/comments.css";
               th:attr="data-site-name=${siteName},data-site-url=${siteUrl},data-site-avatar=${siteAvatar},data-site-desc=${siteDesc},data-site-feed=${siteFeed}"
             >
               <Icon name="copy" size={11} />
-              <span>一键复制</span>
+              <span th:text="#{mote.copy-all}">一键复制</span>
             </button>
           </div>
           <p
@@ -230,57 +230,57 @@ import "../styles/comments.css";
           >
             站点简介
           </p>
-          <div class="site-copy-chips" role="group" aria-label="逐项复制本站信息">
+          <div class="site-copy-chips" role="group" th:aria-label="#{mote.copy-site-details}">
             <button
               type="button"
               class="snippet-copy-chip"
-              data-copy-field="名称"
+              th:data-copy-field="#{mote.field-name}"
               th:attr="data-copy-value=${siteName}"
             >
               <Icon name="copy" size={11} />
-              <span>复制名称</span>
+              <span th:text="#{mote.copy-name}">复制名称</span>
             </button>
             <button
               type="button"
               class="snippet-copy-chip"
               th:if="${not #strings.isEmpty(siteUrl)}"
-              data-copy-field="网址"
+              th:data-copy-field="#{mote.field-url}"
               th:attr="data-copy-value=${siteUrl}"
             >
               <Icon name="copy" size={11} />
-              <span>复制网址</span>
+              <span th:text="#{mote.copy-url}">复制网址</span>
             </button>
             <button
               type="button"
               class="snippet-copy-chip"
               th:if="${not #strings.isEmpty(siteAvatar)}"
-              data-copy-field="头像地址"
+              th:data-copy-field="#{mote.field-avatar}"
               data-copy-resolve-url="true"
               th:attr="data-copy-value=${siteAvatar}"
             >
               <Icon name="copy" size={11} />
-              <span>复制头像</span>
+              <span th:text="#{mote.copy-avatar}">复制头像</span>
             </button>
             <button
               type="button"
               class="snippet-copy-chip"
               th:if="${not #strings.isEmpty(siteDesc)}"
-              data-copy-field="简介"
+              th:data-copy-field="#{mote.field-description}"
               th:attr="data-copy-value=${siteDesc}"
             >
               <Icon name="copy" size={11} />
-              <span>复制简介</span>
+              <span th:text="#{mote.copy-description}">复制简介</span>
             </button>
             <button
               type="button"
               class="snippet-copy-chip"
               th:if="${not #strings.isEmpty(siteFeed)}"
-              data-copy-field="订阅地址"
+              th:data-copy-field="#{mote.field-feed}"
               data-copy-resolve-url="true"
               th:attr="data-copy-value=${siteFeed}"
             >
               <Icon name="rss" size={11} />
-              <span>复制订阅</span>
+              <span th:text="#{mote.copy-feed}">复制订阅</span>
             </button>
           </div>
         </div>
@@ -304,21 +304,21 @@ import "../styles/comments.css";
           <div class="apply-grid">
             <label class="apply-field">
               <span class="apply-label">
-                网站名称 <abbr title="必填">*</abbr>
+                <th:block th:text="#{mote.site-name}">网站名称</th:block> <abbr th:title="#{mote.required}">*</abbr>
               </span>
               <input
                 type="text"
                 name="displayName"
                 required
                 maxlength="80"
-                placeholder="例如：Handsome 的博客"
+                th:placeholder="#{mote.e-g-my-blog}"
                 autocomplete="organization"
               />
             </label>
 
             <label class="apply-field">
               <span class="apply-label">
-                网站地址 <abbr title="必填">*</abbr>
+                <th:block th:text="#{mote.site-url}">网站地址</th:block> <abbr th:title="#{mote.required}">*</abbr>
               </span>
               <input
                 type="url"
@@ -330,7 +330,7 @@ import "../styles/comments.css";
             </label>
 
             <label class="apply-field">
-              <span class="apply-label">Logo / 头像地址</span>
+              <span class="apply-label" th:text="#{mote.logo-or-avatar-url}">Logo / 头像地址</span>
               <span class="apply-input-with-preview">
                 <input
                   type="url"
@@ -345,7 +345,7 @@ import "../styles/comments.css";
             </label>
 
             <label class="apply-field">
-              <span class="apply-label">联系邮箱</span>
+              <span class="apply-label" th:text="#{mote.contact-email}">联系邮箱</span>
               <input
                 type="email"
                 name="email"
@@ -356,12 +356,12 @@ import "../styles/comments.css";
           </div>
 
           <label class="apply-field">
-            <span class="apply-label">网站简介</span>
+            <span class="apply-label" th:text="#{mote.site-description}">网站简介</span>
             <textarea
               name="description"
               rows="2"
               maxlength="240"
-              placeholder="一句话介绍你的站点内容或风格"
+              th:placeholder="#{mote.describe-your-site-in-one-sentence}"
             ></textarea>
           </label>
 
@@ -381,12 +381,12 @@ import "../styles/comments.css";
               >
                 <path d="M4.5 2.5 8 6l-3.5 3.5"></path>
               </svg>
-              <span>填写反链页面与 RSS 订阅地址</span>
-              <span class="apply-optional-tag">可选</span>
+              <span th:text="#{mote.backlink-and-rss-feeds}">填写反链页面与 RSS 订阅地址</span>
+              <span class="apply-optional-tag" th:text="#{mote.optional}">可选</span>
             </summary>
             <div class="apply-optional-body">
               <label class="apply-field">
-                <span class="apply-label">反链页面地址</span>
+                <span class="apply-label" th:text="#{mote.backlink-url}">反链页面地址</span>
                 <input
                   type="url"
                   name="backlink"
@@ -394,7 +394,7 @@ import "../styles/comments.css";
                 />
               </label>
               <label class="apply-field">
-                <span class="apply-label">RSS / Atom 地址（每行一个）</span>
+                <span class="apply-label" th:text="#{mote.rss-or-atom-urls-one-per}">RSS / Atom 地址（每行一个）</span>
                 <textarea
                   name="feedUrls"
                   rows="2"
@@ -407,7 +407,7 @@ import "../styles/comments.css";
           <div class="apply-foot">
             <div class="apply-captcha-group">
               <label class="apply-captcha-label" for="link-captcha-input">
-                验证码 <abbr title="必填">*</abbr>
+                <th:block th:text="#{mote.verification}">验证码</th:block> <abbr th:title="#{mote.required}">*</abbr>
               </label>
               <div class="apply-captcha-row">
                 <input
@@ -419,23 +419,23 @@ import "../styles/comments.css";
                   maxlength="8"
                   autocomplete="off"
                   spellcheck="false"
-                  placeholder="右侧字符"
+                  th:placeholder="#{mote.characters-shown}"
                 />
                 <button
                   type="button"
                   class="apply-captcha-btn"
                   data-captcha-refresh
-                  title="点击刷新验证码"
-                  aria-label="刷新图形验证码"
+                  th:title="#{mote.refresh-verification-image}"
+                  th:aria-label="#{mote.new-verification-image}"
                 >
-                  <img src="" alt="图形验证码" data-captcha-img />
-                  <span class="apply-captcha-hint">换一张</span>
+                  <img src="" th:alt="#{mote.verification-image}" data-captcha-img />
+                  <span class="apply-captcha-hint" th:text="#{mote.refresh}">换一张</span>
                 </button>
               </div>
             </div>
 
             <button type="submit" class="apply-submit-btn" data-apply-submit>
-              <span data-apply-submit-label>提交申请</span>
+              <span data-apply-submit-label th:text="#{mote.submit-request}">提交申请</span>
             </button>
           </div>
 

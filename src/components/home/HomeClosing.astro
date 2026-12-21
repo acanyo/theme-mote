@@ -4,7 +4,7 @@ import Icon from "../common/Icon.astro";
 
 <th:block th:if="${theme.config.modules?.show_closing != false}">
   <th:block
-    th:with="brandTitle = ${theme.config.basic?.title ?: theme.config.home?.title ?: site.title ?: 'Mote'}, closingTitle = ${not #strings.isEmpty(theme.config.modules?.closing_title) ? theme.config.modules.closing_title : '谢谢你看到这里'}, closingText = ${not #strings.isEmpty(theme.config.modules?.closing_text) ? theme.config.modules.closing_text : '如果这里的某段文字刚好引起共鸣，欢迎写信聊聊，或者订阅更新。'}, closingEmail = ${#strings.trim(theme.config.modules?.closing_email ?: '')}, guestbookUrl = ${#strings.trim(theme.config.modules?.closing_link ?: '')}, guestbookLabel = ${not #strings.isEmpty(theme.config.modules?.closing_link_label) ? theme.config.modules.closing_link_label : '去留言'}, hasFeed = ${pluginFinder.available('PluginFeed')}, hasEmail = ${not #strings.isEmpty(closingEmail)}, hasGuestbook = ${not #strings.isEmpty(guestbookUrl)}, hasPrimary = ${hasEmail or hasGuestbook}"
+    th:with="brandTitle = ${theme.config.basic?.title ?: theme.config.home?.title ?: site.title ?: 'Mote'}, closingTitle = ${not #strings.isEmpty(theme.config.modules?.closing_title) ? theme.config.modules.closing_title : #messages.msg('mote.thanks-for-reading')}, closingText = ${not #strings.isEmpty(theme.config.modules?.closing_text) ? theme.config.modules.closing_text : #messages.msg('mote.if-anything-resonated-with-you-drop')}, closingEmail = ${#strings.trim(theme.config.modules?.closing_email ?: '')}, guestbookUrl = ${#strings.trim(theme.config.modules?.closing_link ?: '')}, guestbookLabel = ${not #strings.isEmpty(theme.config.modules?.closing_link_label) ? theme.config.modules.closing_link_label : #messages.msg('mote.leave-a-message')}, hasFeed = ${pluginFinder.available('PluginFeed')}, hasEmail = ${not #strings.isEmpty(closingEmail)}, hasGuestbook = ${not #strings.isEmpty(guestbookUrl)}, hasPrimary = ${hasEmail or hasGuestbook}"
   >
     <section
       class="home-section home-closing"
@@ -36,7 +36,7 @@ import Icon from "../common/Icon.astro";
               class="closing-pill is-primary"
               th:if="${hasEmail}"
               th:attr="data-copy-email=${closingEmail}"
-              data-tip="点击复制邮箱"
+              th:data-tip="#{mote.copy-email}"
             >
               <Icon name="mail" size={13} />
               <span class="closing-email-text num" th:text="${closingEmail}">
@@ -60,10 +60,10 @@ import Icon from "../common/Icon.astro";
             <a
               class="closing-pill is-primary"
               href="/feed.xml"
-              data-tip="通过 RSS 阅读器订阅更新"
+              th:data-tip="#{mote.subscribe-with-your-rss-reader}"
             >
               <Icon name="rss" size={13} />
-              <span>RSS 订阅</span>
+              <span th:text="#{mote.rss-feed}">RSS 订阅</span>
             </a>
           </div>
 
@@ -71,21 +71,21 @@ import Icon from "../common/Icon.astro";
             <a
               class="closing-ghost"
               href="/feed.xml"
-              data-tip="通过 RSS 阅读器订阅更新"
+              th:data-tip="#{mote.subscribe-with-your-rss-reader}"
               th:if="${hasPrimary and hasFeed}"
             >
               <Icon name="rss" size={13} />
-              <span>RSS 订阅</span>
+              <span th:text="#{mote.rss-feed}">RSS 订阅</span>
             </a>
 
             <button
               type="button"
               class="closing-ghost"
               data-random-trigger
-              data-tip="随机挑一篇站内文章"
+              th:data-tip="#{mote.pick-a-random-post}"
             >
               <Icon name="shuffle" size={13} />
-              <span>随机读一篇</span>
+              <span th:text="#{mote.random-post}">随机读一篇</span>
             </button>
           </div>
         </div>

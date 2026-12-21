@@ -1,5 +1,6 @@
 ---
 import Icon from "../common/Icon.astro";
+import SiteAvatar from "../common/SiteAvatar.astro";
 import { AVATAR } from "../../lib/expressions";
 ---
 
@@ -15,7 +16,7 @@ import { AVATAR } from "../../lib/expressions";
       <h2
         class="section-title"
         id="notes-title"
-        th:text="${hasNotes ? '近况' : '站点信息'}"
+        th:text="${hasNotes ? #messages.msg('mote.updates') : #messages.msg('mote.site-info')}"
       >
         近况
       </h2>
@@ -23,9 +24,7 @@ import { AVATAR } from "../../lib/expressions";
     <div class="notes-body">
       <div class="notes-copy" th:if="${hasNotes or hasProfile}">
         <div class="note-writer" th:if="${hasProfile}">
-          <img
-            th:if="${not #strings.isEmpty(avatar)}"
-            th:src="${avatar}"
+          <SiteAvatar
             width="28"
             height="28"
             alt=""
@@ -43,7 +42,7 @@ import { AVATAR } from "../../lib/expressions";
         </p>
         <p class="note-reading" th:if="${not #strings.isEmpty(reading)}">
           <Icon name="book" size={16} /><span
-            >最近在读 <strong th:text="${reading}">一本书</strong></span
+            ><th:block th:text="#{mote.currently-reading}">最近在读</th:block> <strong th:text="${reading}">一本书</strong></span
           >
         </p>
         <blockquote
@@ -58,12 +57,12 @@ import { AVATAR } from "../../lib/expressions";
         th:if="${showStats}"
         th:with="stats = ${siteStatsFinder.getStats()}"
       >
-        <div><dt>文章</dt><dd class="num" th:text="${stats.post}">0</dd></div>
+        <div><dt th:text="#{mote.posts}">文章</dt><dd class="num" th:text="${stats.post}">0</dd></div>
         <div>
-          <dt>分类</dt><dd class="num" th:text="${stats.category}">0</dd>
+          <dt th:text="#{mote.categories}">分类</dt><dd class="num" th:text="${stats.category}">0</dd>
         </div>
         <div th:if="${not #strings.isEmpty(theme.config.sidebar?.since)}">
-          <dt>建站天数</dt><dd
+          <dt th:text="#{mote.days-online}">建站天数</dt><dd
             class="num"
             th:attr="data-since=${theme.config.sidebar.since}"
           >

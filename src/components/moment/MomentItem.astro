@@ -5,6 +5,7 @@
  * clean full-width prose, tight Apple-Photos-style media mosaic, and whisper footer actions.
  */
 import Icon from "../common/Icon.astro";
+import SiteAvatar from "../common/SiteAvatar.astro";
 import { AVATAR } from "../../lib/expressions";
 import MomentEmotion from "./MomentEmotion.astro";
 
@@ -16,14 +17,13 @@ const { detail = false } = Astro.props;
 
 <article
   class:list={["moment", detail && "moment--detail"]}
-  th:with={`content = \${moment.spec.content}, fallbackAvatar = \${${AVATAR}}, avatarSrc = \${not #strings.isEmpty(moment.owner?.avatar) ? moment.owner.avatar : fallbackAvatar}, authorName = \${moment.owner?.displayName ?: theme.config.basic?.title ?: site.title ?: '博主'}`}
+  th:with={`content = \${moment.spec.content}, fallbackAvatar = \${${AVATAR}}, avatarSrc = \${not #strings.isEmpty(moment.owner?.avatar) ? moment.owner.avatar : fallbackAvatar}, authorName = \${moment.owner?.displayName ?: theme.config.basic?.title ?: site.title ?: #messages.msg('mote.blogger')}`}
 >
   <header class="moment-head">
     <div class="moment-who">
-      <img
+      <SiteAvatar
         class="moment-avatar"
-        th:if="${not #strings.isEmpty(avatarSrc)}"
-        th:src="${avatarSrc}"
+        source="avatarSrc" override="moment.owner?.avatar"
         alt=""
         width="24"
         height="24"
@@ -57,7 +57,7 @@ const { detail = false } = Astro.props;
           </a>
         )
       }
-      <span class="moment-visibility" th:if="${moment.spec.visible?.name() == 'PRIVATE'}">仅自己可见</span>
+      <span class="moment-visibility" th:if="${moment.spec.visible?.name() == 'PRIVATE'}" th:text="#{mote.private}">仅自己可见</span>
     </div>
 
     <span class="moment-tags" th:if="${not #lists.isEmpty(moment.spec.tags)}">
@@ -90,7 +90,7 @@ const { detail = false } = Astro.props;
         class="moment-photo"
         th:if="${media.type.name == 'PHOTO'}"
         th:attr="data-lightbox-trigger=${media.url}"
-        aria-label="放大查看图片"
+        th:aria-label="#{mote.enlarge-image}"
       >
         <img th:src="${media.url}" alt="" loading="lazy" decoding="async" />
       </button>
@@ -121,9 +121,9 @@ const { detail = false } = Astro.props;
         data-upvote-group="moment.halo.run"
         data-upvote-plural="moments"
         th:attr="data-upvote-name=${moment.metadata.name}"
-        data-tip="喜欢这条瞬间"
+        th:data-tip="#{mote.like-this-moment}"
         aria-pressed="false"
-        aria-label="喜欢这条瞬间"
+        th:aria-label="#{mote.like-this-moment}"
       >
         <Icon name="heart" size={14} class="upvote-heart" />
         <span
@@ -142,13 +142,13 @@ const { detail = false } = Astro.props;
               data-moment-comment-toggle
               th:attr="data-moment-name=${moment.metadata.name}"
               aria-expanded="false"
-              th:title="|${moment.stats.approvedComment} 条评论|"
+              th:title="|${moment.stats.approvedComment} ${#messages.msg('mote.comment-count', moment.stats.approvedComment)}|"
             >
               <Icon name="chat" size={14} />
               <span
                 class="num"
                 data-moment-comment-count
-                th:text="${moment.stats.approvedComment > 0 ? moment.stats.approvedComment : '评论'}"
+                th:text="${moment.stats.approvedComment > 0 ? moment.stats.approvedComment : #messages.msg('mote.comments')}"
               >
                 评论
               </span>
@@ -157,12 +157,12 @@ const { detail = false } = Astro.props;
               class="moment-action-btn moment-comments"
               th:if="${not haloCommentEnabled}"
               th:href="@{|/moments/${moment.metadata.name}|}"
-              th:title="|${moment.stats.approvedComment} 条评论|"
+              th:title="|${moment.stats.approvedComment} ${#messages.msg('mote.comment-count', moment.stats.approvedComment)}|"
             >
               <Icon name="chat" size={14} />
               <span
                 class="num"
-                th:text="${moment.stats.approvedComment > 0 ? moment.stats.approvedComment : '评论'}"
+                th:text="${moment.stats.approvedComment > 0 ? moment.stats.approvedComment : #messages.msg('mote.comments')}"
               >
                 评论
               </span>
@@ -178,7 +178,7 @@ const { detail = false } = Astro.props;
           class="moment-detail-link"
           th:href="@{|/moments/${moment.metadata.name}|}"
         >
-          <span>详情</span>
+          <span th:text="#{mote.details-label}">详情</span>
           <span aria-hidden="true">→</span>
         </a>
       )

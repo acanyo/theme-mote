@@ -11,12 +11,12 @@ import "../styles/article.css";
 import "../styles/guestbook.css";
 ---
 
-<Layout page="single" titlePrefixExpr="singlePage.spec.title ?: '留言板'">
+<Layout page="single" titlePrefixExpr="singlePage.spec.title ?: #messages.msg('mote.guestbook')">
   <SeoHead
     slot="head"
     type="website"
-    titleExpr="(singlePage.spec.title ?: '留言板') + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
-    descExpr="not #strings.isEmpty(singlePage.status?.excerpt) ? singlePage.status.excerpt : (singlePage.spec.excerpt?.raw ?: '路过这里，欢迎留下一句近况、一条建议，或者打个招呼。')"
+    titleExpr="(singlePage.spec.title ?: #messages.msg('mote.guestbook')) + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
+    descExpr="not #strings.isEmpty(singlePage.status?.excerpt) ? singlePage.status.excerpt : (singlePage.spec.excerpt?.raw ?: #messages.msg('mote.leave-an-update-a-suggestion-or'))"
     imageExpr="singlePage.spec.cover ?: ''"
     pathExpr="singlePage.status?.permalink ?: '/guestbook'"
     jsonLdKind="WebPage"
@@ -28,13 +28,13 @@ import "../styles/guestbook.css";
     th:attr="data-cover-palette-src=${not #strings.isEmpty(singlePage.spec.cover) ? singlePage.spec.cover : null},data-cover-palette-accent=${not #strings.isEmpty(customAccent) ? customAccent : null}"
   >
     <header class="guestbook-head">
-      <p class="guestbook-eyebrow">留言簿</p>
-      <h1 class="guestbook-title" th:text="${singlePage.spec.title ?: '留言板'}">
+      <p class="guestbook-eyebrow" th:text="#{mote.guestbook-label}">留言簿</p>
+      <h1 class="guestbook-title" th:text="${singlePage.spec.title ?: #messages.msg('mote.guestbook')}">
         留言板
       </h1>
       <p
         class="guestbook-lead"
-        th:text="${singlePage.spec.excerpt?.autoGenerate == false and not #strings.isEmpty(singlePage.spec.excerpt?.raw) ? singlePage.spec.excerpt.raw : '路过这里，欢迎留下一句近况、一条建议，或者只是打个招呼。'}"
+        th:text="${singlePage.spec.excerpt?.autoGenerate == false and not #strings.isEmpty(singlePage.spec.excerpt?.raw) ? singlePage.spec.excerpt.raw : #messages.msg('mote.share-an-update-leave-a-suggestion')}"
       >
         路过这里，欢迎留下一句近况、一条建议，或者只是打个招呼。
       </p>

@@ -10,7 +10,7 @@
 <th:block th:with="cursor = ${postFinder.cursor(post.metadata.name)}">
   <nav
     class="post-nav wrap--text"
-    aria-label="相邻文章"
+    th:aria-label="#{mote.adjacent-posts}"
     th:if="${cursor.hasNext() or cursor.hasPrevious()}"
   >
     <a
@@ -20,7 +20,7 @@
     >
       <span class="post-nav-label">
         <span class="post-nav-arrow" aria-hidden="true">←</span>
-        <span>上一篇</span>
+        <span th:text="#{mote.previous-post}">上一篇</span>
       </span>
       <span class="post-nav-title" th:text="${cursor.next.spec.title}"
         >上一篇</span
@@ -32,9 +32,9 @@
     >
       <span class="post-nav-label">
         <span class="post-nav-dot" aria-hidden="true"></span>
-        <span>已是最新</span>
+        <span th:text="#{mote.latest-post}">已是最新</span>
       </span>
-      <span class="post-nav-note">这是最近写下的一篇，新的想法还在路上</span>
+      <span class="post-nav-note" th:text="#{mote.you-re-all-caught-up}">这是最近写下的一篇，新的想法还在路上</span>
     </div>
 
     <a
@@ -43,7 +43,7 @@
       th:href="@{${cursor.previous.status.permalink}}"
     >
       <span class="post-nav-label">
-        <span>下一篇</span>
+        <span th:text="#{mote.next-post}">下一篇</span>
         <span class="post-nav-arrow" aria-hidden="true">→</span>
       </span>
       <span class="post-nav-title" th:text="${cursor.previous.spec.title}"
@@ -55,9 +55,9 @@
       th:if="${not cursor.hasPrevious()}"
     >
       <span class="post-nav-label">
-        <span>最初一篇</span>
+        <span th:text="#{mote.first-post}">最初一篇</span>
       </span>
-      <span class="post-nav-note">已经翻到时间线的起点啦</span>
+      <span class="post-nav-note" th:text="#{mote.you-ve-reached-the-beginning}">已经翻到时间线的起点啦</span>
     </div>
   </nav>
 </th:block>

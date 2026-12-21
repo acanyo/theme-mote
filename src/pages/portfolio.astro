@@ -9,18 +9,18 @@ import SeoHead from "../components/common/SeoHead.astro";
 import "../styles/portfolio.css";
 ---
 
-<Layout page="portfolio" titlePrefixExpr="title ?: '项目集'">
+<Layout page="portfolio" titlePrefixExpr="title ?: #messages.msg('mote.portfolio')">
   <SeoHead
     slot="head"
     type="website"
-    titleExpr="(title ?: '项目集') + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
+    titleExpr="(title ?: #messages.msg('mote.portfolio')) + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
     descExpr="not #strings.isEmpty(description) ? description : (site.subtitle ?: '')"
     pathExpr="'/portfolio'"
     jsonLdKind="CollectionPage"
   />
-  <PageHead title="${title ?: '项目集'}" fallback="项目集">
+  <PageHead title="${title ?: #messages.msg('mote.portfolio')}" fallback="项目集">
     <p
-      th:text="${not #strings.isEmpty(description) ? description : '在做的小东西、开源项目与实用工具。'}"
+      th:text="${not #strings.isEmpty(description) ? description : #messages.msg('mote.projects-open-source-and-useful-tools')}"
     >
       在做的小东西、开源项目与实用工具。
     </p>
@@ -28,13 +28,13 @@ import "../styles/portfolio.css";
 
   <section
     class="portfolio wrap"
-    aria-label="项目列表"
+    th:aria-label="#{mote.projects}"
     th:with="activeType = ${filters != null ? filters['type'] : ''}, activePlatform = ${filters != null ? filters['platform'] : ''}, activeKeyword = ${filters != null ? filters['keyword'] : ''}, activeTag = ${filters != null ? filters['tag'] : ''}"
   >
     <div class="portfolio-toolbar">
       <nav
         class="portfolio-tabs"
-        aria-label="项目分类筛选"
+        th:aria-label="#{mote.filter-projects}"
         th:if="${typeLabels != null and not #maps.isEmpty(typeLabels)}"
       >
         <a
@@ -43,7 +43,7 @@ import "../styles/portfolio.css";
           th:href="@{/portfolio}"
           th:classappend="${#strings.isEmpty(activeType)} ? 'is-active'"
         >
-          全部
+          <th:block th:text="#{mote.all}">全部</th:block>
         </a>
         <a
           class="portfolio-tab"
@@ -72,8 +72,8 @@ import "../styles/portfolio.css";
           type="search"
           name="keyword"
           class="portfolio-search-input"
-          placeholder="搜索项目..."
-          aria-label="搜索项目"
+          th:placeholder="#{mote.search-projects}"
+          th:aria-label="#{mote.search-projects-label}"
           th:value="${activeKeyword}"
         />
       </form>
@@ -81,18 +81,18 @@ import "../styles/portfolio.css";
 
     <div class="portfolio-active-filters" th:if="${hasFilters == true}">
       <span class="portfolio-filter-chip" th:if="${not #strings.isEmpty(activePlatform)}">
-        平台：<strong
+        <th:block th:text="#{mote.platform}">平台：</th:block><strong
           th:text="${platformLabels != null and platformLabels[activePlatform] != null ? platformLabels[activePlatform] : activePlatform}"
         ></strong>
       </span>
       <span class="portfolio-filter-chip" th:if="${not #strings.isEmpty(activeTag)}">
-        标签：<strong th:text="${activeTag}"></strong>
+        <th:block th:text="#{mote.tag}">标签：</th:block><strong th:text="${activeTag}"></strong>
       </span>
       <span class="portfolio-filter-chip" th:if="${not #strings.isEmpty(activeKeyword)}">
-        关键词：<strong th:text="${activeKeyword}"></strong>
+        <th:block th:text="#{mote.keyword}">关键词：</th:block><strong th:text="${activeKeyword}"></strong>
       </span>
       <a class="portfolio-filter-clear" href="/portfolio" th:href="@{/portfolio}">
-        清除筛选
+        <th:block th:text="#{mote.clear-filters}">清除筛选</th:block>
       </a>
     </div>
 
@@ -126,8 +126,8 @@ import "../styles/portfolio.css";
             <span
               class="portfolio-featured-dot"
               th:if="${project.featured == true}"
-              data-tip="推荐项目"
-              aria-label="推荐项目"
+              th:data-tip="#{mote.featured-projects}"
+              th:aria-label="#{mote.featured-projects}"
             ></span>
           </div>
 
@@ -181,9 +181,9 @@ import "../styles/portfolio.css";
                 th:href="${project.demoUrl}"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-tip="在线预览"
+                th:data-tip="#{mote.live-demo}"
               >
-                预览
+                <th:block th:text="#{mote.preview-label}">预览</th:block>
               </a>
               <a
                 class="portfolio-ext-link"
@@ -191,9 +191,9 @@ import "../styles/portfolio.css";
                 th:href="${project.repoUrl}"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-tip="源码仓库"
+                th:data-tip="#{mote.repository}"
               >
-                源码
+                <th:block th:text="#{mote.source}">源码</th:block>
               </a>
             </div>
           </div>
@@ -205,12 +205,12 @@ import "../styles/portfolio.css";
       class="empty-note"
       th:if="${projects == null or #lists.isEmpty(projects.items)}"
     >
-      还没有公开的项目记录。
+      <th:block th:text="#{mote.no-public-projects-yet}">还没有公开的项目记录。</th:block>
     </p>
 
     <nav
       class="pagination"
-      aria-label="项目分页"
+      th:aria-label="#{mote.project-pages}"
       th:if="${totalPages != null and totalPages > 1}"
     >
       <a
@@ -219,7 +219,7 @@ import "../styles/portfolio.css";
         th:href="${previousPageUrl}"
       >
         <span aria-hidden="true">←</span>
-        <span>上一页</span>
+        <span th:text="#{mote.previous-page}">上一页</span>
       </a>
       <span th:if="${#strings.isEmpty(previousPageUrl)}"></span>
 
@@ -234,7 +234,7 @@ import "../styles/portfolio.css";
         th:if="${not #strings.isEmpty(nextPageUrl)}"
         th:href="${nextPageUrl}"
       >
-        <span>下一页</span>
+        <span th:text="#{mote.next-page}">下一页</span>
         <span aria-hidden="true">→</span>
       </a>
       <span th:if="${#strings.isEmpty(nextPageUrl)}"></span>

@@ -18,6 +18,7 @@ const entries = [
   "settings.yaml",
   "annotation-setting.yaml",
   "README.md",
+  "i18n",
   "templates",
 ].filter((entry) => fs.existsSync(entry));
 

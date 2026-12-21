@@ -6,11 +6,11 @@ import SeoHead from "../components/common/SeoHead.astro";
 import "../styles/taxonomy.css";
 ---
 
-<Layout page="tags" titlePrefixExpr="'标签'">
+<Layout page="tags" titlePrefixExpr="#messages.msg('mote.tags')">
   <SeoHead
     slot="head"
     type="website"
-    titleExpr="'标签 ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
+    titleExpr="#messages.msg('mote.tags') + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
     descExpr="site.subtitle ?: ''"
     pathExpr="'/tags'"
   />
@@ -18,10 +18,10 @@ import "../styles/taxonomy.css";
     class="taxonomy-page"
     th:with="totalTags = ${tags != null ? #lists.size(tags) : 0}"
   >
-    <PageHead title="'标签'" fallback="标签">
+    <PageHead title="#{mote.tags}" fallback="标签">
       <div class="taxonomy-head-bar">
         <p class="taxonomy-summary">
-          按关键词查找文章，共 <span class="num" th:text="${totalTags}">0</span> 个标签。
+          <th:block th:text="#{mote.browse-by-keyword}">按关键词查找文章，共</th:block> <span class="num" th:text="${totalTags}">0</span> <th:block th:text="#{mote.tag-count(${totalTags})}">个标签。</th:block>
         </p>
 
         <div class="taxonomy-search-wrap" th:if="${totalTags > 4}">
@@ -29,8 +29,8 @@ import "../styles/taxonomy.css";
           <input
             type="search"
             class="taxonomy-search-input"
-            placeholder="快速筛选标签…"
-            aria-label="快速筛选标签"
+            th:placeholder="#{mote.filter-tags}"
+            th:aria-label="#{mote.filter-tags-label}"
             data-quick-filter="tags"
           />
           <span
@@ -41,7 +41,7 @@ import "../styles/taxonomy.css";
       </div>
     </PageHead>
 
-    <section class="taxonomy wrap" aria-label="全部标签">
+    <section class="taxonomy wrap" th:aria-label="#{mote.all-tags}">
       <ul
         class="taxonomy-index taxonomy-index--tags"
         data-quick-list="tags"
@@ -68,9 +68,9 @@ import "../styles/taxonomy.css";
       </ul>
 
       <p class="empty-note" data-quick-filter-empty="tags" hidden>
-        没有找到匹配的标签。
+        <th:block th:text="#{mote.no-matching-tags}">没有找到匹配的标签。</th:block>
       </p>
-      <p class="empty-note" th:if="${#lists.isEmpty(tags)}">还没有标签。</p>
+      <p class="empty-note" th:if="${#lists.isEmpty(tags)}" th:text="#{mote.no-tags-yet}">还没有标签。</p>
     </section>
   </div>
 </Layout>

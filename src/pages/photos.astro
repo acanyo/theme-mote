@@ -11,27 +11,27 @@ import SeoHead from "../components/common/SeoHead.astro";
 import "../styles/photos.css";
 ---
 
-<Layout page="photos" titlePrefixExpr="title ?: '图库'">
+<Layout page="photos" titlePrefixExpr="title ?: #messages.msg('mote.gallery')">
   <SeoHead
     slot="head"
     type="website"
-    titleExpr="(title ?: '图库') + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
+    titleExpr="(title ?: #messages.msg('mote.gallery')) + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
     descExpr="site.subtitle ?: ''"
     pathExpr="'/photos'"
   />
-  <PageHead title="${title ?: '图库'}" fallback="图库">
-    <p>记录日常里的光影与片段。</p>
+  <PageHead title="${title ?: #messages.msg('mote.gallery')}" fallback="图库">
+    <p th:text="#{mote.scenes-from-daily-life}">记录日常里的光影与片段。</p>
   </PageHead>
 
   <th:block
     th:with="hasPagedPhotos = ${photos != null and not #lists.isEmpty(photos.items)}, navGroups = ${not #lists.isEmpty(groups) ? groups : (pluginFinder.available('PluginPhotos') ? photoFinder.groupBy() : null)}, hasGroupData = ${navGroups != null and not #lists.isEmpty(navGroups)}"
   >
-    <section class="photos wrap" aria-label="图库">
+    <section class="photos wrap" th:aria-label="#{mote.gallery}">
       <!-- Mode A: plugin-photos v2 paginated `photos.items` + server-side group filter -->
       <th:block th:if="${hasPagedPhotos}">
         <nav
           class="photo-tabs"
-          aria-label="相册分组"
+          th:aria-label="#{mote.albums}"
           th:if="${hasGroupData and #lists.size(navGroups) > 1}"
         >
           <a
@@ -40,7 +40,7 @@ import "../styles/photos.css";
             th:href="@{${photoUrl != null ? photoUrl.list('') : '/photos'}}"
             th:classappend="${param.group == null or #lists.isEmpty(param.group) or #strings.isEmpty(param.group[0])} ? 'is-active'"
           >
-            全部
+            <th:block th:text="#{mote.all}">全部</th:block>
           </a>
           <a
             class="photo-tab"
@@ -57,7 +57,7 @@ import "../styles/photos.css";
               class="photo-card"
               th:if="${photoUrl != null}"
               th:href="@{${photoUrl.detail(photo)}}"
-              th:aria-label="|查看详情：${photo.spec.displayName ?: '照片'}|"
+              th:aria-label="|${#messages.msg('mote.view-details-for')} ${photo.spec.displayName ?: #messages.msg('mote.photo')}|"
             >
               <img
                 th:src="${not #strings.isEmpty(photo.spec.cover) ? photo.spec.cover : photo.spec.url}"
@@ -85,7 +85,7 @@ import "../styles/photos.css";
               class="photo-card is-zoom"
               th:if="${photoUrl == null}"
               th:attr="data-lightbox-trigger=${photo.spec.url},data-lightbox-title=${photo.spec.displayName ?: ''},data-lightbox-sub=${photo.spec.description ?: ''}"
-              th:aria-label="|查看原图：${photo.spec.displayName ?: '照片'}|"
+              th:aria-label="|${#messages.msg('mote.view-original-image-of')} ${photo.spec.displayName ?: #messages.msg('mote.photo')}|"
             >
               <img
                 th:src="${not #strings.isEmpty(photo.spec.cover) ? photo.spec.cover : photo.spec.url}"
@@ -118,14 +118,14 @@ import "../styles/photos.css";
         <nav
           class="photo-tabs"
           role="tablist"
-          aria-label="相册分组"
+          th:aria-label="#{mote.albums}"
           th:if="${#lists.size(navGroups) > 1}"
         >
           <button
             type="button"
             class="photo-tab is-active"
             data-photo-filter="all"
-            aria-pressed="true"
+            aria-pressed="true" th:text="#{mote.all}"
           >
             全部
           </button>
@@ -158,7 +158,7 @@ import "../styles/photos.css";
                 </h2>
                 <span
                   class="photo-group-count num"
-                  th:text="|${#lists.size(group.photos)} 张|"
+                  th:text="|${#lists.size(group.photos)} ${#messages.msg('mote.photos-label')}|"
                   >0 张</span
                 >
               </div>
@@ -169,7 +169,7 @@ import "../styles/photos.css";
                   class="photo-card is-zoom"
                   th:each="photo : ${group.photos}"
                   th:attr="data-lightbox-trigger=${photo.spec.url},data-lightbox-title=${photo.spec.displayName ?: ''},data-lightbox-sub=${photo.spec.description ?: ''}"
-                  th:aria-label="|查看原图：${photo.spec.displayName ?: '照片'}|"
+                  th:aria-label="|${#messages.msg('mote.view-original-image-of')} ${photo.spec.displayName ?: #messages.msg('mote.photo')}|"
                 >
                   <img
                     th:src="${not #strings.isEmpty(photo.spec.cover) ? photo.spec.cover : photo.spec.url}"
@@ -201,7 +201,7 @@ import "../styles/photos.css";
         class="empty-note"
         th:if="${not hasPagedPhotos and not hasGroupData}"
       >
-        图库里还没有照片。
+        <th:block th:text="#{mote.no-photos-yet}">图库里还没有照片。</th:block>
       </p>
     </section>
   </th:block>

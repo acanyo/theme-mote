@@ -1,5 +1,6 @@
 ---
 import Icon from "../common/Icon.astro";
+import SiteAvatar from "../common/SiteAvatar.astro";
 import { AVATAR } from "../../lib/expressions";
 import "../../styles/footer.css";
 ---
@@ -15,12 +16,10 @@ import "../../styles/footer.css";
           class="footer-brand-link"
           href="/"
           th:href="@{/}"
-          th:attr="aria-label=|${brandTitle} · 首页|"
+          th:attr="aria-label=|${brandTitle} · ${#messages.msg('mote.home')}|"
         >
-          <img
+          <SiteAvatar
             class="footer-avatar"
-            th:if="${not #strings.isEmpty(avatar)}"
-            th:src="${avatar}"
             width="22"
             height="22"
             alt=""
@@ -33,7 +32,7 @@ import "../../styles/footer.css";
         <span class="footer-uptime" th:if="${not #strings.isEmpty(since)}">
           <span class="footer-uptime-dot" aria-hidden="true"></span>
           <span>
-            运行第 <strong class="num" th:attr="data-since=${since}">—</strong> 天
+            <th:block th:text="#{mote.online-for}">运行第</th:block> <strong class="num" th:attr="data-since=${since}">—</strong> <th:block th:text="#{mote.days}">天</th:block>
           </span>
         </span>
       </div>
@@ -54,14 +53,14 @@ import "../../styles/footer.css";
       type="button"
       class="footer-top-btn"
       data-scroll-top
-      aria-label="回到顶部"
+      th:aria-label="#{mote.back-to-top}"
     >
-      <span>顶部</span>
+      <span th:text="#{mote.top}">顶部</span>
       <Icon name="arrowUp" size={12} />
     </button>
   </div>
 
-  <nav class="footer-dock" aria-label="页脚链接" th:if="${hasLinksBar}">
+  <nav class="footer-dock" th:aria-label="#{mote.footer-links}" th:if="${hasLinksBar}">
     <div class="footer-socials" th:if="${hasSocials}">
       <a
         class="footer-chip"
@@ -91,7 +90,7 @@ import "../../styles/footer.css";
         <span class="footer-link-icon" aria-hidden="true">
           <Icon name="shuffle" size={13} />
         </span>
-        <span>随机读一篇</span>
+        <span th:text="#{mote.random-post}">随机读一篇</span>
       </button>
       <a class="footer-util" href="/feed.xml" th:if="${hasFeed}">
         <span class="footer-link-icon" aria-hidden="true">

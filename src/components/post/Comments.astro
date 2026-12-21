@@ -15,7 +15,7 @@ const group = kind === "Moment" ? "moment.halo.run" : "content.halo.run";
   aria-labelledby="comments-heading"
   th:if="${haloCommentEnabled}"
 >
-  <h2 class="comments-heading" id="comments-heading">评论</h2>
+  <h2 class="comments-heading" id="comments-heading" th:text="#{mote.comments}">评论</h2>
   <halo:comment
     group={group}
     kind={kind}

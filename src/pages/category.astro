@@ -6,22 +6,22 @@ import SeoHead from "../components/common/SeoHead.astro";
 import "../styles/taxonomy.css";
 ---
 
-<Layout page="category" titlePrefixExpr="category.spec.displayName ?: '分类'">
+<Layout page="category" titlePrefixExpr="category.spec.displayName ?: #messages.msg('mote.categories')">
   <SeoHead
     slot="head"
     type="website"
-    titleExpr="(category.spec.displayName ?: '分类') + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
+    titleExpr="(category.spec.displayName ?: #messages.msg('mote.categories')) + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
     descExpr="category.spec.description ?: ''"
     imageExpr="category.spec.cover ?: ''"
     pathExpr="category.status?.permalink ?: ''"
-    crumbParentNameExpr="category.spec.displayName ?: '分类'"
+    crumbParentNameExpr="category.spec.displayName ?: #messages.msg('mote.categories')"
     crumbParentPathExpr="category.status?.permalink ?: ''"
     jsonLdKind="CollectionPage"
   />
   <div class="taxonomy-detail-top wrap">
     <a class="taxonomy-back" href="/categories" th:href="@{/categories}">
       <span class="back-arrow" aria-hidden="true">←</span>
-      <span>全部分类</span>
+      <span th:text="#{mote.all-categories}">全部分类</span>
     </a>
   </div>
 
@@ -31,7 +31,7 @@ import "../styles/taxonomy.css";
       th:text="${category.spec.description}"
     >
     </p>
-    <p class="num" th:text="|共 ${posts.total} 篇文章|">共 0 篇文章</p>
+    <p class="num" th:text="#{mote.post-total(${posts.total})}">共 0 篇文章</p>
   </PageHead>
 
   <th:block
@@ -39,7 +39,7 @@ import "../styles/taxonomy.css";
   >
     <nav
       class="taxonomy-switcher wrap"
-      aria-label="切换分类"
+      th:aria-label="#{mote.switch-category}"
       th:if="${activeCats != null and #lists.size(activeCats) > 1}"
     >
       <a
@@ -54,5 +54,5 @@ import "../styles/taxonomy.css";
     </nav>
   </th:block>
 
-  <PostList empty="这个分类下还没有文章。" />
+  <PostList empty="#{mote.category-empty}" />
 </Layout>

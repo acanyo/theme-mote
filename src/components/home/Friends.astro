@@ -18,14 +18,14 @@ import Icon from "../common/Icon.astro";
         class="section-bar"
         th:with="friendsUrl = ${#strings.trim(theme.config.links?.friends_url ?: '')}"
       >
-        <h2 class="section-label" id="friends-title">常逛的朋友</h2>
+        <h2 class="section-label" id="friends-title" th:text="#{mote.friends}">常逛的朋友</h2>
         <div class="section-bar-links">
           <a
             class="quiet-link"
             th:if="${not #strings.isEmpty(friendsUrl)}"
             th:href="@{${friendsUrl}}"
           >
-            <span>朋友圈</span>
+            <span th:text="#{mote.friends-feed}">朋友圈</span>
           </a>
           <span
             class="control-sep"
@@ -33,7 +33,7 @@ import Icon from "../common/Icon.astro";
             th:if="${not #strings.isEmpty(friendsUrl)}">·</span
           >
           <a class="quiet-link" href="/links" th:href="@{/links}">
-            <span>全部友链</span>
+            <span th:text="#{mote.all-friends}">全部友链</span>
             <span class="quiet-arrow" aria-hidden="true">→</span>
           </a>
         </div>
@@ -64,7 +64,7 @@ import Icon from "../common/Icon.astro";
             <span
               class="friend-chip-char"
               th:if="${#strings.isEmpty(link.spec.logo)}"
-              th:text="${not #strings.isEmpty(link.spec.displayName) ? #strings.substring(link.spec.displayName, 0, 1) : '友'}"
+              th:text="${not #strings.isEmpty(link.spec.displayName) ? #strings.substring(link.spec.displayName, 0, 1) : #messages.msg('mote.f')}"
               aria-hidden="true">友</span
             >
             <span class="friend-chip-name" th:text="${link.spec.displayName}"
@@ -77,7 +77,7 @@ import Icon from "../common/Icon.astro";
         <li th:if="${#lists.size(displayLinks) > 12}">
           <a class="friend-chip friend-chip-more" href="/links" th:href="@{/links}">
             <span
-              th:text="${'+' + (#lists.size(displayLinks) - 12) + ' 位朋友'}"
+              th:text="${'+' + (#lists.size(displayLinks) - 12) + ' ' + #messages.msg('mote.friend-count', #lists.size(displayLinks) - 12)}"
               >更多朋友</span
             >
             <span class="quiet-arrow" aria-hidden="true">→</span>

@@ -4,6 +4,7 @@
  * - Commenting visitor (guest): avatar/initial -> popover (Footprints, Login, Clear Guest)
  * - Anonymous visitor: crisp user icon -> direct link to `/login`
  */
+import { english, uiText } from "./i18n";
 import {
   FOOTPRINTS_EVENT,
   GUEST_PROFILE_EVENT,
@@ -16,33 +17,7 @@ import {
   type GuestProfile,
 } from "./footprints";
 import { toast } from "./toast";
-
-interface HaloRole {
-  metadata?: {
-    name?: string;
-    annotations?: Record<string, string>;
-  };
-}
-
-interface DetailedUser {
-  user?: {
-    metadata?: { name?: string };
-    spec?: { displayName?: string; avatar?: string };
-  };
-  roles?: HaloRole[];
-}
-
-function canAccessConsole(data: DetailedUser): boolean {
-  const roles = Array.isArray(data.roles) ? data.roles : [];
-  return roles.some((role) => {
-    const name = role?.metadata?.name ?? "";
-    if (name === "super-role") return true;
-    const uiPerms =
-      role?.metadata?.annotations?.["rbac.authorization.halo.run/ui-permissions"]?.trim() ??
-      "";
-    return Boolean(uiPerms && uiPerms !== "[]");
-  });
-}
+import { canAccessConsole, currentAccount, type DetailedUser } from "./account";
 
 export function initUserMenu(): void {
   const wrap = document.querySelector<HTMLElement>("[data-user-menu]");
@@ -54,12 +29,17 @@ export function initUserMenu(): void {
   const nameEl = wrap?.querySelector<HTMLElement>("[data-user-name]");
   const tagEl = wrap?.querySelector<HTMLElement>("[data-user-tag]");
   const handleEl = wrap?.querySelector<HTMLElement>("[data-user-handle]");
-  const fpBtn = wrap?.querySelector<HTMLButtonElement>("[data-user-footprints]");
+  const fpBtn = wrap?.querySelector<HTMLButtonElement>(
+    "[data-user-footprints]",
+  );
   const fpBadge = wrap?.querySelector<HTMLElement>("[data-user-fp-badge]");
   const loginLink = wrap?.querySelector<HTMLAnchorElement>("[data-user-login]");
   const ucLink = wrap?.querySelector<HTMLAnchorElement>("[data-user-uc]");
-  const consoleLink = wrap?.querySelector<HTMLAnchorElement>("[data-user-console]");
-  const logoutLink = wrap?.querySelector<HTMLAnchorElement>("[data-user-logout]");
+  const consoleLink = wrap?.querySelector<HTMLAnchorElement>(
+    "[data-user-console]",
+  );
+  const logoutLink =
+    wrap?.querySelector<HTMLAnchorElement>("[data-user-logout]");
   const clearGuestBtn = wrap?.querySelector<HTMLButtonElement>(
     "[data-user-clear-guest]",
   );
@@ -123,32 +103,40 @@ export function initUserMenu(): void {
     trigger.href = "/login";
     trigger.removeAttribute("aria-haspopup");
     trigger.removeAttribute("aria-expanded");
-    trigger.setAttribute("aria-label", "登录");
-    trigger.dataset.tip = "登录";
+    trigger.setAttribute("aria-label", uiText("登录", "Sign in"));
+    trigger.dataset.tip = uiText("登录", "Sign in");
     setFootprintAccountInfo({
       mode: "anonymous",
-      displayName: "访客",
-      sub: "足迹仅保存在当前浏览器",
+      displayName: uiText("访客", "Guest"),
+      sub: uiText("足迹仅保存在当前浏览器", "History is saved in this browser"),
     });
   };
 
   const applyGuest = (guest: GuestProfile) => {
     mode = "guest";
-    const displayName = guest.displayName.trim() || "访客";
-    const initial = Array.from(displayName)[0]?.toUpperCase() || "访";
+    const displayName = guest.displayName.trim() || uiText("访客", "Guest");
+    const initial =
+      Array.from(displayName)[0]?.toUpperCase() || uiText("访", "G");
     const sub =
       guest.email ||
-      (guest.website ? guest.website.replace(/^https?:\/\//i, "").replace(/\/.*$/, "") : "本站评论访客");
+      (guest.website
+        ? guest.website.replace(/^https?:\/\//i, "").replace(/\/.*$/, "")
+        : uiText("本站评论访客", "Guest commenter"));
 
     trigger.href = "/login";
     trigger.setAttribute("aria-haspopup", "menu");
     trigger.setAttribute("aria-expanded", String(open));
-    trigger.setAttribute("aria-label", `${displayName} · 访客菜单`);
-    trigger.dataset.tip = `${displayName} · 足迹与登录`;
+    trigger.setAttribute(
+      "aria-label",
+      english ? `${displayName} · Guest menu` : `${displayName} · 访客菜单`,
+    );
+    trigger.dataset.tip = english
+      ? `${displayName} · History and sign in`
+      : `${displayName} · 足迹与登录`;
 
     if (nameEl) nameEl.textContent = displayName;
     if (tagEl) {
-      tagEl.textContent = "访客";
+      tagEl.textContent = uiText("访客", "Guest");
       tagEl.hidden = false;
     }
     if (handleEl) {
@@ -203,7 +191,10 @@ export function initUserMenu(): void {
     trigger.href = "/uc";
     trigger.setAttribute("aria-haspopup", "menu");
     trigger.setAttribute("aria-expanded", String(open));
-    trigger.setAttribute("aria-label", `${displayName} · 账号菜单`);
+    trigger.setAttribute(
+      "aria-label",
+      english ? `${displayName} · Account menu` : `${displayName} · 账号菜单`,
+    );
     trigger.dataset.tip = displayName;
 
     if (nameEl) nameEl.textContent = displayName;
@@ -250,7 +241,7 @@ export function initUserMenu(): void {
   clearGuestBtn?.addEventListener("click", () => {
     clearGuestProfile();
     applyAnonymous();
-    toast("已清除本地访客信息", "info");
+    toast(uiText("已清除本地访客信息", "Guest profile cleared"), "info");
   });
 
   document.addEventListener("click", (event) => {
@@ -289,18 +280,11 @@ export function initUserMenu(): void {
   }
 
   /* Verify live Halo account session (overrides guest state when signed in) */
-  void fetch("/apis/api.console.halo.run/v1alpha1/users/-", {
-    credentials: "same-origin",
-    cache: "no-store",
-    headers: { Accept: "application/json" },
-  })
-    .then((res) => (res.ok ? (res.json() as Promise<DetailedUser>) : null))
-    .then((data) => {
-      const username = data?.user?.metadata?.name?.trim() ?? "";
-      if (!data || !username || username === "anonymousUser") return;
-      applyAccount(data);
+  void currentAccount()
+    .then((account) => {
+      if (account) applyAccount(account);
     })
-    .catch(() => {
-      /* Keep local guest or anonymous state silently */
+    .catch((error) => {
+      console.warn("[Mote] Unable to load the current account", error);
     });
 }

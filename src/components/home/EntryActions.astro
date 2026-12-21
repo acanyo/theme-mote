@@ -8,8 +8,8 @@ import Icon from "../common/Icon.astro";
     type="button"
     data-peek
     hidden
-    th:attr="aria-label=|${'预览文章：' + post.spec.title}|"
-    title="预览摘要"><Icon name="eye" size={17} /></button
+    th:attr="aria-label=|${#messages.msg('mote.preview') + post.spec.title}|"
+    th:title="#{mote.preview-summary}"><Icon name="eye" size={17} /></button
   >
   <button
     class="icon-btn"
@@ -17,7 +17,7 @@ import Icon from "../common/Icon.astro";
     data-save-entry
     hidden
     aria-pressed="false"
-    aria-label="加入稍后读"
-    title="稍后读"><Icon name="bookmark" size={17} /></button
+    th:aria-label="#{mote.save-for-later}"
+    th:title="#{mote.read-later}"><Icon name="bookmark" size={17} /></button
   >
 </div>

@@ -7,6 +7,7 @@
  * - One-click code block copy button
  * - Delegated random post trigger
  */
+import { english, uiText } from "./i18n";
 import { copyText, openRandomPost } from "./actions";
 import {
   selectAmbientPreset,
@@ -24,9 +25,9 @@ const PROSE_SIZES = ["md", "lg", "sm"] as const;
 type ProseSize = (typeof PROSE_SIZES)[number];
 
 const PROSE_SIZE_META: Record<ProseSize, { label: string; toast: string }> = {
-  sm: { label: "A-", toast: "正文字号：紧凑" },
-  md: { label: "A", toast: "正文字号：标准" },
-  lg: { label: "A+", toast: "正文字号：舒适大号" },
+  sm: { label: "A-", toast: uiText("正文字号：紧凑", "Small text") },
+  md: { label: "A", toast: uiText("正文字号：标准", "Normal text") },
+  lg: { label: "A+", toast: uiText("正文字号：舒适大号", "Large text") },
 };
 
 function syncReaderControls() {
@@ -76,7 +77,7 @@ function setProseFont(next: "sans" | "serif", silent = false) {
   }
   syncReaderControls();
   if (!silent) {
-    toast(next === "serif" ? "已切换为书刊衬线体" : "已切换为默认无衬线体");
+    toast(next === "serif" ? uiText("已切换为书刊衬线体", "Serif typeface on") : uiText("已切换为默认无衬线体", "Sans typeface on"));
   }
 }
 
@@ -149,14 +150,14 @@ function initCategoryFilter() {
       if (moreLink && moreLabel) {
         if (cat === "all") {
           moreLink.href = moreLink.dataset.defaultHref || "/archives";
-          moreLabel.textContent = "查看全部归档";
+          moreLabel.textContent = uiText("查看全部归档", "View archives");
         } else {
           const href = tab.dataset.catHref;
           const name = tab.dataset.catName || tab.textContent?.trim() || "";
           if (href) moreLink.href = href;
           moreLabel.textContent = name
-            ? `查看「${name}」全部文章`
-            : "查看该分类全部文章";
+            ? (english ? `All posts in ${name}` : `查看「${name}」全部文章`)
+            : uiText("查看该分类全部文章", "All posts in this category");
         }
       }
 
@@ -189,7 +190,7 @@ function initExcerptToggle() {
   const sync = (shown: boolean) => {
     root.dataset.showExcerpt = String(shown);
     button.setAttribute("aria-pressed", String(shown));
-    button.dataset.tip = shown ? "收起文章摘录" : "展开文章摘录";
+    button.dataset.tip = shown ? uiText("收起文章摘录", "Hide post excerpts") : uiText("展开文章摘录", "Show post excerpts");
   };
 
   sync(root.dataset.showExcerpt === "true");
@@ -197,7 +198,7 @@ function initExcerptToggle() {
   button.addEventListener("click", () => {
     const next = root.dataset.showExcerpt !== "true";
     sync(next);
-    toast(next ? "已展开文章摘录" : "已收起文章摘录", "info");
+    toast(next ? uiText("已展开文章摘录", "Excerpts shown") : uiText("已收起文章摘录", "Excerpts hidden"), "info");
     if (next && motionAllowed()) {
       const excerpts = document.querySelectorAll<HTMLElement>(
         ".post-row-excerpt",
@@ -755,7 +756,7 @@ function initReadingTime() {
 
   const mins = Math.max(1, Math.round(total / 320));
   const rounded = total >= 1000 ? `${(total / 1000).toFixed(1)}k` : `${total}`;
-  badge.textContent = `约 ${rounded} 字 · ${mins} 分钟阅读`;
+  badge.textContent = (english ? `About ${rounded} characters · ${mins} min read` : `约 ${rounded} 字 · ${mins} 分钟阅读`);
   badge.hidden = false;
   if (sep) sep.hidden = false;
 }
@@ -773,16 +774,16 @@ function initCodeCopy() {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "code-copy-btn";
-    btn.dataset.tip = "复制代码";
-    btn.textContent = "复制";
+    btn.dataset.tip = uiText("复制代码", "Copy code");
+    btn.textContent = uiText("复制", "Copy");
     btn.addEventListener("click", async () => {
       const code = codeEl?.textContent ?? pre.textContent ?? "";
       const ok = await copyText(code);
-      btn.textContent = ok ? "已复制 ✓" : "失败";
+      btn.textContent = ok ? uiText("已复制 ✓", "Copied ✓") : uiText("失败", "Failed");
       btn.classList.toggle("is-copied", ok);
-      toast(ok ? "代码已复制" : "复制失败", ok ? "success" : "warn");
+      toast(ok ? uiText("代码已复制", "Code copied") : uiText("复制失败", "Could not copy"), ok ? "success" : "warn");
       setTimeout(() => {
-        btn.textContent = "复制";
+        btn.textContent = uiText("复制", "Copy");
         btn.classList.remove("is-copied");
       }, 1600);
     });
@@ -822,11 +823,11 @@ function observeMomentCommentCount(
   let observedShadow: ShadowRoot | null = null;
 
   const updateCount = (n: number) => {
-    const label = n > 0 ? String(n) : "评论";
+    const label = n > 0 ? String(n) : uiText("评论", "Comments");
     if (countEl.textContent?.trim() !== label) {
       countEl.textContent = label;
     }
-    btn.title = `${n} 条评论`;
+    btn.title = (english ? `${n} comments` : `${n} 条评论`);
   };
 
   const scan = () => {
@@ -1011,14 +1012,14 @@ export function initMoteGlobal() {
       return;
     }
     if (target.closest("[data-random-trigger]")) {
-      if (!openRandomPost()) toast("还没有其他文章");
+      if (!openRandomPost()) toast(uiText("还没有其他文章", "No other posts"));
       return;
     }
     const copyBtn = target.closest<HTMLElement>("[data-copy-link]");
     if (copyBtn) {
       if (event.detail > 0) copyBtn.blur();
       void copyText(location.href).then((ok) =>
-        toast(ok ? "链接已复制" : "复制失败", ok ? "success" : "warn"),
+        toast(ok ? uiText("链接已复制", "Link copied") : uiText("复制失败", "Could not copy"), ok ? "success" : "warn"),
       );
       return;
     }
@@ -1028,10 +1029,10 @@ export function initMoteGlobal() {
       const title = (citeBtn.dataset.citeTitle ?? document.title).trim();
       const author = (citeBtn.dataset.citeAuthor ?? "").trim();
       const date = (citeBtn.dataset.citeDate ?? "").trim();
-      const metaParts = [author, date ? `发布于 ${date}` : ""].filter(Boolean);
-      const citation = `「${title}」${metaParts.length ? ` — ${metaParts.join("，")}` : ""}，原文链接：${location.href}`;
+      const metaParts = [author, date ? (english ? `Published ${date}` : `发布于 ${date}`) : ""].filter(Boolean);
+      const citation = (english ? `“${title}”${metaParts.length ? ` — ${metaParts.join(", ")}` : ""} · ${location.href}` : `「${title}」${metaParts.length ? ` — ${metaParts.join("，")}` : ""}，原文链接：${location.href}`);
       void copyText(citation).then((ok) =>
-        toast(ok ? "已复制引用信息" : "复制失败", ok ? "success" : "warn"),
+        toast(ok ? uiText("已复制引用信息", "Citation copied") : uiText("复制失败", "Could not copy"), ok ? "success" : "warn"),
       );
       return;
     }
@@ -1041,7 +1042,7 @@ export function initMoteGlobal() {
       const email = emailBtn.dataset.copyEmail ?? "";
       if (email) {
         void copyText(email).then((ok) => {
-          toast(ok ? `已复制邮箱：${email}` : "复制失败", ok ? "success" : "warn");
+          toast(ok ? (english ? `Copied ${email}` : `已复制邮箱：${email}`) : uiText("复制失败", "Could not copy"), ok ? "success" : "warn");
           if (ok) {
             emailBtn.classList.add("is-copied");
             window.setTimeout(() => emailBtn.classList.remove("is-copied"), 1600);
@@ -1158,16 +1159,16 @@ function initOutdatedNotice() {
 
   let spanLabel = "";
   if (ageDays >= 365) {
-    spanLabel = `${Math.floor(ageDays / 365)} 年前`;
+    spanLabel = (english ? `${Math.floor(ageDays / 365)} yr ago` : `${Math.floor(ageDays / 365)} 年前`);
   } else if (ageDays >= 30) {
-    spanLabel = `${Math.floor(ageDays / 30)} 个月前`;
+    spanLabel = (english ? `${Math.floor(ageDays / 30)} mo ago` : `${Math.floor(ageDays / 30)} 个月前`);
   } else if (ageDays > 0) {
-    spanLabel = `${ageDays} 天前`;
+    spanLabel = (english ? `${ageDays} days ago` : `${ageDays} 天前`);
   }
 
   textEl.textContent = spanLabel
-    ? `写于 ${spanLabel}，部分内容可能已有变化。`
-    : "这篇写得比较早，部分内容可能已有变化。";
+    ? (english ? `Written ${spanLabel}. Some information may have changed.` : `写于 ${spanLabel}，部分内容可能已有变化。`)
+    : uiText("这篇写得比较早，部分内容可能已有变化。", "This post may be out of date.");
   el.hidden = false;
 }
 

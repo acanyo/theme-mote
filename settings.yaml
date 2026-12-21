@@ -18,7 +18,7 @@ spec:
           value: ""
           accepts:
             - "image/*"
-          help: 显示在顶栏左侧。留空使用系统站点 Logo。
+          help: 显示在顶栏左侧。留空使用系统站点 Logo，Halo 2.28.1 起可跟随外观切换深色 Logo。
         - $formkit: radio
           name: color_scheme
           label: 默认明暗
@@ -165,6 +165,7 @@ spec:
             - label: 在线音乐（Meting）
               value: meting
         - $formkit: array
+          itemFormMode: accordion
           key: music_tracks
           id: music_tracks
           if: "$get(music_enabled).value === true && $get(music_source).value === 'list'"
@@ -573,6 +574,7 @@ spec:
           placeholder: "独立博客, 开源项目, 动漫, 散步摄影"
           help: 使用英文或中文逗号分隔，渲染为柔和生活标签；留空不显示。
         - $formkit: array
+          itemFormMode: accordion
           name: milestones
           label: 个人历程 / 站点时间线（可选）
           value: []
@@ -637,6 +639,7 @@ spec:
           placeholder: "2026-12-03"
           help: 留空自动读取该独立页的最后修改或发布日期。
         - $formkit: array
+          itemFormMode: accordion
           name: focus_items
           label: 此刻在做 / 在读 / 在听清单（可选）
           value: []
@@ -702,6 +705,7 @@ spec:
           value: ""
           help: 如 2024-01-01，用于显示「运行第 X 天」。留空不显示。
         - $formkit: array
+          itemFormMode: accordion
           name: socials
           label: 社交与底部链接
           value: []

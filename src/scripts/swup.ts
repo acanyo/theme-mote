@@ -6,6 +6,7 @@
  * - Syncs body[data-page] & re-executes scripts inside #main (comments, custom intro JS)
  * - Respects theme.config.motion.page_transition and reduced-motion preferences
  */
+import { english, uiText } from "./i18n";
 import Swup from "swup";
 import SwupHeadPlugin from "@swup/head-plugin";
 import SwupPreloadPlugin from "@swup/preload-plugin";
@@ -33,6 +34,7 @@ function shouldIgnore(url: string, el?: Element | null): boolean {
   try {
     const parsed = new URL(url, location.href);
     if (parsed.origin !== location.origin) return true;
+    if (parsed.searchParams.has("language")) return true;
     const path = parsed.pathname;
     if (EXCLUDED_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(prefix))) {
       return true;
@@ -198,7 +200,7 @@ function preloadStylesFromHtml(html?: string) {
 }
 
 function extractDestinationLabel(triggerEl?: Element | null): string {
-  if (!triggerEl) return "正在切换页面…";
+  if (!triggerEl) return uiText("正在切换页面…", "Changing pages…");
   const raw =
     triggerEl
       .querySelector<HTMLElement>(
@@ -209,12 +211,12 @@ function extractDestinationLabel(triggerEl?: Element | null): string {
     triggerEl.getAttribute("aria-label")?.trim() ||
     "";
   const cleaned = raw.replace(/[→←↑↓·]/g, "").trim();
-  if (!cleaned) return "正在前往…";
+  if (!cleaned) return uiText("正在前往…", "Loading…");
   const short =
     Array.from(cleaned).length > 11
       ? `${Array.from(cleaned).slice(0, 10).join("")}…`
       : cleaned;
-  return `前往 ${short}`;
+  return (english ? `Opening ${short}` : `前往 ${short}`);
 }
 
 function createNavProgress() {

@@ -9,13 +9,13 @@ import "../styles/photos.css";
 
 <Layout
   page="photos"
-  titlePrefixExpr="photo.spec.displayName ?: title ?: '图库'"
+  titlePrefixExpr="photo.spec.displayName ?: title ?: #messages.msg('mote.gallery')"
 >
   <article class="photo-detail">
     <header class="photo-detail-head wrap">
       <a class="photo-back" href="/photos" th:href="@{/photos}">
         <span class="back-arrow" aria-hidden="true">←</span>
-        <span>返回图库</span>
+        <span th:text="#{mote.back-to-gallery}">返回图库</span>
       </a>
       <span
         class="photo-counter num"
@@ -30,7 +30,7 @@ import "../styles/photos.css";
           type="button"
           class="photo-stage-trigger"
           th:attr="data-lightbox-trigger=${photo.spec.url}"
-          aria-label="放大查看原图"
+          th:aria-label="#{mote.view-full-size}"
         >
           <img
             th:src="${photo.spec.url}"
@@ -69,7 +69,7 @@ import "../styles/photos.css";
 
       <nav
         class="photo-nav"
-        aria-label="相邻照片"
+        th:aria-label="#{mote.adjacent-photos}"
         th:if="${prev != null or next != null}"
       >
         <a
@@ -77,15 +77,15 @@ import "../styles/photos.css";
           th:if="${prev != null}"
           th:href="@{${photoUrl != null ? photoUrl.detail(prev) : '/photos'}}"
         >
-          <span class="photo-nav-label">← 上一张</span>
+          <span class="photo-nav-label" th:text="#{mote.previous}">← 上一张</span>
           <span
             class="photo-nav-title"
-            th:text="${prev.spec.displayName ?: '上一张照片'}">上一张</span
+            th:text="${prev.spec.displayName ?: #messages.msg('mote.previous-photo')}">上一张</span
           >
         </a>
         <div class="photo-nav-link is-prev is-empty" th:if="${prev == null}">
-          <span class="photo-nav-label">第一张</span>
-          <span class="photo-nav-note">已经是画廊起点啦</span>
+          <span class="photo-nav-label" th:text="#{mote.first-photo}">第一张</span>
+          <span class="photo-nav-note" th:text="#{mote.beginning-of-the-gallery}">已经是画廊起点啦</span>
         </div>
 
         <a
@@ -93,15 +93,15 @@ import "../styles/photos.css";
           th:if="${next != null}"
           th:href="@{${photoUrl != null ? photoUrl.detail(next) : '/photos'}}"
         >
-          <span class="photo-nav-label">下一张 →</span>
+          <span class="photo-nav-label" th:text="#{mote.next}">下一张 →</span>
           <span
             class="photo-nav-title"
-            th:text="${next.spec.displayName ?: '下一张照片'}">下一张</span
+            th:text="${next.spec.displayName ?: #messages.msg('mote.next-photo')}">下一张</span
           >
         </a>
         <div class="photo-nav-link is-next is-empty" th:if="${next == null}">
-          <span class="photo-nav-label">最后一张</span>
-          <span class="photo-nav-note">已经翻到画廊末尾啦</span>
+          <span class="photo-nav-label" th:text="#{mote.last-photo}">最后一张</span>
+          <span class="photo-nav-note" th:text="#{mote.end-of-the-gallery}">已经翻到画廊末尾啦</span>
         </div>
       </nav>
     </div>

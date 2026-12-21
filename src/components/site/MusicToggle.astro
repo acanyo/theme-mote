@@ -18,8 +18,8 @@ const { inline = false } = Astro.props;
   ]}
   th:if="${theme.config.music?.enabled == true}"
   data-music-toggle
-  data-tip="音乐播放器"
-  aria-label="音乐播放器"
+  th:data-tip="#{mote.music-player}"
+  th:aria-label="#{mote.music-player}"
   aria-haspopup="dialog"
   aria-controls="site-music"
   aria-expanded="false"

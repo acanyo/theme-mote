@@ -3,10 +3,10 @@ import Icon from "../common/Icon.astro";
 import "../../styles/tabbar.css";
 
 const fallbackTabs = [
-  { title: "首页", href: "/", icon: "home" as const },
-  { title: "归档", href: "/archives", icon: "archive" as const },
-  { title: "分类", href: "/categories", icon: "folder" as const },
-  { title: "标签", href: "/tags", icon: "hash" as const },
+  { title: "#{mote.home}", href: "/", icon: "home" as const },
+  { title: "#{mote.archives}", href: "/archives", icon: "archive" as const },
+  { title: "#{mote.categories}", href: "/categories", icon: "folder" as const },
+  { title: "#{mote.tags}", href: "/tags", icon: "hash" as const },
 ];
 ---
 
@@ -40,7 +40,7 @@ const fallbackTabs = [
           th:target="${item.spec.target?.value}"
           rel="noopener"
         >
-          进入主页 →
+          <th:block th:text="#{mote.open-section}">进入主页 →</th:block>
         </a>
       </div>
       <div class="tabbar-sub-grid">
@@ -57,7 +57,7 @@ const fallbackTabs = [
     </div>
   </th:block>
 
-  <nav class="mobile-tabbar" aria-label="底部导航">
+  <nav class="mobile-tabbar" th:aria-label="#{mote.bottom-navigation}">
     <th:block th:if="${menu != null and not #lists.isEmpty(menu.menuItems)}">
       <th:block th:each="item, iter : ${menu.menuItems}" th:if="${iter.index < 4}">
         <th:block
@@ -144,7 +144,7 @@ const fallbackTabs = [
             <span class="tabbar-icon" aria-hidden="true">
               <Icon name={tab.icon} size={18} />
             </span>
-            <span class="tabbar-label">{tab.title}</span>
+            <span class="tabbar-label" th:text={tab.title}></span>
           </a>
         ))
       }
@@ -154,14 +154,14 @@ const fallbackTabs = [
       type="button"
       class="tabbar-item tabbar-item--more"
       data-menu-toggle
-      aria-label="展开全部导航"
+      th:aria-label="#{mote.expand-navigation}"
       aria-expanded="false"
       aria-controls="site-nav"
     >
       <span class="tabbar-icon" aria-hidden="true">
         <Icon name="grid" size={17} />
       </span>
-      <span class="tabbar-label">更多</span>
+      <span class="tabbar-label" th:text="#{mote.more}">更多</span>
     </button>
   </nav>
 </div>

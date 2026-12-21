@@ -1,3 +1,4 @@
+import { english, uiText } from "./i18n";
 import { bindMusicArtwork } from "./music-artwork";
 import { bindMusicPanel } from "./music-panel";
 import { motionAllowed, onMotionChange } from "./motion";
@@ -14,7 +15,7 @@ import {
 
 const PREFERENCES_KEY = "mote-music-preferences";
 const MODES = ["list", "one", "shuffle"] as const;
-const MODE_LABELS = { list: "列表循环", one: "单曲循环", shuffle: "随机播放" };
+const MODE_LABELS = { list: uiText("列表循环", "Repeat all"), one: uiText("单曲循环", "Repeat one"), shuffle: uiText("随机播放", "Shuffle") };
 const STANDBY_TTL_MS = 10 * 60 * 1000;
 
 function isSaveData(): boolean {
@@ -206,7 +207,7 @@ export function initMusicPlayer() {
   function syncLyricToggle() {
     if (!ui.lyricToggle) return;
     ui.lyricToggle.setAttribute("aria-pressed", String(floatingLyric));
-    const tip = floatingLyric ? "悬浮歌词：已开启" : "悬浮歌词：已关闭";
+    const tip = floatingLyric ? uiText("悬浮歌词：已开启", "Floating lyrics on") : uiText("悬浮歌词：已关闭", "Floating lyrics off");
     ui.lyricToggle.dataset.tip = tip;
     ui.lyricToggle.setAttribute("aria-label", tip);
   }
@@ -220,7 +221,7 @@ export function initMusicPlayer() {
     floatBar.hidden = !visible;
     floatBar.toggleAttribute("data-can-pause", canPause);
     if (floatPlay) {
-      const label = canPause ? "暂停" : "播放";
+      const label = canPause ? uiText("暂停", "Pause") : uiText("播放", "Play");
       floatPlay.setAttribute("aria-label", label);
       floatPlay.dataset.tip = label;
     }
@@ -270,7 +271,7 @@ export function initMusicPlayer() {
     applyAudioPrefs(activeAudio);
     applyAudioPrefs(standbyAudio);
     panel.dataset.mode = mode;
-    const label = `播放顺序：${MODE_LABELS[mode]}`;
+    const label = (english ? `Playback order · ${MODE_LABELS[mode]}` : `播放顺序：${MODE_LABELS[mode]}`);
     ui.mode.setAttribute("aria-label", label);
     ui.mode.dataset.tip = label;
     if (!activeAudio.paused) preloadStandby();
@@ -403,7 +404,7 @@ export function initMusicPlayer() {
       });
   }
 
-  const playbackError = "无法播放这首歌曲，可重试或切换歌曲。";
+  const playbackError = uiText("无法播放这首歌曲，可重试或切换歌曲。", "Cannot play this track. Retry or skip it.");
 
   function playTrack(index: number) {
     const track = tracks?.[index];
@@ -468,7 +469,7 @@ export function initMusicPlayer() {
           return;
         setStatus(
           error instanceof DOMException && error.name === "NotAllowedError"
-            ? "请再次点击播放。"
+            ? uiText("请再次点击播放。", "Press play again.")
             : playbackError,
         );
       });
@@ -513,8 +514,8 @@ export function initMusicPlayer() {
     if (!first) {
       setStatus(
         source === "meting"
-          ? "未找到歌曲，请检查 Meting 资源设置。"
-          : "歌单还没有添加歌曲。",
+          ? uiText("未找到歌曲，请检查 Meting 资源设置。", "No songs found. Check the Meting settings.")
+          : uiText("歌单还没有添加歌曲。", "This playlist is empty."),
       );
       return;
     }
@@ -548,7 +549,7 @@ export function initMusicPlayer() {
       }
     }
 
-    if (online) setStatus("正在加载歌单…");
+    if (online) setStatus(uiText("正在加载歌单…", "Loading playlist…"));
     try {
       const fetched = online
         ? await fetchMetingPlaylist(metingSettings)
@@ -560,7 +561,7 @@ export function initMusicPlayer() {
       if (error instanceof MetingError) {
         setStatus(error.message, error.retryable);
       } else {
-        setStatus("歌单加载失败，请稍后重试。", true);
+        setStatus(uiText("歌单加载失败，请稍后重试。", "Could not load playlist. Try again later."), true);
       }
     } finally {
       loading = false;
@@ -576,16 +577,16 @@ export function initMusicPlayer() {
     floatBar?.toggleAttribute("data-playing", playing);
     for (const button of toggles)
       button.toggleAttribute("data-playing", playing);
-    ui.play.setAttribute("aria-label", canPause ? "暂停" : "播放");
+    ui.play.setAttribute("aria-label", canPause ? uiText("暂停", "Pause") : uiText("播放", "Play"));
     ui.stateText.textContent = playing
-      ? "正在播放"
+      ? uiText("正在播放", "Playing")
       : canPause
-        ? "缓冲中"
+        ? uiText("缓冲中", "Buffering")
         : activeAudio.currentTime > 0 &&
             !activeAudio.ended &&
             !activeAudio.error
-          ? "已暂停"
-          : "待播放";
+          ? uiText("已暂停", "Paused")
+          : uiText("待播放", "Ready to play");
     syncFloatingBar();
   }
 
@@ -654,7 +655,7 @@ export function initMusicPlayer() {
     syncFloatingBar();
     savePreferences();
     toast(
-      floatingLyric ? "悬浮歌词已开启（关闭面板后显示）" : "已关闭悬浮歌词",
+      floatingLyric ? uiText("悬浮歌词已开启（关闭面板后显示）", "Lyrics will appear when the panel closes") : uiText("已关闭悬浮歌词", "Floating lyrics off"),
       "info",
     );
   });
@@ -707,7 +708,7 @@ export function initMusicPlayer() {
     syncLyricToggle();
     syncFloatingBar();
     savePreferences();
-    toast("已隐藏悬浮歌词，可在播放器「词」中重新开启", "info");
+    toast(uiText("已隐藏悬浮歌词，可在播放器「词」中重新开启", "Show lyrics again in the player"), "info");
   });
 
   return panelCtrl;

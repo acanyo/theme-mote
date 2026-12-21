@@ -12,9 +12,9 @@
       th:if="${pluginPhotos != null and not #lists.isEmpty(pluginPhotos)}"
     >
       <header class="section-bar">
-        <h2 class="section-label" id="gallery-title">近期光影</h2>
+        <h2 class="section-label" id="gallery-title" th:text="#{mote.recent-photos}">近期光影</h2>
         <a class="quiet-link" href="/photos" th:href="@{/photos}">
-          <span>全部图库</span>
+          <span th:text="#{mote.all-photos}">全部图库</span>
           <span class="quiet-arrow" aria-hidden="true">→</span>
         </a>
       </header>
@@ -26,7 +26,7 @@
             class="filmstrip-frame"
             th:if="${iter.index < 4}"
             th:attr="data-lightbox-trigger=${photo.spec.url}"
-            th:aria-label="|查看原图：${photo.spec.displayName ?: '图库照片'}|"
+            th:aria-label="|${#messages.msg('mote.view-original-image-of')} ${photo.spec.displayName ?: #messages.msg('mote.gallery-photo')}|"
           >
             <img
               th:src="${not #strings.isEmpty(photo.spec.cover) ? photo.spec.cover : photo.spec.url}"

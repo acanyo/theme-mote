@@ -24,10 +24,10 @@ import Icon from "../common/Icon.astro";
     >
       <div class="mote-dialog-head">
         <div>
-          <h2 class="mote-dialog-title" id="sponsor-title">请喝杯咖啡</h2>
+          <h2 class="mote-dialog-title" id="sponsor-title" th:text="#{mote.buy-me-a-coffee}">请喝杯咖啡</h2>
           <p
             class="mote-dialog-sub"
-            th:text="${not #strings.isEmpty(theme.config.post?.sponsor_note) ? theme.config.post.sponsor_note : '如果这篇文章对你有帮助，欢迎请我喝杯咖啡。'}"
+            th:text="${not #strings.isEmpty(theme.config.post?.sponsor_note) ? theme.config.post.sponsor_note : #messages.msg('mote.if-you-found-this-useful-you')}"
           >
             如果这篇文章对你有帮助，欢迎请我喝杯咖啡。
           </p>
@@ -36,7 +36,7 @@ import Icon from "../common/Icon.astro";
           type="button"
           class="mote-dialog-close"
           data-close
-          aria-label="关闭赞赏窗口"
+          th:aria-label="#{mote.close-support-dialog}"
         >
           <Icon name="close" size={16} />
         </button>
@@ -45,14 +45,14 @@ import Icon from "../common/Icon.astro";
       <div
         class="sponsor-tabs"
         role="tablist"
-        aria-label="支付方式"
+        th:aria-label="#{mote.payment-method}"
         th:if="${hasWx and hasAli}"
       >
         <button
           type="button"
           class="sponsor-tab is-active"
           data-sponsor-tab="wechat"
-          aria-selected="true"
+          aria-selected="true" th:text="#{mote.wechat-pay}"
         >
           微信赞赏
         </button>
@@ -60,7 +60,7 @@ import Icon from "../common/Icon.astro";
           type="button"
           class="sponsor-tab"
           data-sponsor-tab="alipay"
-          aria-selected="false"
+          aria-selected="false" th:text="#{mote.alipay}"
         >
           支付宝
         </button>
@@ -74,11 +74,11 @@ import Icon from "../common/Icon.astro";
         >
           <img
             th:src="${wxQr}"
-            alt="微信赞赏二维码"
+            th:alt="#{mote.wechat-pay-qr-code}"
             loading="lazy"
             decoding="async"
           />
-          <figcaption>打开微信扫一扫</figcaption>
+          <figcaption th:text="#{mote.scan-with-wechat}">打开微信扫一扫</figcaption>
         </figure>
 
         <figure
@@ -89,11 +89,11 @@ import Icon from "../common/Icon.astro";
         >
           <img
             th:src="${aliQr}"
-            alt="支付宝收款二维码"
+            th:alt="#{mote.alipay-qr-code}"
             loading="lazy"
             decoding="async"
           />
-          <figcaption>打开支付宝扫一扫</figcaption>
+          <figcaption th:text="#{mote.scan-with-alipay}">打开支付宝扫一扫</figcaption>
         </figure>
       </div>
     </div>

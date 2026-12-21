@@ -12,12 +12,12 @@ import SeoHead from "../components/common/SeoHead.astro";
 import "../styles/equipments.css";
 ---
 
-<Layout page="equipments" titlePrefixExpr="title ?: '我的装备'">
+<Layout page="equipments" titlePrefixExpr="title ?: #messages.msg('mote.gear')">
   <SeoHead
     slot="head"
     type="website"
-    titleExpr="(title ?: '我的装备') + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
-    descExpr="not #strings.isEmpty(#strings.trim(theme.config.modules?.equipments_lede ?: '')) ? #strings.trim(theme.config.modules.equipments_lede) : (site.subtitle ?: '日常陪伴写作、设计与开发的工具和器物。')"
+    titleExpr="(title ?: #messages.msg('mote.gear')) + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
+    descExpr="not #strings.isEmpty(#strings.trim(theme.config.modules?.equipments_lede ?: '')) ? #strings.trim(theme.config.modules.equipments_lede) : (site.subtitle ?: #messages.msg('mote.gear-summary'))"
     pathExpr="'/equipments'"
     jsonLdKind="CollectionPage"
   />
@@ -26,19 +26,19 @@ import "../styles/equipments.css";
     class="eq-page"
     data-eq-root
     data-eq-view="grid"
-    th:with="eqLede = ${not #strings.isEmpty(#strings.trim(theme.config.modules?.equipments_lede ?: '')) ? #strings.trim(theme.config.modules.equipments_lede) : '日常陪伴写作、设计与开发的工具和器物。'}, hasRichEquipment = ${not pluginFinder.available('PluginEquipments') or pluginFinder.available('equipment')}, rawGroups = ${not #lists.isEmpty(groups) ? groups : ((hasRichEquipment or pluginFinder.available('PluginEquipments')) ? equipmentFinder.groupBy() : null)}, eqGroups = ${rawGroups != null ? rawGroups.?[equipments != null and not #lists.isEmpty(equipments)] : null}, hasGroups = ${eqGroups != null and not #lists.isEmpty(eqGroups)}, totalGroups = ${hasGroups ? #lists.size(eqGroups) : 0}, totalItems = ${hasGroups ? #aggregates.sum(eqGroups.![equipments.size()]) : 0}"
+    th:with="eqLede = ${not #strings.isEmpty(#strings.trim(theme.config.modules?.equipments_lede ?: '')) ? #strings.trim(theme.config.modules.equipments_lede) : #messages.msg('mote.gear-summary')}, hasRichEquipment = ${not pluginFinder.available('PluginEquipments') or pluginFinder.available('equipment')}, rawGroups = ${not #lists.isEmpty(groups) ? groups : ((hasRichEquipment or pluginFinder.available('PluginEquipments')) ? equipmentFinder.groupBy() : null)}, eqGroups = ${rawGroups != null ? rawGroups.?[equipments != null and not #lists.isEmpty(equipments)] : null}, hasGroups = ${eqGroups != null and not #lists.isEmpty(eqGroups)}, totalGroups = ${hasGroups ? #lists.size(eqGroups) : 0}, totalItems = ${hasGroups ? #aggregates.sum(eqGroups.![equipments.size()]) : 0}"
   >
-    <PageHead title="${title ?: '我的装备'}" fallback="我的装备">
+    <PageHead title="${title ?: #messages.msg('mote.gear')}" fallback="我的装备">
       <div class="eq-head-bar">
         <p class="eq-summary">
           <span th:text="${eqLede}">日常陪伴写作、设计与开发的工具和器物。</span>
           <th:block th:if="${totalItems > 0}">
             <span class="eq-summary-sep" aria-hidden="true">·</span>
             <span class="eq-summary-meta">
-              共 <span class="num" th:text="${totalItems}">0</span> 件
+              <th:block th:text="#{mote.total-items-label}">共</th:block> <span class="num" th:text="${totalItems}">0</span> <th:block th:text="#{mote.items(${totalItems})}">件</th:block>
               <th:block th:if="${totalGroups > 1}">
                 <span class="eq-summary-dot" aria-hidden="true">/</span>
-                <span class="num" th:text="${totalGroups}">0</span> 组
+                <span class="num" th:text="${totalGroups}">0</span> <th:block th:text="#{mote.groups}">组</th:block>
               </th:block>
             </span>
           </th:block>
@@ -47,7 +47,7 @@ import "../styles/equipments.css";
         <div
           class="eq-view-seg"
           role="group"
-          aria-label="视图切换"
+          th:aria-label="#{mote.change-layout}"
           th:if="${hasGroups}"
         >
           <button
@@ -55,26 +55,26 @@ import "../styles/equipments.css";
             class="eq-view-btn is-active"
             data-eq-view-btn="grid"
             aria-pressed="true"
-            data-tip="卡片展台"
+            th:data-tip="#{mote.card-view}"
           >
             <Icon name="grid" size={13} />
-            <span>展台</span>
+            <span th:text="#{mote.cards}">展台</span>
           </button>
           <button
             type="button"
             class="eq-view-btn"
             data-eq-view-btn="list"
             aria-pressed="false"
-            data-tip="横向清单"
+            th:data-tip="#{mote.list-view}"
           >
             <Icon name="list" size={13} />
-            <span>清单</span>
+            <span th:text="#{mote.list}">清单</span>
           </button>
         </div>
       </div>
     </PageHead>
 
-    <section class="equipments wrap" aria-label="装备清单">
+    <section class="equipments wrap" th:aria-label="#{mote.gear-list}">
       <th:block th:if="${hasGroups}">
         <div
           class="eq-toolbar"
@@ -83,7 +83,7 @@ import "../styles/equipments.css";
           <nav
             class="eq-tabs"
             role="tablist"
-            aria-label="装备分组"
+            th:aria-label="#{mote.gear-groups}"
             th:if="${totalGroups > 1}"
           >
             <button
@@ -94,7 +94,7 @@ import "../styles/equipments.css";
               aria-selected="true"
               tabindex="0"
             >
-              <span>全部</span>
+              <span th:text="#{mote.all}">全部</span>
               <span class="eq-tab-count num" th:text="${totalItems}">0</span>
             </button>
             <button
@@ -123,8 +123,8 @@ import "../styles/equipments.css";
             <input
               type="search"
               class="eq-search-input"
-              placeholder="搜索装备或规格…"
-              aria-label="搜索装备或规格"
+              th:placeholder="#{mote.find-gear-or-specs}"
+              th:aria-label="#{mote.find-gear-or-specs-label}"
               autocomplete="off"
               spellcheck="false"
               data-eq-search-input
@@ -136,7 +136,7 @@ import "../styles/equipments.css";
             <button
               type="button"
               class="eq-search-clear"
-              aria-label="清除搜索关键词"
+              th:aria-label="#{mote.clear-search}"
               data-eq-search-clear
               hidden
             >
@@ -164,7 +164,7 @@ import "../styles/equipments.css";
                 <span
                   class="eq-group-count num"
                   data-eq-group-count
-                  th:text="|${#lists.size(group.equipments)} 件|"
+                  th:text="|${#lists.size(group.equipments)} ${#messages.msg('mote.items', #lists.size(group.equipments))}|"
                   >0 件</span
                 >
               </div>
@@ -189,7 +189,7 @@ import "../styles/equipments.css";
                   class="eq-thumb"
                   th:if="${not #strings.isEmpty(item.spec.cover)}"
                   th:attr="data-lightbox-trigger=${item.spec.cover},data-lightbox-title=${item.spec.displayName},data-lightbox-sub=${hasRichEquipment and not #strings.isEmpty(item.spec.specification) ? item.spec.specification : ''}"
-                  th:aria-label="|查看设备大图：${item.spec.displayName}|"
+                  th:aria-label="|${#messages.msg('mote.enlarge-image-of')} ${item.spec.displayName}|"
                 >
                   <img
                     th:src="${item.spec.cover}"
@@ -251,9 +251,9 @@ import "../styles/equipments.css";
                       th:href="${item.spec.url}"
                       target="_blank"
                       rel="noopener noreferrer"
-                      data-tip="前往产品页"
+                      th:data-tip="#{mote.product-page}"
                     >
-                      <span>查看详情</span>
+                      <span th:text="#{mote.view-details}">查看详情</span>
                       <Icon name="external" size={11} class="eq-link-icon" />
                     </a>
                   </footer>
@@ -264,15 +264,15 @@ import "../styles/equipments.css";
         </div>
 
         <div class="eq-empty-filter" data-eq-empty-filter hidden>
-          <p class="eq-empty-text">没有找到匹配的装备或规格。</p>
-          <button type="button" class="eq-reset-btn" data-eq-reset>
+          <p class="eq-empty-text" th:text="#{mote.no-matching-gear-or-specs}">没有找到匹配的装备或规格。</p>
+          <button type="button" class="eq-reset-btn" data-eq-reset th:text="#{mote.reset-filters}">
             重置筛选
           </button>
         </div>
       </th:block>
 
       <p class="empty-note" th:if="${not hasGroups}">
-        还没有记录装备清单。
+        <th:block th:text="#{mote.no-gear-listed-yet}">还没有记录装备清单。</th:block>
       </p>
     </section>
   </div>

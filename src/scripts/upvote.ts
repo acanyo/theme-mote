@@ -4,6 +4,7 @@
  * syncs duplicate triggers on the same page, persists liked state in localStorage, and works
  * across Swup SPA visits & lazy-loaded moment lists.
  */
+import { uiText } from "./i18n";
 import { gsap } from "./animation/engine";
 import { motionAllowed } from "./motion";
 import { toast } from "./toast";
@@ -51,10 +52,10 @@ export function syncUpvotedButtons(scope: ParentNode = document) {
       btn.classList.toggle("is-upvoted", liked);
       btn.setAttribute("aria-pressed", String(liked));
       btn.dataset.tip = liked
-        ? "已经点过赞啦"
+        ? uiText("已经点过赞啦", "Already liked")
         : plural === "moments"
-          ? "点赞这条瞬间"
-          : "喜欢这篇文章";
+          ? uiText("点赞这条瞬间", "Like this moment")
+          : uiText("喜欢这篇文章", "Like this post");
     });
 }
 
@@ -93,7 +94,7 @@ export async function handleUpvoteClick(btn: HTMLButtonElement) {
   const upvoted = readUpvoted();
   if (upvoted.has(key)) {
     animateHeart(btn);
-    toast("已经点过赞啦", "info");
+    toast(uiText("已经点过赞啦", "Already liked"), "info");
     return;
   }
   if (pendingKeys.has(key)) return;
@@ -109,7 +110,7 @@ export async function handleUpvoteClick(btn: HTMLButtonElement) {
   peers.forEach((el, idx) => {
     el.classList.add("is-upvoted");
     el.setAttribute("aria-pressed", "true");
-    el.dataset.tip = "已经点过赞啦";
+    el.dataset.tip = uiText("已经点过赞啦", "Already liked");
     const c = el.querySelector<HTMLElement>("[data-upvote-count]");
     if (c) c.textContent = String(prevCounts[idx] + 1);
     animateHeart(el);
@@ -131,7 +132,7 @@ export async function handleUpvoteClick(btn: HTMLButtonElement) {
       location.pathname;
     const likeTitle =
       plural === "moments"
-        ? (momentEl?.querySelector<HTMLElement>(".moment-body")?.textContent?.trim().slice(0, 48) || "一条瞬间")
+        ? (momentEl?.querySelector<HTMLElement>(".moment-body")?.textContent?.trim().slice(0, 48) || uiText("一条瞬间", "Moment"))
         : (document.querySelector<HTMLElement>("#main .article-title, #main h1")?.textContent?.trim() ||
             document.title.replace(/\s+[-|]\s+[^-|]+$/, "").trim() ||
             location.pathname);
@@ -139,19 +140,19 @@ export async function handleUpvoteClick(btn: HTMLButtonElement) {
       key,
       path: likePath,
       title: likeTitle,
-      kind: plural === "moments" ? "瞬间" : "文章",
+      kind: plural === "moments" ? "moment" : "post",
     });
-    toast("谢谢你的喜欢", "heart");
+    toast(uiText("谢谢你的喜欢", "Thanks for the like"), "heart");
   } catch {
     /* Rollback optimistic state */
     peers.forEach((el, idx) => {
       el.classList.remove("is-upvoted");
       el.setAttribute("aria-pressed", "false");
-      el.dataset.tip = plural === "moments" ? "点赞这条瞬间" : "喜欢这篇文章";
+      el.dataset.tip = plural === "moments" ? uiText("点赞这条瞬间", "Like this moment") : uiText("喜欢这篇文章", "Like this post");
       const c = el.querySelector<HTMLElement>("[data-upvote-count]");
       if (c) c.textContent = String(prevCounts[idx]);
     });
-    toast("点赞失败，请稍后重试", "warn");
+    toast(uiText("点赞失败，请稍后重试", "Could not like. Try again later."), "warn");
   } finally {
     pendingKeys.delete(key);
   }

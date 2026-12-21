@@ -50,8 +50,8 @@ const resolvedTitleExpr = titlePrefixExpr
   data-cover-palette="true"
   data-lightbox-enabled="true"
   data-code-copy="true"
-  th:lang="${site.language ?: 'zh-CN'}"
-  th:with="primaryColor = ${theme.config.basic?.primary_color ?: theme.config.style?.primary_color}, secondaryColor = ${theme.config.basic?.secondary_color ?: theme.config.style?.secondary_color}, schemeDefault = ${theme.config.basic?.color_scheme ?: theme.config.style?.color_scheme ?: 'light'}, ambientBg = ${theme.config.basic?.ambient_bg ?: theme.config.style?.ambient_bg ?: 'home'}, circadianDefault = ${theme.config.basic?.circadian_light != false}, imageCursor = ${theme.config.basic?.image_cursor ?: 'viewfinder'}, imgLoadingSrc = ${theme.config.basic?.image_loading_placeholder ?: ''}, imgErrorSrc = ${theme.config.basic?.image_error_placeholder ?: ''}, pageTrans = ${theme.config.basic?.page_transition != null ? theme.config.basic.page_transition : (theme.config.motion?.page_transition != false)}"
+  th:lang="${#locale.toLanguageTag() ?: site.language ?: 'zh-CN'}"
+  th:with="moteDarkLogo = ${#halo.matchVersion('>=2.28.1') and #strings.isEmpty(theme.config.basic?.avatar) and #strings.isEmpty(theme.config.home?.avatar) and site.darkLogo != site.logo ? site.darkLogo : null}, primaryColor = ${theme.config.basic?.primary_color ?: theme.config.style?.primary_color}, secondaryColor = ${theme.config.basic?.secondary_color ?: theme.config.style?.secondary_color}, schemeDefault = ${theme.config.basic?.color_scheme ?: theme.config.style?.color_scheme ?: 'light'}, ambientBg = ${theme.config.basic?.ambient_bg ?: theme.config.style?.ambient_bg ?: 'home'}, circadianDefault = ${theme.config.basic?.circadian_light != false}, imageCursor = ${theme.config.basic?.image_cursor ?: 'viewfinder'}, imgLoadingSrc = ${theme.config.basic?.image_loading_placeholder ?: ''}, imgErrorSrc = ${theme.config.basic?.image_error_placeholder ?: ''}, pageTrans = ${theme.config.basic?.page_transition != null ? theme.config.basic.page_transition : (theme.config.motion?.page_transition != false)}"
   th:style="|${not #strings.isEmpty(primaryColor) ? '--theme-primary:' + primaryColor + ';' : ''}${not #strings.isEmpty(secondaryColor) ? '--theme-secondary:' + secondaryColor + ';' : ''}|"
   th:attr="data-palette='custom',data-palette-default='custom',data-scheme-default=${schemeDefault},data-ambient-bg=${ambientBg},data-circadian=${circadianDefault},data-circadian-default=${circadianDefault},data-image-cursor=${imageCursor},data-cover-palette=${theme.config.basic?.cover_palette != false},data-cover-palette-api=${theme.config.basic?.cover_palette_api ?: ''},data-has-loading-placeholder=${not #strings.isEmpty(imgLoadingSrc)},data-loading-placeholder-src=${imgLoadingSrc},data-img-error-src=${imgErrorSrc},data-lightbox-enabled=${theme.config.post?.enable_lightbox != false},data-code-copy=${theme.config.post?.enable_code_copy != false},data-excerpt-default=${theme.config.home?.show_excerpt_default == true},data-motion-site=${theme.config.motion?.enabled != false},data-page-transition=${pageTrans},data-mobile-tabbar=${theme.config.basic?.mobile_tabbar != false}"
   {...htmlAttrs}
@@ -169,7 +169,7 @@ const resolvedTitleExpr = titlePrefixExpr
     <slot name="head" />
   </head>
   <body data-page={page}>
-    <a class="skip-link" href="#main">跳到正文</a>
+    <a class="skip-link" href="#main" th:text="#{mote.skip-to-content}">跳到正文</a>
     <div class="nav-progress" data-nav-progress aria-hidden="true">
       <div class="nav-progress-bar" data-nav-progress-bar></div>
     </div>
@@ -178,7 +178,7 @@ const resolvedTitleExpr = titlePrefixExpr
         <i class="nav-mote nav-mote--a"></i>
         <i class="nav-mote nav-mote--b"></i>
       </span>
-      <span class="nav-loader-text" data-nav-loader-text>正在前往…</span>
+      <span class="nav-loader-text" data-nav-loader-text th:text="#{mote.loading}">正在前往…</span>
     </div>
     <div
       class="read-progress"
@@ -210,13 +210,13 @@ const resolvedTitleExpr = titlePrefixExpr
       class="mobile-float-dock"
       data-mobile-float-dock
       role="region"
-      aria-label="页面快捷操作"
+      th:aria-label="#{mote.page-actions}"
     >
       <button
         type="button"
         class="mobile-dock-btn"
         data-random-trigger
-        aria-label="随机读一篇"
+        th:aria-label="#{mote.random-post}"
         th:if="${theme.config.basic?.show_random != false}"
       >
         <svg
@@ -242,7 +242,7 @@ const resolvedTitleExpr = titlePrefixExpr
         class="mobile-dock-pct num"
         data-scroll-top
         data-scroll-pct-badge
-        aria-label="回到顶部"
+        th:aria-label="#{mote.back-to-top}"
       >
         0
       </button>
@@ -252,16 +252,16 @@ const resolvedTitleExpr = titlePrefixExpr
       data-lightbox
       role="dialog"
       aria-modal="true"
-      aria-label="查看原图"
+      th:aria-label="#{mote.view-original}"
       aria-hidden="true"
     >
       <button
         type="button"
         class="lightbox-btn lightbox-close"
         data-lightbox-close
-        data-tip="关闭大图"
+        th:data-tip="#{mote.close-image}"
         data-tip-kbd="Esc"
-        aria-label="关闭大图"
+        th:aria-label="#{mote.close-image}"
       >
         <svg
           width="17"
@@ -279,9 +279,9 @@ const resolvedTitleExpr = titlePrefixExpr
         type="button"
         class="lightbox-btn lightbox-prev"
         data-lightbox-prev
-        data-tip="上一张"
+        th:data-tip="#{mote.previous-image}"
         data-tip-kbd="←"
-        aria-label="上一张"
+        th:aria-label="#{mote.previous-image}"
         hidden
       >
         <svg
@@ -318,8 +318,8 @@ const resolvedTitleExpr = titlePrefixExpr
             <path d="m21 16-4.2-4.2a1.5 1.5 0 0 0-2.1 0L9 17.5"></path>
             <path d="m3 3 18 18"></path>
           </svg>
-          <span>图片加载失败</span>
-          <button type="button" class="img-retry-btn" data-lightbox-retry>
+          <span th:text="#{mote.could-not-load-image}">图片加载失败</span>
+          <button type="button" class="img-retry-btn" data-lightbox-retry th:text="#{mote.reload}">
             重新加载
           </button>
         </div>
@@ -336,9 +336,9 @@ const resolvedTitleExpr = titlePrefixExpr
         type="button"
         class="lightbox-btn lightbox-next"
         data-lightbox-next
-        data-tip="下一张"
+        th:data-tip="#{mote.next-image}"
         data-tip-kbd="→"
-        aria-label="下一张"
+        th:aria-label="#{mote.next-image}"
         hidden
       >
         <svg

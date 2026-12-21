@@ -5,6 +5,7 @@
  * - Progressive infinite / load-more pagination that fetches Halo's next archive page
  *   and merges boundary years & months seamlessly with zero duplicate headers
  */
+import { english, uiText } from "./i18n";
 import { gsap, settleEase } from "./animation/engine";
 import { motionAllowed } from "./motion";
 
@@ -46,7 +47,7 @@ export function initArchives(): () => void {
         const visibleCount = yearEl.querySelectorAll(
           ".archive-post-item:not([hidden])",
         ).length;
-        if (countEl) countEl.textContent = `${visibleCount} 篇`;
+        if (countEl) countEl.textContent = (english ? `${visibleCount} posts` : `${visibleCount} 篇`);
       });
   };
 
@@ -88,7 +89,7 @@ export function initArchives(): () => void {
     }
     if (filterCount && filterWrap) {
       if (query) {
-        filterCount.textContent = `${totalVisible} 篇`;
+        filterCount.textContent = (english ? `${totalVisible} posts` : `${totalVisible} 篇`);
         filterCount.hidden = false;
         filterWrap.classList.add("has-count");
       } else {
@@ -114,7 +115,7 @@ export function initArchives(): () => void {
       if (!nextUrl || loading) return;
       loading = true;
       loadBtn.disabled = true;
-      if (loadLabel) loadLabel.textContent = "加载中…";
+      if (loadLabel) loadLabel.textContent = uiText("加载中…", "Loading…");
 
       try {
         const res = await fetch(nextUrl, {
@@ -217,16 +218,16 @@ export function initArchives(): () => void {
           const p = nextLoader?.dataset.page ?? "";
           const tp = nextLoader?.dataset.totalPages ?? "";
           if (loadMeta && p && tp) loadMeta.textContent = `${p} / ${tp}`;
-          if (loadLabel) loadLabel.textContent = "加载更早文章";
+          if (loadLabel) loadLabel.textContent = uiText("加载更早文章", "Older posts");
           loadBtn.disabled = false;
         } else {
           loader.dataset.nextUrl = "";
           observer?.disconnect();
           loader.innerHTML =
-            '<p class="archive-end-note">— 已展示全部归档文章 —</p>';
+            `<p class="archive-end-note">— ${uiText("已展示全部归档文章", "All posts loaded")} —</p>`;
         }
       } catch {
-        if (loadLabel) loadLabel.textContent = "加载失败，点击重试";
+        if (loadLabel) loadLabel.textContent = uiText("加载失败，点击重试", "Could not load. Click to retry");
         loadBtn.disabled = false;
       } finally {
         loading = false;

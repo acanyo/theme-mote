@@ -20,11 +20,11 @@ import { momentText } from "../../lib/expressions";
           <h2
             class="section-title"
             id="moments-title"
-            th:text="${hasMoments ? '光影瞬间与近况' : '近况与站点'}"
+            th:text="${hasMoments ? #messages.msg('mote.photos-and-updates') : #messages.msg('mote.updates-and-site-info')}"
           >
             光影瞬间与近况
           </h2>
-          <p class="section-sub">随手留下的碎片与此刻正在做的事</p>
+          <p class="section-sub" th:text="#{mote.notes-and-things-in-progress}">随手留下的碎片与此刻正在做的事</p>
         </div>
         <a
           class="text-link"
@@ -32,7 +32,7 @@ import { momentText } from "../../lib/expressions";
           th:href="@{/moments}"
           th:if="${hasMoments}"
         >
-          <span>查看全部瞬间</span>
+          <span th:text="#{mote.view-all-moments}">查看全部瞬间</span>
           <Icon name="arrowRight" size={14} />
         </a>
       </header>
@@ -61,7 +61,7 @@ import { momentText } from "../../lib/expressions";
                 type="button"
                 class="glass-media-badge life-moment-zoom"
                 th:attr="data-lightbox-trigger=${firstPhoto}"
-                aria-label="放大查看原图"
+                th:aria-label="#{mote.view-full-size}"
               >
                 <Icon name="image" size={14} />
               </button>
@@ -72,7 +72,7 @@ import { momentText } from "../../lib/expressions";
             >
               <p
                 class="life-moment-text"
-                th:text="${not #strings.isEmpty(preview) ? preview : '查看这条瞬间'}"
+                th:text="${not #strings.isEmpty(preview) ? preview : #messages.msg('mote.view-moment')}"
               >
                 查看这条瞬间
               </p>
@@ -83,7 +83,7 @@ import { momentText } from "../../lib/expressions";
                   >2026-11-24</time
                 >
                 <span th:if="${moment.stats.approvedComment > 0}">
-                  · <span th:text="${moment.stats.approvedComment}">0</span> 评论
+                  · <span th:text="${moment.stats.approvedComment}">0</span> <th:block th:text="#{mote.comments}">评论</th:block>
                 </span>
               </div>
             </a>
@@ -92,13 +92,13 @@ import { momentText } from "../../lib/expressions";
 
         <aside
           class="now-panel glass-lens"
-          aria-label="近况与站点脉搏"
+          th:aria-label="#{mote.updates-and-site-stats}"
           th:if="${hasNowCard}"
         >
           <div class="now-block" th:if="${not #strings.isEmpty(now)}">
             <div class="now-label">
               <span class="now-pulse" aria-hidden="true"></span>
-              <span>此刻在做</span>
+              <span th:text="#{mote.working-on}">此刻在做</span>
             </div>
             <p class="now-text" th:text="${now}"></p>
           </div>
@@ -106,7 +106,7 @@ import { momentText } from "../../lib/expressions";
           <div class="now-block" th:if="${not #strings.isEmpty(reading)}">
             <div class="now-label">
               <Icon name="book" size={14} />
-              <span>最近在读</span>
+              <span th:text="#{mote.currently-reading}">最近在读</span>
             </div>
             <p class="now-reading" th:text="${reading}"></p>
           </div>
@@ -126,18 +126,18 @@ import { momentText } from "../../lib/expressions";
             <dl class="now-stats">
               <div class="now-stat-cell">
                 <dd class="num" th:text="${stats.post}">0</dd>
-                <dt>篇文章</dt>
+                <dt th:text="#{mote.post-count(${stats.post})}">篇文章</dt>
               </div>
               <div class="now-stat-cell">
                 <dd class="num" th:text="${stats.category}">0</dd>
-                <dt>个分类</dt>
+                <dt th:text="#{mote.category-count(${stats.category})}">个分类</dt>
               </div>
               <div
                 class="now-stat-cell"
                 th:if="${not #strings.isEmpty(since)}"
               >
                 <dd class="num" th:attr="data-since=${since}">—</dd>
-                <dt>天运行</dt>
+                <dt th:text="#{mote.uptime-days}">天运行</dt>
               </div>
             </dl>
             <div
@@ -146,7 +146,7 @@ import { momentText } from "../../lib/expressions";
               th:attr="data-decade=${since}"
             >
               <div class="now-decade-head">
-                <span>十年之约进度</span>
+                <span th:text="#{mote.ten-year-progress}">十年之约进度</span>
                 <span class="num" data-decade-pct>—</span>
               </div>
               <div class="now-decade-track" aria-hidden="true">

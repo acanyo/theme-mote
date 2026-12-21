@@ -18,8 +18,8 @@ import { SHORTCUTS } from "../../lib/shortcuts";
     aria-labelledby="shortcuts-title"
   >
     <header class="cc-head">
-      <h2 id="shortcuts-title">键盘快捷键</h2>
-      <button class="icon-btn" type="button" data-cc-close aria-label="关闭">
+      <h2 id="shortcuts-title" th:text="#{mote.keyboard-shortcuts}">键盘快捷键</h2>
+      <button class="icon-btn" type="button" data-cc-close th:aria-label="#{mote.close}">
         <Icon name="close" size={18} />
       </button>
     </header>
@@ -27,7 +27,7 @@ import { SHORTCUTS } from "../../lib/shortcuts";
       {
         SHORTCUTS.map((item) => (
           <div>
-            <dt>{item.label}</dt>
+            <dt th:text={`#{shortcut.${item.action}}`}>{item.label}</dt>
             <dd>
               {item.keys.map((key) => (
                 <kbd>{key}</kbd>

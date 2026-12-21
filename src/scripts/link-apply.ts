@@ -7,6 +7,7 @@
  * - JSON submission (POST /apis/api.link.halo.run/v1alpha1/link-applications) with
  *   automatic native POST fallback & single-use captcha refresh
  */
+import { english, uiText } from "./i18n";
 import { copyText } from "./actions";
 import { gsap, settleEase } from "./animation/engine";
 import { motionAllowed } from "./motion";
@@ -171,7 +172,7 @@ export function initLinkApply(): () => void {
   );
   if (copyAllBtn) {
     const labelEl = copyAllBtn.querySelector("span");
-    const defaultLabel = labelEl?.textContent ?? "一键复制";
+    const defaultLabel = labelEl?.textContent ?? uiText("一键复制", "Copy all");
     let timer: number | undefined;
 
     copyAllBtn.addEventListener("click", async () => {
@@ -180,32 +181,32 @@ export function initLinkApply(): () => void {
       const desc = copyAllBtn.dataset.siteDesc?.trim() || "";
       const avatar = copyAllBtn.dataset.siteAvatar?.trim() || "";
       const feed = copyAllBtn.dataset.siteFeed?.trim() || "";
-      const lines = [`名称：${name}`, `网址：${url}`];
-      if (desc) lines.push(`简介：${desc}`);
+      const lines = [(english ? `Name · ${name}` : `名称：${name}`), (english ? `URL · ${url}` : `网址：${url}`)];
+      if (desc) lines.push((english ? `About · ${desc}` : `简介：${desc}`));
       if (avatar) {
         const fullAvatar = /^https?:\/\//i.test(avatar)
           ? avatar
           : new URL(avatar, location.origin).href;
-        lines.push(`头像：${fullAvatar}`);
+        lines.push((english ? `Avatar · ${fullAvatar}` : `头像：${fullAvatar}`));
       }
       if (feed) {
         const fullFeed = /^https?:\/\//i.test(feed)
           ? feed
           : new URL(feed, location.origin).href;
-        lines.push(`订阅：${fullFeed}`);
+        lines.push((english ? `Feed · ${fullFeed}` : `订阅：${fullFeed}`));
       }
       const ok = await copyText(lines.join("\n"));
       if (ok) {
         copyAllBtn.classList.add("is-copied");
-        if (labelEl) labelEl.textContent = "已复制 ✓";
+        if (labelEl) labelEl.textContent = uiText("已复制 ✓", "Copied ✓");
         clearTimeout(timer);
         timer = window.setTimeout(() => {
           copyAllBtn.classList.remove("is-copied");
           if (labelEl) labelEl.textContent = defaultLabel;
         }, 1400);
-        toast("已复制全部本站信息");
+        toast(uiText("已复制全部本站信息", "Copied site details"));
       } else {
-        toast("复制失败");
+        toast(uiText("复制失败", "Could not copy"));
       }
     });
   }
@@ -219,7 +220,7 @@ export function initLinkApply(): () => void {
       let timer: number | undefined;
 
       chip.addEventListener("click", async () => {
-        const field = chip.dataset.copyField ?? "内容";
+        const field = chip.dataset.copyField ?? uiText("内容", "content");
         let value = chip.dataset.copyValue?.trim() ?? "";
         if (!value) return;
         if (
@@ -231,15 +232,15 @@ export function initLinkApply(): () => void {
         const ok = await copyText(value);
         if (ok) {
           chip.classList.add("is-copied");
-          if (labelEl) labelEl.textContent = "已复制 ✓";
+          if (labelEl) labelEl.textContent = uiText("已复制 ✓", "Copied ✓");
           clearTimeout(timer);
           timer = window.setTimeout(() => {
             chip.classList.remove("is-copied");
             if (labelEl) labelEl.textContent = defaultLabel;
           }, 1400);
-          toast(`已复制${field}`);
+          toast((english ? `Copied ${field}` : `已复制${field}`));
         } else {
-          toast("复制失败");
+          toast(uiText("复制失败", "Could not copy"));
         }
       });
     });
@@ -303,7 +304,7 @@ export function initLinkApply(): () => void {
     if (feedUrls.length) payload.feedUrls = feedUrls;
 
     if (submitBtn) submitBtn.disabled = true;
-    if (submitLabel) submitLabel.textContent = "提交中…";
+    if (submitLabel) submitLabel.textContent = uiText("提交中…", "Submitting…");
 
     try {
       const res = await fetch(SUBMIT_API, {
@@ -320,14 +321,14 @@ export function initLinkApply(): () => void {
         if (logoWrap) logoWrap.hidden = true;
         setFeedback(
           "success",
-          "友链申请已提交成功！审核通过后会自动展示在友链页。",
+          uiText("友链申请已提交成功！审核通过后会自动展示在友链页。", "Request sent. Your link will appear here after approval."),
         );
-        toast("友链申请已提交");
+        toast(uiText("友链申请已提交", "Link request sent"));
         void loadCaptcha();
         return;
       }
 
-      let message = "提交失败，请检查填写内容与验证码后重试。";
+      let message = uiText("提交失败，请检查填写内容与验证码后重试。", "Check the form and verification code, then try again.");
       try {
         const err = (await res.json()) as {
           detail?: string;
@@ -345,10 +346,10 @@ export function initLinkApply(): () => void {
       if (codeInput) codeInput.value = "";
       void loadCaptcha();
     } catch {
-      setFeedback("error", "网络请求失败，请稍后重试。");
+      setFeedback("error", uiText("网络请求失败，请稍后重试。", "Network error. Try again later."));
     } finally {
       if (submitBtn) submitBtn.disabled = false;
-      if (submitLabel) submitLabel.textContent = "提交申请";
+      if (submitLabel) submitLabel.textContent = uiText("提交申请", "Submit request");
     }
   });
 

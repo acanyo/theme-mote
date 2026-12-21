@@ -2,6 +2,7 @@
  * Builds the article outline from h2/h3, drives the sliding accent indicator,
  * adds copyable # heading anchors, and returns a cleanup handle for Swup.
  */
+import { english, uiText } from "./i18n";
 import { copyText } from "./actions";
 import { motionAllowed } from "./motion";
 import { toast } from "./toast";
@@ -111,13 +112,13 @@ export function initToc(article: HTMLElement, toc: HTMLElement): () => void {
       anchor.type = "button";
       anchor.className = "heading-anchor";
       anchor.textContent = "#";
-      anchor.dataset.tip = "复制章节链接";
-      anchor.setAttribute("aria-label", `复制「${cleanText}」章节链接`);
+      anchor.dataset.tip = uiText("复制章节链接", "Copy section link");
+      anchor.setAttribute("aria-label", (english ? `Copy link to ${cleanText}` : `复制「${cleanText}」章节链接`));
       anchor.addEventListener("click", async () => {
         const url = `${location.origin}${location.pathname}#${encodeURIComponent(heading.id)}`;
         history.replaceState(null, "", `#${encodeURIComponent(heading.id)}`);
         const ok = await copyText(url);
-        toast(ok ? "已复制章节链接" : "复制失败");
+        toast(ok ? uiText("已复制章节链接", "Section link copied") : uiText("复制失败", "Could not copy"));
       });
       heading.append(anchor);
     }

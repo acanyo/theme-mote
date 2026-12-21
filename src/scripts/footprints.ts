@@ -4,6 +4,7 @@
  * - Detects guest commenter profiles from Halo comment widgets' localStorage AND passive POST observation
  * - Powers both the Header guest avatar/popover and the Footprints sheet
  */
+import { english, uiText } from "./i18n";
 import { createOverlay, type Overlay } from "./overlay";
 import { openRandomPost } from "./actions";
 import { toast } from "./toast";
@@ -72,8 +73,8 @@ export interface AccountBadgeInfo {
 
 let currentAccountBadge: AccountBadgeInfo = {
   mode: "anonymous",
-  displayName: "访客",
-  sub: "足迹仅保存在当前浏览器",
+  displayName: uiText("访客", "Guest"),
+  sub: uiText("足迹仅保存在当前浏览器", "History is saved in this browser"),
 };
 
 let fetchHookInstalled = false;
@@ -106,44 +107,38 @@ function normalizePath(rawPath: string): string {
 
 function cleanPageTitle(): string {
   const h1 =
-    document.querySelector<HTMLElement>(
-      "#main .article-title, #main .page-title, #main .guestbook-title, #main h1",
-    )?.textContent?.trim() ?? "";
+    document
+      .querySelector<HTMLElement>(
+        "#main .article-title, #main .page-title, #main .guestbook-title, #main h1",
+      )
+      ?.textContent?.trim() ?? "";
   if (h1) return h1;
   const raw = document.title.trim();
   const cleaned = raw.replace(/\s+[-|]\s+[^-|]+$/, "").trim();
   return cleaned || raw || location.pathname;
 }
 
-function resolvePageKind(): string | null {
-  const page = document.body.dataset.page ?? "";
-  switch (page) {
-    case "post":
-      return "文章";
-    case "single":
-      return "页面";
-    case "moment":
-      return "瞬间";
-    case "moments":
-      return "瞬间";
-    case "portfolio-detail":
-      return "项目";
-    case "portfolio":
-      return "项目集";
-    case "photos":
-    case "photo":
-      return "图库";
-    case "links":
-      return "友链";
-    case "douban":
-      return "书影音";
-    case "equipments":
-      return "装备";
-    case "archives":
-      return "归档";
-    default:
-      return null;
-  }
+// Store stable page identifiers. Older visits saved the translated label.
+const pageKinds: Record<string, readonly [string, string]> = {
+  post: ["文章", "Post"],
+  single: ["页面", "Page"],
+  moment: ["瞬间", "Moment"],
+  moments: ["瞬间", "Moment"],
+  "portfolio-detail": ["项目", "Project"],
+  portfolio: ["项目集", "Projects"],
+  photos: ["图库", "Gallery"],
+  photo: ["图库", "Gallery"],
+  links: ["友链", "Friends"],
+  douban: ["书影音", "Library"],
+  equipments: ["装备", "Gear"],
+  archives: ["归档", "Archives"],
+};
+
+function kindLabel(kind: string): string {
+  const labels = Object.hasOwn(pageKinds, kind)
+    ? pageKinds[kind]
+    : Object.values(pageKinds).find((names) => names.includes(kind));
+  return labels ? uiText(...labels) : kind;
 }
 
 export function readFootprints(): FootprintsStore {
@@ -160,13 +155,15 @@ function writeFootprints(store: FootprintsStore) {
   document.dispatchEvent(new CustomEvent(FOOTPRINTS_EVENT, { detail: store }));
 }
 
-export function getFootprintTotal(store: FootprintsStore = readFootprints()): number {
+export function getFootprintTotal(
+  store: FootprintsStore = readFootprints(),
+): number {
   return store.visits.length + store.comments.length + store.likes.length;
 }
 
 export function recordCurrentVisit() {
-  const kind = resolvePageKind();
-  if (!kind) return;
+  const kind = document.body.dataset.page ?? "";
+  if (!Object.hasOwn(pageKinds, kind)) return;
   const path = normalizePath(location.pathname);
   if (path === "/") return;
   const title = cleanPageTitle();
@@ -246,7 +243,8 @@ function parseExternalGuestAccount(): GuestProfile | null {
     const avatar = String(parsed.avatar ?? "").trim();
     if (displayName || email) {
       return {
-        displayName: displayName || email.split("@")[0] || "访客",
+        displayName:
+          displayName || email.split("@")[0] || uiText("访客", "Guest"),
         email: email || undefined,
         website: website || undefined,
         avatar: avatar || undefined,
@@ -289,7 +287,9 @@ export function saveGuestProfile(
     updatedAt: Date.now(),
   };
   safeWriteJson(GUEST_KEY, next);
-  document.dispatchEvent(new CustomEvent(GUEST_PROFILE_EVENT, { detail: next }));
+  document.dispatchEvent(
+    new CustomEvent(GUEST_PROFILE_EVENT, { detail: next }),
+  );
   return next;
 }
 
@@ -302,7 +302,9 @@ export function clearGuestProfile() {
   } catch {
     /* Storage optional */
   }
-  document.dispatchEvent(new CustomEvent(GUEST_PROFILE_EVENT, { detail: null }));
+  document.dispatchEvent(
+    new CustomEvent(GUEST_PROFILE_EVENT, { detail: null }),
+  );
 }
 
 export async function gravatarSha256Url(email?: string): Promise<string> {
@@ -320,10 +322,12 @@ export async function gravatarSha256Url(email?: string): Promise<string> {
   }
 }
 
-function isHaloCommentPost(input: RequestInfo | URL, init?: RequestInit): boolean {
+function isHaloCommentPost(
+  input: RequestInfo | URL,
+  init?: RequestInit,
+): boolean {
   const method = (
-    init?.method ??
-    (input instanceof Request ? input.method : "GET")
+    init?.method ?? (input instanceof Request ? input.method : "GET")
   ).toUpperCase();
   if (method !== "POST") return false;
   const rawUrl =
@@ -409,8 +413,18 @@ export function installCommentObserver() {
         .catch(() => null)
         .then((resJson: Record<string, unknown> | null) => {
           const snippet =
-            pickNestedString(reqJson, [["raw"], ["content"], ["spec", "raw"], ["spec", "content"]]) ||
-            pickNestedString(resJson, [["spec", "raw"], ["spec", "content"], ["raw"], ["content"]]);
+            pickNestedString(reqJson, [
+              ["raw"],
+              ["content"],
+              ["spec", "raw"],
+              ["spec", "content"],
+            ]) ||
+            pickNestedString(resJson, [
+              ["spec", "raw"],
+              ["spec", "content"],
+              ["raw"],
+              ["content"],
+            ]);
 
           if (snippet) {
             recordCommentFootprint({ snippet });
@@ -479,13 +493,13 @@ export function setFootprintAccountInfo(info: AccountBadgeInfo) {
 function formatRelativeTime(ts: number): string {
   const diff = Math.max(0, Date.now() - ts);
   const min = Math.floor(diff / 60_000);
-  if (min < 1) return "刚刚";
-  if (min < 60) return `${min} 分钟前`;
+  if (min < 1) return uiText("刚刚", "Just now");
+  if (min < 60) return english ? `${min} min ago` : `${min} 分钟前`;
   const hour = Math.floor(min / 60);
-  if (hour < 24) return `${hour} 小时前`;
+  if (hour < 24) return english ? `${hour} h ago` : `${hour} 小时前`;
   const day = Math.floor(hour / 24);
-  if (day === 1) return "昨天";
-  if (day < 7) return `${day} 天前`;
+  if (day === 1) return uiText("昨天", "Yesterday");
+  if (day < 7) return english ? `${day} days ago` : `${day} 天前`;
   const d = new Date(ts);
   const m = String(d.getMonth() + 1).padStart(2, "0");
   const dd = String(d.getDate()).padStart(2, "0");
@@ -507,11 +521,17 @@ function buildRows(store: FootprintsStore, filter: TabFilter): TimelineRow[] {
   const rows: TimelineRow[] = [];
   if (filter === "all" || filter === "visits") {
     for (const v of store.visits) {
+      const label = kindLabel(v.kind);
       rows.push({
         type: "visit",
         path: v.path,
         title: v.title,
-        meta: v.count > 1 ? `${v.kind} · 读过 ${v.count} 次` : v.kind,
+        meta:
+          v.count > 1
+            ? english
+              ? `${label} · Read ${v.count} times`
+              : `${label} · 读过 ${v.count} 次`
+            : label,
         time: v.visitedAt,
       });
     }
@@ -522,7 +542,7 @@ function buildRows(store: FootprintsStore, filter: TabFilter): TimelineRow[] {
         type: "comment",
         path: c.path,
         title: c.title,
-        meta: "发表了评论",
+        meta: uiText("发表了评论", "Commented"),
         snippet: c.snippet,
         time: c.createdAt,
       });
@@ -534,7 +554,9 @@ function buildRows(store: FootprintsStore, filter: TabFilter): TimelineRow[] {
         type: "like",
         path: l.path,
         title: l.title,
-        meta: `喜欢了${l.kind}`,
+        meta: english
+          ? `Liked · ${kindLabel(l.kind)}`
+          : `喜欢了${kindLabel(l.kind)}`,
         time: l.likedAt,
       });
     }
@@ -548,8 +570,7 @@ const ROW_ICON: Record<TimelineRow["type"], string> = {
     '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C8 3 4 4 2 5v15c4-2 7-2 10 0m0-14c4-3 8-2 10-1v15c-4-2-7-2-10 0V6Z"/></svg>',
   comment:
     '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v10H9l-4 4z"/></svg>',
-  like:
-    '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.4s-7-4.4-9.2-8.4C1.2 9.1 2.7 5.5 6.4 5.2c2-.2 3.7.9 4.6 2.3.9-1.4 2.6-2.5 4.6-2.3 3.7.3 5.2 3.9 3.6 6.8-2.2 4-7.2 8.4-7.2 8.4Z"/></svg>',
+  like: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.4s-7-4.4-9.2-8.4C1.2 9.1 2.7 5.5 6.4 5.2c2-.2 3.7.9 4.6 2.3.9-1.4 2.6-2.5 4.6-2.3 3.7.3 5.2 3.9 3.6 6.8-2.2 4-7.2 8.4-7.2 8.4Z"/></svg>',
 };
 
 export function initFootprints(): Overlay | null {
@@ -565,11 +586,15 @@ export function initFootprints(): Overlay | null {
   const tabs = Array.from(
     root.querySelectorAll<HTMLButtonElement>("[data-fp-tab]"),
   );
-  const visitCountEl = root.querySelector<HTMLElement>("[data-fp-count='visits']");
+  const visitCountEl = root.querySelector<HTMLElement>(
+    "[data-fp-count='visits']",
+  );
   const commentCountEl = root.querySelector<HTMLElement>(
     "[data-fp-count='comments']",
   );
-  const likeCountEl = root.querySelector<HTMLElement>("[data-fp-count='likes']");
+  const likeCountEl = root.querySelector<HTMLElement>(
+    "[data-fp-count='likes']",
+  );
   const avatarImg = root.querySelector<HTMLImageElement>("[data-fp-avatar]");
   const avatarInitial = root.querySelector<HTMLElement>("[data-fp-initial]");
   const nameEl = root.querySelector<HTMLElement>("[data-fp-name]");
@@ -582,16 +607,18 @@ export function initFootprints(): Overlay | null {
 
   const renderIdentity = () => {
     const info = currentAccountBadge;
-    const initial = Array.from(info.displayName || "访")[0]?.toUpperCase() || "访";
+    const initial =
+      Array.from(info.displayName || uiText("访", "G"))[0]?.toUpperCase() ||
+      uiText("访", "G");
     if (nameEl) nameEl.textContent = info.displayName;
     if (subEl) subEl.textContent = info.sub;
     if (roleEl) {
       roleEl.textContent =
         info.mode === "account"
-          ? "已登录"
+          ? uiText("已登录", "Signed in")
           : info.mode === "guest"
-            ? "评论访客"
-            : "访客";
+            ? uiText("评论访客", "Guest commenter")
+            : uiText("访客", "Guest");
       roleEl.dataset.mode = info.mode;
     }
     if (loginLink) {
@@ -698,12 +725,12 @@ export function initFootprints(): Overlay | null {
 
   clearBtn?.addEventListener("click", () => {
     clearFootprints();
-    toast("已清空本地足迹", "info");
+    toast(uiText("已清空本地足迹", "History cleared"), "info");
   });
 
   randomBtn?.addEventListener("click", () => {
     overlay.close();
-    if (!openRandomPost()) toast("还没有其他文章");
+    if (!openRandomPost()) toast(uiText("还没有其他文章", "No other posts"));
   });
 
   const openFootprints = (origin?: HTMLElement | null) => {

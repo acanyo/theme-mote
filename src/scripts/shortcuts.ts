@@ -3,6 +3,7 @@
  * sheet was rendered, i.e. the theme setting is on. Ignored while typing
  * in a field. Ctrl/Cmd + K for search is handled by scripts/search.ts.
  */
+import { uiText } from "./i18n";
 import { SHORTCUTS, type ShortcutAction } from "../lib/shortcuts";
 import { goHome, openRandomPost, scrollToTop, toggleScheme } from "./actions";
 import { createOverlay } from "./overlay";
@@ -18,7 +19,7 @@ export function initShortcuts(openControlCenter: () => void) {
     scheme: () => toggleScheme(),
     controlCenter: openControlCenter,
     random: () => {
-      if (!openRandomPost()) toast("还没有其他文章");
+      if (!openRandomPost()) toast(uiText("还没有其他文章", "No other posts"));
     },
     home: goHome,
     top: scrollToTop,

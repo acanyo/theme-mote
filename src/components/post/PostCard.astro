@@ -36,7 +36,7 @@ import Icon from "../common/Icon.astro";
         th:href="@{${post.categories[0].status.permalink}}"
         th:text="${post.categories[0].spec.displayName}">分类</a
       >
-      <span class="stamp-label" th:if="${post.spec.pinned}">置顶</span>
+      <span class="stamp-label" th:if="${post.spec.pinned}" th:text="#{mote.pinned}">置顶</span>
     </p>
     <h2>
       <a th:href="@{${post.status.permalink}}" th:text="${post.spec.title}"
@@ -50,7 +50,7 @@ import Icon from "../common/Icon.astro";
     >
     </p>
     <footer class="index-post-foot">
-      <span class="index-post-stat" th:title="|${post.stats.visit} 次阅读|">
+      <span class="index-post-stat" th:title="|${post.stats.visit} ${#messages.msg('mote.views', post.stats.visit)}|">
         <Icon name="eye" size={14} /><span
           class="num"
           th:text="${post.stats.visit}">0</span
@@ -59,7 +59,7 @@ import Icon from "../common/Icon.astro";
       <span
         class="index-post-stat"
         th:if="${post.stats.comment > 0}"
-        th:title="|${post.stats.comment} 条评论|"
+        th:title="|${post.stats.comment} ${#messages.msg('mote.comment-count', post.stats.comment)}|"
       >
         <Icon name="chat" size={14} /><span
           class="num"

@@ -1,11 +1,12 @@
 ---
 import Icon from "../common/Icon.astro";
+import SiteAvatar from "../common/SiteAvatar.astro";
 import { AVATAR } from "../../lib/expressions";
 ---
 
 <section
   class="hero"
-  aria-label="站点首屏"
+  th:aria-label="#{mote.site-introduction}"
   th:with={`cover = \${theme.config.home?.hero_cover}, hasCover = \${not #strings.isEmpty(cover)}, author = \${theme.config.home?.title ?: site.title ?: 'Mote'}, role = \${theme.config.home?.role}, avatar = \${${AVATAR}}, headline = \${theme.config.home?.tagline ?: site.title ?: 'Mote'}, headline2 = \${theme.config.home?.focus}, lede = \${theme.config.home?.lede ?: site.subtitle}`}
   th:classappend="${hasCover} ? 'has-cover' : 'is-ambient'"
 >
@@ -26,10 +27,8 @@ import { AVATAR } from "../../lib/expressions";
   <div class="hero-inner wrap">
     <div class="hero-copy">
       <div class="hero-identity">
-        <img
+        <SiteAvatar
           class="hero-avatar"
-          th:if="${not #strings.isEmpty(avatar)}"
-          th:src="${avatar}"
           width="30"
           height="30"
           alt=""
@@ -64,13 +63,13 @@ import { AVATAR } from "../../lib/expressions";
 
       <div class="hero-actions">
         <a class="glass-pill hero-cta" href="#writing">
-          <span>浏览文章</span>
+          <span th:text="#{mote.browse-posts}">浏览文章</span>
           <Icon name="arrowDown" size={14} />
         </a>
         <button
           class="hero-ghost-link"
           type="button"
-          data-random-trigger
+          data-random-trigger th:text="#{mote.random-post}"
         >
           随机读一篇
         </button>

@@ -16,9 +16,9 @@ import { momentText } from "../../lib/expressions";
       th:with="moment = ${moments.items[0]}"
     >
       <header class="home-section-head">
-        <h2 class="section-title" id="home-moment-title">瞬间</h2>
+        <h2 class="section-title" id="home-moment-title" th:text="#{mote.moments}">瞬间</h2>
         <a class="ink-link moment-all" href="/moments" th:href="@{/moments}">
-          全部瞬间 <Icon name="arrowRight" size={15} />
+          <th:block th:text="#{mote.all-moments}">全部瞬间</th:block> <Icon name="arrowRight" size={15} />
         </a>
       </header>
       <a
@@ -34,7 +34,7 @@ import { momentText } from "../../lib/expressions";
         </time>
         <p
           class="moment-excerpt"
-          th:text="${not #strings.isEmpty(preview) ? preview : (#lists.isEmpty(moment.spec.content.medium) ? '查看这条瞬间' : '查看瞬间附件')}"
+          th:text="${not #strings.isEmpty(preview) ? preview : (#lists.isEmpty(moment.spec.content.medium) ? #messages.msg('mote.view-moment') : #messages.msg('mote.view-attachment'))}"
         >
           查看这条瞬间
         </p>

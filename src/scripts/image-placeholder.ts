@@ -6,6 +6,7 @@
  * - Clean compact fallback for circular avatars & small icons
  * - Swup & lazy-load safe via capturing global events + lightweight MutationObserver
  */
+import { uiText } from "./i18n";
 
 import { toast } from "./toast";
 
@@ -111,7 +112,7 @@ function buildErrorInner(
     const fallbackImg = document.createElement("img");
     fallbackImg.className = "img-error-custom";
     fallbackImg.src = customErrorSrc;
-    fallbackImg.alt = options.altText || "图片加载失败";
+    fallbackImg.alt = options.altText || uiText("图片加载失败", "Could not load image");
     fallbackImg.decoding = "async";
     fallbackImg.addEventListener(
       "error",
@@ -130,7 +131,7 @@ function buildErrorInner(
 
   const label = document.createElement("span");
   label.className = "img-error-label";
-  label.textContent = "图片加载失败";
+  label.textContent = uiText("图片加载失败", "Could not load image");
   frag.appendChild(label);
 
   if (options.altText) {
@@ -146,7 +147,7 @@ function buildErrorInner(
       btn.type = "button";
       btn.className = "img-retry-btn";
       btn.dataset.imgRetry = "";
-      btn.textContent = "点击重试";
+      btn.textContent = uiText("点击重试", "Click to retry");
       frag.appendChild(btn);
     } else {
       const chip = document.createElement("span");
@@ -154,7 +155,7 @@ function buildErrorInner(
       chip.setAttribute("role", "button");
       chip.setAttribute("tabindex", "0");
       chip.dataset.imgRetry = "";
-      chip.textContent = "重试";
+      chip.textContent = uiText("重试", "Retry");
       frag.appendChild(chip);
     }
   }
@@ -303,7 +304,7 @@ function retryImage(trigger: Element) {
 
   markImageLoading(img);
   img.src = withRetryParam(orig);
-  toast("正在重新加载图片…", "info");
+  toast(uiText("正在重新加载图片…", "Reloading image…"), "info");
 }
 
 let globalInitialized = false;

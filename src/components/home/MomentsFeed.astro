@@ -16,9 +16,9 @@ import MomentEmotion from "../moment/MomentEmotion.astro";
       th:if="${pluginMoments != null and not #lists.isEmpty(pluginMoments.items)}"
     >
       <header class="section-bar">
-        <h2 class="section-label" id="home-moment-title">最近瞬间</h2>
+        <h2 class="section-label" id="home-moment-title" th:text="#{mote.recent-moments}">最近瞬间</h2>
         <a class="quiet-link" href="/moments" th:href="@{/moments}">
-          <span>全部瞬间</span>
+          <span th:text="#{mote.all-moments}">全部瞬间</span>
           <span class="quiet-arrow" aria-hidden="true">→</span>
         </a>
       </header>
@@ -35,7 +35,7 @@ import MomentEmotion from "../moment/MomentEmotion.astro";
               class="timeline-time"
               th:href="@{|/moments/${moment.metadata.name}|}"
             >
-              发布于
+              <th:block th:text="#{mote.published}">发布于</th:block>
               <time
                 class="num"
                 th:datetime="${moment.spec.releaseTime}"
@@ -65,7 +65,7 @@ import MomentEmotion from "../moment/MomentEmotion.astro";
                 class="timeline-photo-btn"
                 th:if="${m.type.name == 'PHOTO' and mIter.index < 2}"
                 th:attr="data-lightbox-trigger=${m.url}"
-                aria-label="放大查看图片"
+                th:aria-label="#{mote.enlarge-image}"
               >
                 <img th:src="${m.url}" alt="" loading="lazy" decoding="async" />
               </button>
@@ -82,7 +82,7 @@ import MomentEmotion from "../moment/MomentEmotion.astro";
             >
               <span class="num" th:text="${moment.stats.approvedComment}"
                 >0</span
-              > 条评论
+              > <th:block th:text="#{mote.comment-count}">条评论</th:block>
             </a>
           </div>
         </li>

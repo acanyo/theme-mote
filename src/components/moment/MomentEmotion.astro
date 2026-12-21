@@ -9,7 +9,6 @@ const { timeline = false } = Astro.props;
 const fields = timeline
   ? (["weather", "mood"] as const)
   : (["mood", "weather", "location"] as const);
-const labels = { weather: "天气", mood: "心情", location: "位置" };
 ---
 
 <div
@@ -21,7 +20,7 @@ const labels = { weather: "天气", mood: "心情", location: "位置" };
     fields.map((field) => (
       <span {...{ [`data-emotion-${field}`]: "" }} hidden>
         {timeline && (
-          <span class="timeline-emotion-label">{labels[field]}</span>
+          <span class="timeline-emotion-label" th:text={`#{mote.${field}}`} />
         )}
         {!timeline && field === "weather" && <Icon name="sun" size={13} />}
         {field === "location" && <Icon name="mapPin" size={13} />}

@@ -4,14 +4,14 @@ import MomentTagPicker from "./MomentTagPicker.astro";
 import "../../styles/moment-compose.css";
 
 const moods = [
-  ["😊", "开心"],
-  ["😌", "平静"],
-  ["🥰", "幸福"],
-  ["🤩", "期待"],
-  ["🥺", "想念"],
-  ["😔", "低落"],
-  ["😴", "疲惫"],
-  ["😶", "放空"],
+  ["😊", "mote.mood-happy"],
+  ["😌", "mote.mood-calm"],
+  ["🥰", "mote.mood-joyful"],
+  ["🤩", "mote.mood-excited"],
+  ["🥺", "mote.mood-missing"],
+  ["😔", "mote.mood-sad"],
+  ["😴", "mote.mood-tired"],
+  ["😶", "mote.mood-daydreaming"],
 ];
 ---
 
@@ -20,7 +20,7 @@ const moods = [
   class="moment-compose wrap"
   data-moment-compose
   sec:authorize="isAuthenticated()"
-  aria-label="发布瞬间"
+  th:aria-label="#{mote.publish-moment}"
   tabindex="-1"
   hidden
 >
@@ -29,7 +29,7 @@ const moods = [
       <div
         class="moment-editor-bar"
         role="toolbar"
-        aria-label="文本格式"
+        th:aria-label="#{mote.formatting}"
         data-editor-toolbar
       >
         <div class="moment-editor-bar-group">
@@ -38,8 +38,8 @@ const moods = [
             class="moment-editor-btn"
             data-editor-cmd="bold"
             aria-pressed="false"
-            aria-label="加粗"
-            data-tip="加粗"
+            th:aria-label="#{mote.bold}"
+            th:data-tip="#{mote.bold}"
           >
             <Icon name="bold" size={14} />
           </button>
@@ -48,8 +48,8 @@ const moods = [
             class="moment-editor-btn"
             data-editor-cmd="italic"
             aria-pressed="false"
-            aria-label="斜体"
-            data-tip="斜体"
+            th:aria-label="#{mote.italic}"
+            th:data-tip="#{mote.italic}"
           >
             <Icon name="italic" size={14} />
           </button>
@@ -58,8 +58,8 @@ const moods = [
             class="moment-editor-btn"
             data-editor-cmd="underline"
             aria-pressed="false"
-            aria-label="下划线"
-            data-tip="下划线"
+            th:aria-label="#{mote.underline}"
+            th:data-tip="#{mote.underline}"
           >
             <Icon name="underline" size={14} />
           </button>
@@ -68,8 +68,8 @@ const moods = [
             class="moment-editor-btn"
             data-editor-cmd="strike"
             aria-pressed="false"
-            aria-label="删除线"
-            data-tip="删除线"
+            th:aria-label="#{mote.strikethrough}"
+            th:data-tip="#{mote.strikethrough}"
           >
             <Icon name="strikethrough" size={14} />
           </button>
@@ -83,8 +83,8 @@ const moods = [
             class="moment-editor-btn"
             data-editor-cmd="blockquote"
             aria-pressed="false"
-            aria-label="引用"
-            data-tip="引用"
+            th:aria-label="#{mote.quote}"
+            th:data-tip="#{mote.quote}"
           >
             <Icon name="quote" size={14} />
           </button>
@@ -93,8 +93,8 @@ const moods = [
             class="moment-editor-btn"
             data-editor-cmd="bulletList"
             aria-pressed="false"
-            aria-label="无序列表"
-            data-tip="无序列表"
+            th:aria-label="#{mote.bullet-list}"
+            th:data-tip="#{mote.bullet-list}"
           >
             <Icon name="list" size={14} />
           </button>
@@ -103,8 +103,8 @@ const moods = [
             class="moment-editor-btn"
             data-editor-cmd="orderedList"
             aria-pressed="false"
-            aria-label="有序列表"
-            data-tip="有序列表"
+            th:aria-label="#{mote.numbered-list}"
+            th:data-tip="#{mote.numbered-list}"
           >
             <Icon name="listOrdered" size={14} />
           </button>
@@ -118,8 +118,8 @@ const moods = [
             class="moment-editor-btn"
             data-editor-cmd="code"
             aria-pressed="false"
-            aria-label="行内代码"
-            data-tip="行内代码"
+            th:aria-label="#{mote.inline-code}"
+            th:data-tip="#{mote.inline-code}"
           >
             <Icon name="code" size={14} />
           </button>
@@ -128,8 +128,8 @@ const moods = [
             class="moment-editor-btn"
             data-editor-cmd="codeBlock"
             aria-pressed="false"
-            aria-label="代码块"
-            data-tip="代码块"
+            th:aria-label="#{mote.code-block}"
+            th:data-tip="#{mote.code-block}"
           >
             <Icon name="codeBlock" size={14} />
           </button>
@@ -138,8 +138,8 @@ const moods = [
             class="moment-editor-btn"
             data-editor-cmd="link"
             aria-pressed="false"
-            aria-label="插入链接"
-            data-tip="插入链接 (⌘K)"
+            th:aria-label="#{mote.insert-link}"
+            th:data-tip="#{mote.insert-link-k}"
           >
             <Icon name="link" size={14} />
           </button>
@@ -150,8 +150,8 @@ const moods = [
             type="button"
             class="moment-editor-btn"
             data-editor-cmd="undo"
-            aria-label="撤销"
-            data-tip="撤销"
+            th:aria-label="#{mote.undo}"
+            th:data-tip="#{mote.undo}"
           >
             <Icon name="undo" size={14} />
           </button>
@@ -159,8 +159,8 @@ const moods = [
             type="button"
             class="moment-editor-btn"
             data-editor-cmd="redo"
-            aria-label="重做"
-            data-tip="重做"
+            th:aria-label="#{mote.redo}"
+            th:data-tip="#{mote.redo}"
           >
             <Icon name="redo" size={14} />
           </button>
@@ -172,14 +172,14 @@ const moods = [
         <input
           type="url"
           class="moment-compose-control moment-editor-link-input"
-          placeholder="输入链接地址，如 https://example.com"
-          aria-label="链接地址"
+          th:placeholder="#{mote.enter-a-url-e-g-https}"
+          th:aria-label="#{mote.link-url}"
           data-editor-link-input
         />
         <button
           type="button"
           class="moment-compose-tool moment-editor-link-apply"
-          data-editor-link-apply
+          data-editor-link-apply th:text="#{mote.apply}"
         >
           应用
         </button>
@@ -187,7 +187,7 @@ const moods = [
           type="button"
           class="moment-compose-tool"
           data-editor-link-remove
-          aria-label="移除链接"
+          th:aria-label="#{mote.remove-link}"
           hidden
         >
           <Icon name="unlink" size={14} />
@@ -196,7 +196,7 @@ const moods = [
           type="button"
           class="moment-compose-tool"
           data-editor-link-close
-          aria-label="关闭链接编辑"
+          th:aria-label="#{mote.close-link-editor}"
         >
           <Icon name="close" size={14} />
         </button>
@@ -206,7 +206,7 @@ const moods = [
         <div
           class="moment-editor-bubble"
           role="toolbar"
-          aria-label="快捷格式"
+          th:aria-label="#{mote.quick-formatting}"
           data-editor-bubble
           hidden
         >
@@ -215,7 +215,7 @@ const moods = [
             class="moment-editor-btn"
             data-editor-cmd="bold"
             aria-pressed="false"
-            aria-label="加粗"
+            th:aria-label="#{mote.bold}"
           >
             <Icon name="bold" size={13} />
           </button>
@@ -224,7 +224,7 @@ const moods = [
             class="moment-editor-btn"
             data-editor-cmd="italic"
             aria-pressed="false"
-            aria-label="斜体"
+            th:aria-label="#{mote.italic}"
           >
             <Icon name="italic" size={13} />
           </button>
@@ -233,7 +233,7 @@ const moods = [
             class="moment-editor-btn"
             data-editor-cmd="underline"
             aria-pressed="false"
-            aria-label="下划线"
+            th:aria-label="#{mote.underline}"
           >
             <Icon name="underline" size={13} />
           </button>
@@ -242,7 +242,7 @@ const moods = [
             class="moment-editor-btn"
             data-editor-cmd="strike"
             aria-pressed="false"
-            aria-label="删除线"
+            th:aria-label="#{mote.strikethrough}"
           >
             <Icon name="strikethrough" size={13} />
           </button>
@@ -251,7 +251,7 @@ const moods = [
             class="moment-editor-btn"
             data-editor-cmd="code"
             aria-pressed="false"
-            aria-label="行内代码"
+            th:aria-label="#{mote.inline-code}"
           >
             <Icon name="code" size={13} />
           </button>
@@ -260,7 +260,7 @@ const moods = [
             class="moment-editor-btn"
             data-editor-cmd="link"
             aria-pressed="false"
-            aria-label="链接"
+            th:aria-label="#{mote.link}"
           >
             <Icon name="link" size={13} />
           </button>
@@ -269,7 +269,7 @@ const moods = [
         <div
           class="moment-tag-suggest"
           role="listbox"
-          aria-label="标签建议"
+          th:aria-label="#{mote.tag-suggestions}"
           data-editor-tag-suggest
           hidden
         >
@@ -277,11 +277,11 @@ const moods = [
           </div>
         </div>
 
-        <div class="moment-compose-editor-host" data-compose-editor></div>
+        <div class="moment-compose-editor-host" data-compose-editor th:data-loading-label="#{mote.loading-editor}"></div>
 
         <div
           class="moment-compose-media-grid"
-          aria-label="已附加媒体"
+          th:aria-label="#{mote.media-attachments}"
           data-compose-media-list
           hidden
         >
@@ -290,7 +290,7 @@ const moods = [
         <div class="moment-compose-notes">
           <div
             class="moment-compose-tag-list"
-            aria-label="已选标签"
+            th:aria-label="#{mote.selected-tags}"
             role="group"
             data-compose-tag-selected
             hidden
@@ -308,7 +308,7 @@ const moods = [
       </div>
 
       <div class="moment-compose-toolbar">
-        <div class="moment-compose-tools" role="group" aria-label="附加信息">
+        <div class="moment-compose-tools" role="group" th:aria-label="#{mote.details}">
           <button
             class="moment-compose-tool"
             type="button"
@@ -317,7 +317,7 @@ const moods = [
             aria-controls="moment-composer-media"
           >
             <Icon name="image" size={15} />
-            <span>媒体</span>
+            <span th:text="#{mote.media}">媒体</span>
             <span class="moment-compose-badge num" data-compose-media-count hidden
             ></span>
           </button>
@@ -329,7 +329,7 @@ const moods = [
             aria-controls="moment-composer-tags"
           >
             <Icon name="hash" size={15} />
-            标签
+            <th:block th:text="#{mote.tags}">标签</th:block>
           </button>
           <button
             class="moment-compose-tool"
@@ -337,10 +337,10 @@ const moods = [
             data-compose-tool="mood"
             aria-expanded="false"
             aria-controls="moment-composer-moods"
-            aria-label="心情"
+            th:aria-label="#{mote.mood}"
           >
             <Icon name="smile" size={15} />
-            <span data-compose-mood-label>心情</span>
+            <span data-compose-mood-label th:text="#{mote.mood}">心情</span>
           </button>
           <button
             class="moment-compose-tool"
@@ -350,22 +350,22 @@ const moods = [
             aria-controls="moment-composer-weather"
           >
             <Icon name="sun" size={15} />
-            天气与位置
+            <th:block th:text="#{mote.weather-and-location}">天气与位置</th:block>
           </button>
         </div>
         <div class="moment-compose-actions">
           <label class="moment-compose-visibility">
             <Icon name="eye" size={15} />
-            <select name="visible" aria-label="可见范围">
-              <option value="PUBLIC">公开可见</option>
-              <option value="PRIVATE">仅自己可见</option>
+            <select name="visible" th:aria-label="#{mote.visibility}">
+              <option value="PUBLIC" th:text="#{mote.public}">公开可见</option>
+              <option value="PRIVATE" th:text="#{mote.private}">仅自己可见</option>
             </select>
             <Icon name="chevronDown" size={13} />
           </label>
           <button
             class="moment-compose-submit"
             type="submit"
-            data-tip="发布瞬间 (⌘↵)"
+            th:data-tip="#{mote.publish-moment-label}" th:text="#{mote.publish}"
           >
             发布
           </button>
@@ -392,34 +392,34 @@ const moods = [
             data-compose-media-pick
           >
             <Icon name="upload" size={14} />
-            <span>选择图片 / 视频 / 音频</span>
+            <span th:text="#{mote.choose-photos-videos-or-audio}">选择图片 / 视频 / 音频</span>
           </button>
-          <span class="moment-compose-media-hint">
+          <span class="moment-compose-media-hint" th:text="#{mote.paste-or-drop-images-into-the}">
             也支持直接粘贴或拖拽图片到编辑区（最多 9 项）
           </span>
         </div>
         <div class="moment-compose-media-url-row">
           <select
             class="moment-compose-control moment-compose-media-type"
-            aria-label="媒体类型"
+            th:aria-label="#{mote.media-type}"
             data-compose-media-type
           >
-            <option value="">自动识别</option>
-            <option value="PHOTO">图片</option>
-            <option value="VIDEO">视频</option>
-            <option value="AUDIO">音频</option>
+            <option value="" th:text="#{mote.auto-detect}">自动识别</option>
+            <option value="PHOTO" th:text="#{mote.image}">图片</option>
+            <option value="VIDEO" th:text="#{mote.video}">视频</option>
+            <option value="AUDIO" th:text="#{mote.audio}">音频</option>
           </select>
           <input
             type="url"
             class="moment-compose-control"
-            placeholder="或粘贴外链地址，如 https://…"
-            aria-label="媒体外链地址"
+            th:placeholder="#{mote.or-paste-a-url-e-g}"
+            th:aria-label="#{mote.media-url}"
             data-compose-media-url
           />
           <button
             type="button"
             class="moment-compose-tool"
-            data-compose-media-url-add
+            data-compose-media-url-add th:text="#{mote.add}"
           >
             添加
           </button>
@@ -438,7 +438,7 @@ const moods = [
         id="moment-composer-moods"
         class="moment-compose-options moment-compose-moods"
         role="group"
-        aria-label="选择心情"
+        th:aria-label="#{mote.choose-a-mood}"
         data-compose-panel
         hidden
       >
@@ -447,11 +447,11 @@ const moods = [
             <button
               class="moment-compose-mood"
               type="button"
-              data-compose-mood={`${emoji} ${label}`}
+              th:data-compose-mood={`|${emoji} \${#messages.msg('${label}')}|`}
               aria-pressed="false"
             >
               <span aria-hidden="true">{emoji}</span>
-              {label}
+              <span th:text={`#{${label}}`} />
             </button>
           ))
         }
@@ -465,33 +465,33 @@ const moods = [
       >
         <div class="moment-compose-weather-fields">
           <label>
-            <span>天气</span>
+            <span th:text="#{mote.weather}">天气</span>
             <input
               class="moment-compose-control"
               name="weather"
               type="text"
               maxlength="100"
-              placeholder="晴 · 22°C"
+              th:placeholder="#{mote.sunny-22-c}"
             />
           </label>
           <label>
-            <span>位置</span>
+            <span th:text="#{mote.location}">位置</span>
             <input
               class="moment-compose-control"
               name="location"
               type="text"
               maxlength="100"
-              placeholder="城市或地区"
+              th:placeholder="#{mote.city-or-region}"
             />
           </label>
           <button
             type="button"
             class="moment-compose-tool moment-compose-locate"
             data-compose-locate
-            aria-label="自动定位并填写位置和天气"
+            th:aria-label="#{mote.find-my-location-and-weather}"
           >
             <Icon name="mapPin" size={15} />
-            自动定位
+            <th:block th:text="#{mote.locate-me}">自动定位</th:block>
           </button>
         </div>
         <p class="moment-compose-context-status" role="status">

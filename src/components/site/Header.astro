@@ -1,14 +1,15 @@
 ---
 import Icon from "../common/Icon.astro";
 import MusicToggle from "./MusicToggle.astro";
+import SiteAvatar from "../common/SiteAvatar.astro";
 import { AVATAR } from "../../lib/expressions";
 import "../../styles/header.css";
 
 const fallbackMenu = [
-  { title: "文章", href: "/#writing" },
-  { title: "归档", href: "/archives" },
-  { title: "分类", href: "/categories" },
-  { title: "标签", href: "/tags" },
+  { title: "#{mote.posts}", href: "/#writing" },
+  { title: "#{mote.archives}", href: "/archives" },
+  { title: "#{mote.categories}", href: "/categories" },
+  { title: "#{mote.tags}", href: "/tags" },
 ];
 ---
 
@@ -26,12 +27,10 @@ const fallbackMenu = [
         class="brand"
         href="/"
         th:href="@{/}"
-        th:attr="aria-label=|${brandTitle} · 首页|"
+        th:attr="aria-label=|${brandTitle} · ${#messages.msg('mote.home')}|"
       >
-        <img
+        <SiteAvatar
           class="brand-avatar"
-          th:if="${not #strings.isEmpty(avatar)}"
-          th:src="${avatar}"
           width="24"
           height="24"
           alt=""
@@ -49,16 +48,14 @@ const fallbackMenu = [
           <nav
             class="site-nav"
             id="site-nav"
-            aria-label="主导航"
+            th:aria-label="#{mote.main-navigation}"
             data-nav
             th:with="menu = ${menuFinder.getPrimary()}"
           >
             <div class="mobile-nav-head">
               <a class="mobile-nav-brand" href="/" th:href="@{/}">
-                <img
+                <SiteAvatar
                   class="brand-avatar"
-                  th:if="${not #strings.isEmpty(avatar)}"
-                  th:src="${avatar}"
                   width="26"
                   height="26"
                   alt=""
@@ -69,14 +66,14 @@ const fallbackMenu = [
                 type="button"
                 class="mobile-nav-close"
                 data-nav-close
-                aria-label="关闭菜单"
+                th:aria-label="#{mote.close-menu}"
               >
                 <Icon name="close" size={16} />
               </button>
             </div>
 
             <div class="mobile-nav-tools">
-              <p class="mobile-section-label">快捷</p>
+              <p class="mobile-section-label" th:text="#{mote.quick-links}">快捷</p>
               <div class="mobile-tools-grid">
                 <button
                   type="button"
@@ -86,7 +83,7 @@ const fallbackMenu = [
                 >
                   <Icon name="sun" size={14} class="scheme-sun" />
                   <Icon name="moon" size={14} class="scheme-moon" />
-                  <span>明暗模式</span>
+                  <span th:text="#{mote.theme}">明暗模式</span>
                 </button>
                 <button
                   type="button"
@@ -95,7 +92,7 @@ const fallbackMenu = [
                   th:if="${theme.config.basic?.show_random != false}"
                 >
                   <Icon name="shuffle" size={14} />
-                  <span>随机漫步</span>
+                  <span th:text="#{mote.random}">随机漫步</span>
                 </button>
                 <button
                   type="button"
@@ -104,7 +101,7 @@ const fallbackMenu = [
                   th:if="${theme.config.basic?.show_control_center != false}"
                 >
                   <Icon name="sliders" size={14} />
-                  <span>阅读偏好</span>
+                  <span th:text="#{mote.preferences-short}">阅读偏好</span>
                 </button>
                 <button
                   type="button"
@@ -113,12 +110,12 @@ const fallbackMenu = [
                   th:if="${pluginFinder.available('PluginSearchWidget')}"
                 >
                   <Icon name="search" size={14} />
-                  <span>站内搜索</span>
+                  <span th:text="#{mote.search-site}">站内搜索</span>
                 </button>
               </div>
             </div>
 
-            <p class="mobile-section-label mobile-nav-label">导航</p>
+            <p class="mobile-section-label mobile-nav-label" th:text="#{mote.navigation}">导航</p>
             <ul
               class="nav-list"
               th:if="${menu != null and not #lists.isEmpty(menu.menuItems)}"
@@ -172,14 +169,14 @@ const fallbackMenu = [
                 fallbackMenu.map((item) => (
                   <li class="nav-item">
                     <a class="nav-link" th:href={`@{${item.href}}`} href={item.href}>
-                      <span class="nav-label">{item.title}</span>
+                      <span class="nav-label" th:text={item.title}></span>
                     </a>
                   </li>
                 ))
               }
               <li class="nav-item" th:if="${pluginFinder.available('PluginMoments')}">
                 <a class="nav-link" th:href="@{/moments}" href="/moments">
-                  <span class="nav-label">瞬间</span>
+                  <span class="nav-label" th:text="#{mote.moments}">瞬间</span>
                 </a>
               </li>
             </ul>
@@ -191,8 +188,8 @@ const fallbackMenu = [
                 th:if="${navActiveTags != null and not #lists.isEmpty(navActiveTags)}"
               >
                 <div class="mobile-tags-head">
-                  <p class="mobile-section-label">标签</p>
-                  <a class="mobile-tags-all" href="/tags" th:href="@{/tags}">全部 →</a>
+                  <p class="mobile-section-label" th:text="#{mote.tags}">标签</p>
+                  <a class="mobile-tags-all" href="/tags" th:href="@{/tags}" th:text="#{mote.all-label}">全部 →</a>
                 </div>
                 <div class="mobile-tag-cloud">
                   <th:block th:each="t, iter : ${navActiveTags}">
@@ -210,15 +207,15 @@ const fallbackMenu = [
             </th:block>
           </nav>
 
-          <span class="center-inline-tools" aria-label="快捷操作">
+          <span class="center-inline-tools" th:aria-label="#{mote.quick-actions}">
             <span class="center-sep" aria-hidden="true"></span>
             <MusicToggle inline />
             <button
               class="mini-tool-btn scheme-btn"
               type="button"
               data-scheme-toggle
-              data-tip="切换深色模式"
-              aria-label="切换深色模式"
+              th:data-tip="#{mote.switch-to-dark-mode}"
+              th:aria-label="#{mote.switch-to-dark-mode}"
             >
               <Icon name="sun" size={14} class="scheme-sun" />
               <Icon name="moon" size={13} class="scheme-moon" />
@@ -227,8 +224,8 @@ const fallbackMenu = [
               class="mini-tool-btn"
               type="button"
               data-scroll-top
-              data-tip="回到顶部"
-              aria-label="回到顶部"
+              th:data-tip="#{mote.back-to-top}"
+              th:aria-label="#{mote.back-to-top}"
             >
               <Icon name="arrowUp" size={13} />
             </button>
@@ -245,9 +242,9 @@ const fallbackMenu = [
           class="dock-btn"
           type="button"
           data-search
-          data-tip="站内搜索"
+          th:data-tip="#{mote.search-site}"
           data-tip-kbd="⌘K"
-          aria-label="搜索文章"
+          th:aria-label="#{mote.search-posts}"
           th:if="${pluginFinder.available('PluginSearchWidget')}"
         >
           <Icon name="search" size={16} />
@@ -257,8 +254,8 @@ const fallbackMenu = [
           class="dock-btn"
           type="button"
           data-random-trigger
-          data-tip="随机漫步读一篇"
-          aria-label="随机读一篇"
+          th:data-tip="#{mote.read-a-random-post}"
+          th:aria-label="#{mote.random-post}"
           th:if="${theme.config.basic?.show_random != false}"
         >
           <Icon name="shuffle" size={16} />
@@ -268,8 +265,8 @@ const fallbackMenu = [
           class="dock-btn scheme-btn"
           type="button"
           data-scheme-toggle
-          data-tip="切换深色模式"
-          aria-label="切换深色模式"
+          th:data-tip="#{mote.switch-to-dark-mode}"
+          th:aria-label="#{mote.switch-to-dark-mode}"
           th:if="${theme.config.basic?.show_scheme_toggle != false}"
         >
           <Icon name="sun" size={16} class="scheme-sun" />
@@ -280,8 +277,8 @@ const fallbackMenu = [
           class="dock-btn"
           type="button"
           data-cc-open
-          data-tip="阅读偏好与中控台"
-          aria-label="打开阅读偏好"
+          th:data-tip="#{mote.reading-preferences-and-controls}"
+          th:aria-label="#{mote.open-preferences}"
           th:if="${theme.config.basic?.show_control_center != false}"
         >
           <Icon name="sliders" size={16} />
@@ -297,8 +294,8 @@ const fallbackMenu = [
             href="/login"
             data-user-trigger
             data-no-swup
-            data-tip="登录"
-            aria-label="登录"
+            th:data-tip="#{mote.sign-in}"
+            th:aria-label="#{mote.sign-in}"
           >
             <span class="user-dock-icon" data-user-icon aria-hidden="true">
               <Icon name="user" size={16} />
@@ -323,13 +320,13 @@ const fallbackMenu = [
             class="user-popover"
             data-user-popover
             role="menu"
-            aria-label="账号与足迹菜单"
+            th:aria-label="#{mote.account-and-history}"
             hidden
           >
             <div class="user-popover-head">
               <div class="user-popover-name-row">
                 <span class="user-popover-name" data-user-name></span>
-                <span class="user-popover-tag" data-user-tag hidden>访客</span>
+                <span class="user-popover-tag" data-user-tag hidden th:text="#{mote.guest}">访客</span>
               </div>
               <span class="user-popover-handle num" data-user-handle></span>
             </div>
@@ -342,7 +339,7 @@ const fallbackMenu = [
                 role="menuitem"
               >
                 <Icon name="clock" size={13} />
-                <span>我的足迹</span>
+                <span th:text="#{mote.my-history}">我的足迹</span>
                 <span
                   class="user-popover-badge num"
                   data-user-fp-badge
@@ -359,7 +356,7 @@ const fallbackMenu = [
                 hidden
               >
                 <Icon name="user" size={13} />
-                <span>登录账号</span>
+                <span th:text="#{mote.sign-in-account}">登录账号</span>
               </a>
 
               <a
@@ -371,7 +368,7 @@ const fallbackMenu = [
                 hidden
               >
                 <Icon name="user" size={13} />
-                <span>个人中心</span>
+                <span th:text="#{mote.my-account}">个人中心</span>
               </a>
 
               <a
@@ -383,7 +380,7 @@ const fallbackMenu = [
                 hidden
               >
                 <Icon name="sliders" size={13} />
-                <span>管理后台</span>
+                <span th:text="#{mote.admin-console}">管理后台</span>
               </a>
             </div>
 
@@ -399,7 +396,7 @@ const fallbackMenu = [
                 hidden
               >
                 <Icon name="logout" size={13} />
-                <span>退出登录</span>
+                <span th:text="#{mote.sign-out}">退出登录</span>
               </a>
               <button
                 type="button"
@@ -409,7 +406,7 @@ const fallbackMenu = [
                 hidden
               >
                 <Icon name="close" size={13} />
-                <span>清除访客信息</span>
+                <span th:text="#{mote.clear-guest-profile}">清除访客信息</span>
               </button>
             </div>
           </div>
@@ -420,8 +417,8 @@ const fallbackMenu = [
           type="button"
           data-capsule-progress
           data-scroll-top
-          data-tip="回到顶部"
-          aria-label="回到顶部"
+          th:data-tip="#{mote.back-to-top}"
+          th:aria-label="#{mote.back-to-top}"
         >
           <span class="capsule-progress-pct num" data-scroll-pct-badge="num"
             >0</span
@@ -432,7 +429,7 @@ const fallbackMenu = [
           class="dock-btn menu-btn"
           type="button"
           data-menu-toggle
-          aria-label="打开菜单"
+          th:aria-label="#{mote.open-menu}"
           aria-expanded="false"
           aria-controls="site-nav"
         >

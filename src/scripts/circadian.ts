@@ -3,16 +3,17 @@
  * with the visitor's local time of day (dawn / day / dusk / night) without
  * altering accent colors or prose contrast.
  */
+import { uiText } from "./i18n";
 export type DayPhase = "dawn" | "day" | "dusk" | "night";
 
 export const CIRCADIAN_KEY = "mote-circadian";
 export const CIRCADIAN_EVENT = "mote:circadian";
 
 export const DAY_PHASE_LABELS: Record<DayPhase, string> = {
-  dawn: "晨曦",
-  day: "午后",
-  dusk: "日落",
-  night: "深夜",
+  dawn: uiText("晨曦", "Dawn"),
+  day: uiText("午后", "Afternoon"),
+  dusk: uiText("日落", "Sunset"),
+  night: uiText("深夜", "Night"),
 };
 
 const root = document.documentElement;

@@ -6,7 +6,7 @@
 >
   <section
     class="home-intro"
-    aria-label="个人简介与近况"
+    th:aria-label="#{mote.about-me-and-updates}"
     th:if="${shouldRender}"
     th:classappend="${isCustom} ? 'is-custom'"
   >
@@ -51,7 +51,7 @@
       >
 
       <span class="now-item" th:if="${not #strings.isEmpty(reading)}">
-        <span class="now-prefix">在读</span>
+        <span class="now-prefix" th:text="#{mote.reading}">在读</span>
         <span class="now-book" th:text="${reading}">一本书</span>
       </span>
 
@@ -66,7 +66,7 @@
         type="button"
         class="rain-btn"
         data-rain-toggle
-        data-tip="开启细雨白噪音"
+        th:data-tip="#{mote.play-rain-sounds}"
         aria-pressed="false"
         th:if="${enableRain}"
       >
@@ -88,7 +88,7 @@
         <span class="rain-bars" aria-hidden="true">
           <i></i><i></i><i></i>
         </span>
-        <span data-ambient-short>雨声</span>
+        <span data-ambient-short th:text="#{mote.rain}">雨声</span>
       </button>
     </div>
 

@@ -9,8 +9,8 @@
       class="moment-compose-control"
       data-compose-tag-input
       type="text"
-      aria-label="搜索或输入新标签"
-      placeholder="搜索标签或输入新标签"
+      th:aria-label="#{mote.find-tag}"
+      th:placeholder="#{mote.add-tag}"
       autocomplete="off"
       enterkeyhint="done"
     />
@@ -18,7 +18,8 @@
       class="moment-compose-tool"
       type="button"
       data-compose-tag-add
-      disabled>添加</button
+      disabled
+      th:text="#{mote.add}">添加</button
     >
   </div>
   <div
@@ -28,7 +29,7 @@
   >
     <div
       class="moment-compose-tag-list"
-      aria-label="已有标签"
+      th:aria-label="#{mote.existing-tags}"
       role="group"
       data-compose-tag-options
     >

@@ -6,27 +6,27 @@ import SeoHead from "../components/common/SeoHead.astro";
 import "../styles/taxonomy.css";
 ---
 
-<Layout page="tag" titlePrefixExpr="tag.spec.displayName ?: '标签'">
+<Layout page="tag" titlePrefixExpr="tag.spec.displayName ?: #messages.msg('mote.tags')">
   <SeoHead
     slot="head"
     type="website"
-    titleExpr="'#' + (tag.spec.displayName ?: '标签') + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
+    titleExpr="'#' + (tag.spec.displayName ?: #messages.msg('mote.tags')) + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
     descExpr="site.subtitle ?: ''"
     imageExpr="tag.spec.cover ?: ''"
     pathExpr="tag.status?.permalink ?: ''"
-    crumbParentNameExpr="'#' + (tag.spec.displayName ?: '标签')"
+    crumbParentNameExpr="'#' + (tag.spec.displayName ?: #messages.msg('mote.tags'))"
     crumbParentPathExpr="tag.status?.permalink ?: ''"
     jsonLdKind="CollectionPage"
   />
   <div class="taxonomy-detail-top wrap">
     <a class="taxonomy-back" href="/tags" th:href="@{/tags}">
       <span class="back-arrow" aria-hidden="true">←</span>
-      <span>全部标签</span>
+      <span th:text="#{mote.all-tags}">全部标签</span>
     </a>
   </div>
 
   <PageHead title="|# ${tag.spec.displayName}|" fallback="标签">
-    <p class="num" th:text="|共 ${posts.total} 篇文章|">共 0 篇文章</p>
+    <p class="num" th:text="#{mote.post-total(${posts.total})}">共 0 篇文章</p>
   </PageHead>
 
   <th:block
@@ -34,7 +34,7 @@ import "../styles/taxonomy.css";
   >
     <nav
       class="taxonomy-switcher wrap"
-      aria-label="切换标签"
+      th:aria-label="#{mote.switch-tag}"
       th:if="${activeTags != null and #lists.size(activeTags) > 1}"
     >
       <th:block th:each="item, iter : ${activeTags}">
@@ -51,5 +51,5 @@ import "../styles/taxonomy.css";
     </nav>
   </th:block>
 
-  <PostList empty="这个标签下还没有文章。" />
+  <PostList empty="#{mote.tag-empty}" />
 </Layout>

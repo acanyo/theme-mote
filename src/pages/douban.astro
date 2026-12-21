@@ -9,26 +9,26 @@ import SeoHead from "../components/common/SeoHead.astro";
 import "../styles/douban.css";
 ---
 
-<Layout page="douban" titlePrefixExpr="title ?: '书影音'">
+<Layout page="douban" titlePrefixExpr="title ?: #messages.msg('mote.library')">
   <SeoHead
     slot="head"
     type="website"
-    titleExpr="(title ?: '书影音') + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
-    descExpr="site.subtitle ?: '读过的书、看过的电影、听过的唱片与玩过的游戏。'"
+    titleExpr="(title ?: #messages.msg('mote.library')) + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
+    descExpr="site.subtitle ?: #messages.msg('mote.books-films-music-and-games')"
     pathExpr="'/douban'"
     jsonLdKind="CollectionPage"
   />
-  <PageHead title="${title ?: '书影音'}" fallback="书影音">
-    <p>看过的光影、读过的书与留下的片段评分。</p>
+  <PageHead title="${title ?: #messages.msg('mote.library')}" fallback="书影音">
+    <p th:text="#{mote.films-books-and-ratings}">看过的光影、读过的书与留下的片段评分。</p>
   </PageHead>
 
   <section
     class="douban wrap"
-    aria-label="豆瓣书影音记录"
+    th:aria-label="#{mote.douban-library}"
     data-douban-root
   >
     <div class="db-toolbar">
-      <nav class="db-type-tabs" role="tablist" aria-label="内容类型" data-db-types>
+      <nav class="db-type-tabs" role="tablist" th:aria-label="#{mote.type}" data-db-types>
         <button
           type="button"
           class="db-type-tab"
@@ -38,7 +38,7 @@ import "../styles/douban.css";
         >
           <span
             class="db-type-name"
-            th:text="${t.key == 'movie' ? '电影' : (t.key == 'book' ? '图书' : (t.key == 'music' ? '音乐' : (t.key == 'game' ? '游戏' : (t.key == 'drama' ? '舞台剧' : (not #strings.isEmpty(t.name) ? t.name : t.key)))))}"
+            th:text="${t.key == 'movie' ? #messages.msg('mote.films') : (t.key == 'book' ? #messages.msg('mote.books') : (t.key == 'music' ? #messages.msg('mote.music') : (t.key == 'game' ? #messages.msg('mote.games') : (t.key == 'drama' ? #messages.msg('mote.theatre') : (not #strings.isEmpty(t.name) ? t.name : t.key)))))}"
             >电影</span
           >
           <span
@@ -49,10 +49,10 @@ import "../styles/douban.css";
         </button>
       </nav>
 
-      <div class="db-status-seg" role="radiogroup" aria-label="标记状态" data-db-statuses>
-        <button type="button" class="db-status-btn is-active" data-db-status="done" aria-checked="true">看过</button>
-        <button type="button" class="db-status-btn" data-db-status="doing" aria-checked="false">在看</button>
-        <button type="button" class="db-status-btn" data-db-status="mark" aria-checked="false">想看</button>
+      <div class="db-status-seg" role="radiogroup" th:aria-label="#{mote.status}" data-db-statuses>
+        <button type="button" class="db-status-btn is-active" data-db-status="done" aria-checked="true" th:text="#{mote.watched}">看过</button>
+        <button type="button" class="db-status-btn" data-db-status="doing" aria-checked="false" th:text="#{mote.watching}">在看</button>
+        <button type="button" class="db-status-btn" data-db-status="mark" aria-checked="false" th:text="#{mote.watchlist}">想看</button>
       </div>
     </div>
 
@@ -65,10 +65,10 @@ import "../styles/douban.css";
       <div class="db-skeleton" aria-hidden="true"></div>
     </div>
 
-    <p class="empty-note" data-db-empty hidden>这个分类下还没有记录。</p>
+    <p class="empty-note" data-db-empty hidden th:text="#{mote.nothing-in-this-category-yet}">这个分类下还没有记录。</p>
 
     <div class="db-more-row" data-db-more-wrap hidden>
-      <button type="button" class="db-more-btn" data-db-more>加载更多</button>
+      <button type="button" class="db-more-btn" data-db-more th:text="#{mote.load-more}">加载更多</button>
     </div>
   </section>
 </Layout>

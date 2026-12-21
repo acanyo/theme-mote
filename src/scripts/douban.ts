@@ -3,6 +3,7 @@
  * Uses the plugin's public JSON endpoint so styling, dark mode, and Swup
  * stay 100% aligned with Mote Minimal Plus.
  */
+import { uiText } from "./i18n";
 
 interface DoubanItem {
   id?: string;
@@ -38,19 +39,19 @@ const API_BASE = "/apis/api.douban.moony.la/v1alpha1/doubanmovies";
 const PAGE_SIZE = 20;
 
 const TYPE_LABELS: Record<string, string> = {
-  movie: "电影",
-  book: "图书",
-  music: "音乐",
-  game: "游戏",
-  drama: "舞台剧",
+  movie: uiText("电影", "Films"),
+  book: uiText("图书", "Books"),
+  music: uiText("音乐", "Music"),
+  game: uiText("游戏", "Games"),
+  drama: uiText("舞台剧", "Theatre"),
 };
 
 const STATUS_LABELS: Record<string, [string, string, string]> = {
-  movie: ["看过", "在看", "想看"],
-  book: ["读过", "在读", "想读"],
-  music: ["听过", "在听", "想听"],
-  game: ["玩过", "在玩", "想玩"],
-  drama: ["看过", "在看", "想看"],
+  movie: [uiText("看过", "Watched"), uiText("在看", "Watching"), uiText("想看", "Watchlist")],
+  book: [uiText("读过", "Read"), uiText("在读", "Reading"), uiText("想读", "To read")],
+  music: [uiText("听过", "Listened"), uiText("在听", "Listening"), uiText("想听", "To listen")],
+  game: [uiText("玩过", "Played"), uiText("在玩", "Playing"), uiText("想玩", "To play")],
+  drama: [uiText("看过", "Watched"), uiText("在看", "Watching"), uiText("想看", "Watchlist")],
 };
 
 function formatDate(raw?: string): string {
@@ -103,7 +104,7 @@ function createCard(item: DoubanItem, activeType: string): HTMLElement {
   titleLink.href = item.link || "#";
   titleLink.target = "_blank";
   titleLink.rel = "noopener noreferrer";
-  titleLink.textContent = item.name || "未命名";
+  titleLink.textContent = item.name || uiText("未命名", "Untitled");
   title.append(titleLink);
   card.append(title);
 
@@ -204,7 +205,7 @@ export function initDouban(): () => void {
       allBtn.type = "button";
       allBtn.className = `db-genre-chip${activeGenre === "" ? " is-active" : ""}`;
       allBtn.dataset.dbGenre = "";
-      allBtn.textContent = "全部题材";
+      allBtn.textContent = uiText("全部题材", "All genres");
       genresWrap.append(allBtn);
 
       list.slice(0, 18).forEach((g) => {
@@ -234,7 +235,7 @@ export function initDouban(): () => void {
       renderSkeletons();
     } else if (moreBtn) {
       moreBtn.disabled = true;
-      moreBtn.textContent = "加载中…";
+      moreBtn.textContent = uiText("加载中…", "Loading…");
     }
 
     const params = new URLSearchParams({
@@ -265,14 +266,14 @@ export function initDouban(): () => void {
       if (moreWrap && moreBtn) {
         moreWrap.hidden = !data.hasNext;
         moreBtn.disabled = false;
-        moreBtn.textContent = "加载更多";
+        moreBtn.textContent = uiText("加载更多", "Load more");
       }
       if (data.hasNext) page += 1;
     } catch (err) {
       if ((err as Error)?.name === "AbortError" || seq !== requestSeq) return;
       if (reset) grid.innerHTML = "";
       if (emptyEl) {
-        emptyEl.textContent = "暂时无法加载豆瓣记录，请稍后刷新重试。";
+        emptyEl.textContent = uiText("暂时无法加载豆瓣记录，请稍后刷新重试。", "Could not load Douban. Refresh to retry.");
         emptyEl.hidden = false;
       }
       if (moreWrap) moreWrap.hidden = true;

@@ -10,15 +10,15 @@ import SeoHead from "../components/common/SeoHead.astro";
 import "../styles/moments.css";
 ---
 
-<Layout page="moments" titlePrefixExpr="'瞬间'">
+<Layout page="moments" titlePrefixExpr="#messages.msg('mote.moments')">
   <SeoHead
     slot="head"
     type="website"
-    titleExpr="'瞬间 ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
+    titleExpr="#messages.msg('mote.moments') + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
     descExpr="site.subtitle ?: ''"
     pathExpr="'/moments'"
   />
-  <PageHead title="'瞬间'" fallback="瞬间">
+  <PageHead title="#{mote.moments}" fallback="瞬间">
     <button
       slot="actions"
       type="button"
@@ -31,20 +31,20 @@ import "../styles/moments.css";
     >
       <Icon name="feather" class="moment-compose-write-icon" size={15} />
       <Icon name="close" class="moment-compose-close-icon" size={15} />
-      <span data-compose-trigger-label>写瞬间</span>
+      <span data-compose-trigger-label th:text="#{mote.new-moment}">写瞬间</span>
     </button>
     <p>
-      记录日常里的零散念头与片段，共
-      <span class="num" th:text="${moments?.total ?: 0}">0</span> 条。
+      <th:block th:text="#{mote.daily-notes-and-snapshots}">记录日常里的零散念头与片段，共</th:block>
+      <span class="num" th:text="${moments?.total ?: 0}">0</span> <th:block th:text="#{mote.moment-count(${moments?.total ?: 0})}">条。</th:block>
     </p>
   </PageHead>
 
   <MomentComposer />
 
-  <section class="moments wrap" aria-label="瞬间列表" data-list-root>
+  <section class="moments wrap" th:aria-label="#{mote.moment-feed}" data-list-root>
     <nav
       class="moment-filter"
-      aria-label="按标签筛选"
+      th:aria-label="#{mote.filter-by-tag}"
       th:if="${not #lists.isEmpty(tags)}"
     >
       <a
@@ -52,7 +52,7 @@ import "../styles/moments.css";
         href="/moments"
         th:href="@{/moments}"
         th:classappend="${param.tag == null or #lists.isEmpty(param.tag) or #strings.isEmpty(param.tag[0])} ? 'is-active'"
-        >全部</a
+        ><th:block th:text="#{mote.all}">全部</th:block></a
       >
       <a
         class="moment-tag-pill"
@@ -76,7 +76,7 @@ import "../styles/moments.css";
       </li>
     </ol>
     <p class="empty-note" th:if="${#lists.isEmpty(moments.items)}">
-      还没有瞬间。
+      <th:block th:text="#{mote.no-moments-yet}">还没有瞬间。</th:block>
     </p>
 
     <div
@@ -86,7 +86,7 @@ import "../styles/moments.css";
       th:attr="data-next-url=@{${moments.nextUrl}},data-page=${moments.page},data-total-pages=${moments.totalPages}"
     >
       <button type="button" class="list-load-btn" data-list-load-btn>
-        <span data-list-load-label>加载更早瞬间</span>
+        <span data-list-load-label th:text="#{mote.older-moments}">加载更早瞬间</span>
         <span
           class="list-load-meta num"
           data-list-load-meta

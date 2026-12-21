@@ -10,7 +10,7 @@ const { list } = Astro.props;
 
 <nav
   class="pagination"
-  aria-label="分页"
+  th:aria-label="#{mote.pagination}"
   th:if={`\${${list}.hasPrevious() or ${list}.hasNext()}`}
 >
   <a
@@ -19,12 +19,12 @@ const { list } = Astro.props;
     th:if={`\${${list}.hasPrevious()}`}
     th:href={`@{\${${list}.prevUrl}}`}
   >
-    <Icon name="arrowLeft" size={18} /><span>较新</span>
+    <Icon name="arrowLeft" size={18} /><span th:text="#{mote.newer}">较新</span>
   </a>
   <span class="page-count num">
     <span th:text={`\${${list}.page}`}>1</span>
     <span class="page-sep" aria-hidden="true">/</span>
-    <span class="sr-only">共</span>
+    <span class="sr-only" th:text="#{mote.of}">共</span>
     <span th:text={`\${${list}.totalPages}`}>1</span>
   </span>
   <a
@@ -33,6 +33,6 @@ const { list } = Astro.props;
     th:if={`\${${list}.hasNext()}`}
     th:href={`@{\${${list}.nextUrl}}`}
   >
-    <span>较早</span><Icon name="arrowRight" size={18} />
+    <span th:text="#{mote.older}">较早</span><Icon name="arrowRight" size={18} />
   </a>
 </nav>

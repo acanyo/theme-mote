@@ -4,6 +4,7 @@
  * - Auto-clears once the reader finishes (>= 93%) so finished articles never nag
  * - On revisit (with no URL hash), offers a quiet bottom frosted pill to jump back
  */
+import { uiText } from "./i18n";
 import { motionAllowed } from "./motion";
 
 const STORAGE_KEY = "mote-reading-progress-v1";
@@ -181,9 +182,9 @@ export function initReadingResume(): () => void {
             <path d="M7 4h10v17l-5-4-5 4V4Z"></path>
           </svg>
         </span>
-        <span class="resume-pill-text">上次读到 <strong class="num">${saved.pct}%</strong></span>
-        <button type="button" class="resume-pill-go" data-resume-go>继续阅读</button>
-        <button type="button" class="resume-pill-close" data-resume-close aria-label="忽略并清除断点">
+        <span class="resume-pill-text">${uiText("上次读到", "Last read")} <strong class="num">${saved.pct}%</strong></span>
+        <button type="button" class="resume-pill-go" data-resume-go>${uiText("继续阅读", "Resume")}</button>
+        <button type="button" class="resume-pill-close" data-resume-close aria-label="${uiText("忽略并清除断点", "Dismiss and forget")}">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round">
             <path d="M6 6l12 12M18 6 6 18"></path>
           </svg>

@@ -27,16 +27,16 @@ import "../styles/article.css";
       <div class="article-topbar" th:if="${not hideTopbar}">
         <a class="article-back" href="/" th:href="@{/}">
           <span class="back-arrow" aria-hidden="true">←</span>
-          <span>返回首页</span>
+          <span th:text="#{mote.back-home}">返回首页</span>
         </a>
 
-        <div class="reader-tools" role="toolbar" aria-label="阅读排版控制">
+        <div class="reader-tools" role="toolbar" th:aria-label="#{mote.reading-settings}">
           <button
             type="button"
             class="reader-tool-btn"
             data-prose-font-toggle
             aria-pressed="false"
-            title="切换无衬线 / 书刊衬线字体"
+            th:title="#{mote.switch-between-sans-and-serif}" th:text="#{mote.serif}"
           >
             书刊体
           </button>
@@ -44,7 +44,7 @@ import "../styles/article.css";
             type="button"
             class="reader-tool-btn"
             data-prose-size-cycle
-            title="切换正文字号（标准 / 舒适 / 紧凑）"
+            th:title="#{mote.cycle-text-size}"
           >
             <span data-prose-size-label>A</span>
           </button>
@@ -52,8 +52,8 @@ import "../styles/article.css";
             type="button"
             class="reader-tool-btn"
             data-copy-link
-            title="复制页面链接"
-            aria-label="复制页面链接"
+            th:title="#{mote.copy-page-link}"
+            th:aria-label="#{mote.copy-page-link}"
           >
             <Icon name="link" size={13} />
           </button>
@@ -119,7 +119,7 @@ import "../styles/article.css";
           <Toc />
 
           <div class="aside-companion-head" aria-hidden="true">
-            <span class="toc-title">伴读</span>
+            <span class="toc-title" th:text="#{mote.reading-tools}">伴读</span>
             <span class="toc-pct num" data-toc-pct>0%</span>
           </div>
 
@@ -132,7 +132,7 @@ import "../styles/article.css";
               th:if="${theme.config.home?.enable_rain != false}"
             >
               <span class="aside-tool-dot" aria-hidden="true"></span>
-              <span>细雨白噪音</span>
+              <span th:text="#{mote.rain-sounds}">细雨白噪音</span>
             </button>
             <button
               type="button"
@@ -140,10 +140,10 @@ import "../styles/article.css";
               data-prose-font-toggle
               aria-pressed="false"
             >
-              <span>书刊衬线体</span>
+              <span th:text="#{mote.serif-font}">书刊衬线体</span>
             </button>
             <button type="button" class="aside-tool-btn" data-scroll-top>
-              <span>回到顶部 ↑</span>
+              <span th:text="#{mote.back-to-top-label}">回到顶部 ↑</span>
             </button>
           </div>
         </div>

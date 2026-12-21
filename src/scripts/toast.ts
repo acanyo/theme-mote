@@ -13,10 +13,16 @@ const ICONS: Record<ToastTone, string> = {
 };
 
 function inferTone(message: string): ToastTone {
-  if (/失败|不支持|还没有|请先|请填写|异常|错误/.test(message)) return "warn";
-  if (/已经点过赞|点过赞/.test(message)) return "info";
-  if (/喜欢|点赞|谢谢/.test(message)) return "heart";
-  if (/复制|提交|成功|保存|收藏/.test(message)) return "success";
+  if (
+    /失败|不支持|还没有|请先|请填写|异常|错误|failed|could not|cannot|unable to|error|no other|not support/i.test(
+      message,
+    )
+  )
+    return "warn";
+  if (/已经点过赞|点过赞|already liked/i.test(message)) return "info";
+  if (/喜欢|点赞|谢谢|thanks for the like/i.test(message)) return "heart";
+  if (/复制|提交|成功|保存|收藏|copied|submitted|saved/i.test(message))
+    return "success";
   return "info";
 }
 

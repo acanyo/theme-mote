@@ -1,3 +1,4 @@
+import { uiText } from "./i18n";
 import { sameDestination } from "./url";
 
 const sectionPaths: Record<string, string> = {
@@ -108,7 +109,7 @@ export function initNav(): NavController | null {
     }
     menuButtons.forEach((btn) => {
       btn.setAttribute("aria-expanded", String(open));
-      btn.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
+      btn.setAttribute("aria-label", open ? uiText("关闭菜单", "Close menu") : uiText("打开菜单", "Open menu"));
       btn.classList.toggle("is-open", open);
     });
     if (open) {

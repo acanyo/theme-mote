@@ -927,3 +927,9 @@ html[data-motion-site="false"] *::after {
   animation-duration: 0.01ms !important;
   transition-duration: 0.01ms !important;
 }
+
+/* Match the resolved scheme before first paint and after Swup visits. */
+html[data-color-scheme="dark"] img[data-site-logo="light"],
+html:not([data-color-scheme="dark"]) img[data-site-logo="dark"] {
+  display: none;
+}

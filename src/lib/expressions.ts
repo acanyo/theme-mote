@@ -9,4 +9,4 @@ export const momentText = (length: number) =>
 
 /** Avatar from theme settings (basic → legacy home → site logo). */
 export const AVATAR =
-  "not #strings.isEmpty(theme.config.basic?.avatar) ? theme.config.basic.avatar : (not #strings.isEmpty(theme.config.home?.avatar) ? theme.config.home.avatar : site.logo)";
+  "not #strings.isEmpty(theme.config.basic?.avatar) ? theme.config.basic.avatar : (not #strings.isEmpty(theme.config.home?.avatar) ? theme.config.home.avatar : (site.logo ?: moteDarkLogo))";

@@ -10,12 +10,12 @@ import "../styles/author.css";
 
 <Layout
   page="author"
-  titlePrefixExpr="author.spec.displayName ?: '作者'"
+  titlePrefixExpr="author.spec.displayName ?: #messages.msg('mote.author')"
 >
   <SeoHead
     slot="head"
     type="profile"
-    titleExpr="author.spec.displayName ?: '作者'"
+    titleExpr="author.spec.displayName ?: #messages.msg('mote.author')"
     descExpr="author.spec.bio ?: ''"
     imageExpr="author.spec.avatar ?: ''"
     pathExpr="author.status?.permalink ?: ''"
@@ -26,7 +26,7 @@ import "../styles/author.css";
   <div class="author-detail-top wrap">
     <a class="author-back" href="/archives" th:href="@{/archives}">
       <span class="back-arrow" aria-hidden="true">←</span>
-      <span>全部文章归档</span>
+      <span th:text="#{mote.all-archived-posts}">全部文章归档</span>
     </a>
   </div>
 
@@ -43,13 +43,13 @@ import "../styles/author.css";
       <span
         class="author-avatar-char"
         th:if="${#strings.isEmpty(author.spec.avatar)}"
-        th:text="${not #strings.isEmpty(author.spec.displayName) ? #strings.substring(author.spec.displayName, 0, 1) : '作'}"
+        th:text="${not #strings.isEmpty(author.spec.displayName) ? #strings.substring(author.spec.displayName, 0, 1) : #messages.msg('mote.a')}"
         aria-hidden="true">作</span
       >
       <div class="author-meta">
         <div class="author-title-row">
           <h1 class="author-name" th:text="${author.spec.displayName}">作者</h1>
-          <span class="author-count num" th:text="|共 ${posts.total} 篇|"
+          <span class="author-count num" th:text="#{mote.total-posts(${posts.total})}"
             >共 0 篇</span
           >
         </div>
@@ -64,5 +64,5 @@ import "../styles/author.css";
     </div>
   </header>
 
-  <PostList empty="这位作者还没有发布文章。" />
+  <PostList empty="#{mote.author-empty}" />
 </Layout>

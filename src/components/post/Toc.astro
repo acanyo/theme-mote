@@ -2,9 +2,9 @@
 /** Outline filled by scripts/toc.ts; stays hidden for short articles. */
 ---
 
-<nav class="toc" aria-label="文章目录" data-toc hidden>
+<nav class="toc" th:aria-label="#{mote.table-of-contents}" data-toc hidden>
   <div class="toc-head">
-    <p class="toc-title">目录</p>
+    <p class="toc-title" th:text="#{mote.contents}">目录</p>
     <span class="toc-pct num" data-toc-pct>0%</span>
   </div>
   <div class="toc-body">

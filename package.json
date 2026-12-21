@@ -8,6 +8,7 @@
     "build:templates": "astro build",
     "build": "astro build && node scripts/package-theme.mjs",
     "check": "astro check",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "pack": "pnpm run check && pnpm run build",
     "format": "prettier --write ."
   },

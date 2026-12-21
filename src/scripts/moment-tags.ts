@@ -1,3 +1,4 @@
+import { english } from "./i18n";
 export function initMomentTags(
   root: HTMLElement,
   existing: string[],
@@ -26,7 +27,7 @@ export function initMomentTags(
     button.textContent = `#${tag}`;
     button.setAttribute(
       "aria-label",
-      `${selectedTag ? "移除" : "添加"}标签 ${tag}`,
+      (english ? `${selectedTag ? "Remove" : "Add"} tag ${tag}` : `${selectedTag ? "移除" : "添加"}标签 ${tag}`),
     );
     if (selectedTag) {
       const remove = document.createElement("span");

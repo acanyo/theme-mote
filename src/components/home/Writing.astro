@@ -8,14 +8,14 @@
   th:with="showCatsBar = ${theme.config.home?.show_categories_bar != false}, showPostCat = ${theme.config.home?.show_post_category != false}, showExcerptBtn = ${theme.config.home?.show_excerpt_toggle != false}, enableHoverCover = ${theme.config.home?.enable_hover_cover != false}"
 >
   <header class="section-bar">
-    <h2 class="section-label" id="writing-title">最近文章</h2>
+    <h2 class="section-label" id="writing-title" th:text="#{mote.recent-posts}">最近文章</h2>
     <div class="writing-controls" th:if="${showCatsBar or showExcerptBtn}">
-      <div class="cat-tabs" role="group" aria-label="文章分类筛选" th:if="${showCatsBar}">
+      <div class="cat-tabs" role="group" th:aria-label="#{mote.filter-posts-by-category}" th:if="${showCatsBar}">
         <button
           type="button"
           class="cat-tab is-active"
           data-cat-filter="all"
-          aria-pressed="true"
+          aria-pressed="true" th:text="#{mote.all}"
         >
           全部
         </button>
@@ -44,12 +44,12 @@
         type="button"
         class="excerpt-toggle"
         data-excerpt-toggle
-        data-tip="展开文章摘录"
+        th:data-tip="#{mote.show-post-excerpts}"
         aria-pressed="false"
         th:if="${showExcerptBtn}"
       >
         <span class="excerpt-dot" aria-hidden="true"></span>
-        <span>显示摘录</span>
+        <span th:text="#{mote.show-excerpts}">显示摘录</span>
       </button>
     </div>
   </header>
@@ -68,7 +68,7 @@
         <div class="post-row-main">
           <div class="post-row-head">
             <span class="post-row-title" th:text="${post.spec.title}">文章标题</span>
-            <span class="post-pin" th:if="${post.spec.pinned}">置顶</span>
+            <span class="post-pin" th:if="${post.spec.pinned}" th:text="#{mote.pinned}">置顶</span>
           </div>
           <p
             class="post-row-excerpt"
@@ -95,11 +95,11 @@
   </ul>
 
   <p class="empty-note" data-filter-empty hidden>
-    当前页暂无该分类文章，可点击下方查看该分类全部内容。
+    <th:block th:text="#{mote.no-matches-on-this-page-follow}">当前页暂无该分类文章，可点击下方查看该分类全部内容。</th:block>
   </p>
 
   <p class="empty-note" th:if="${#lists.isEmpty(posts.items)}">
-    还没有发布文章。
+    <th:block th:text="#{mote.no-posts-yet}">还没有发布文章。</th:block>
   </p>
 
   <div class="writing-more" th:if="${not #lists.isEmpty(posts.items)}">
@@ -110,7 +110,7 @@
       data-writing-more
       th:attr="data-default-href=@{/archives}"
     >
-      <span data-writing-more-label>查看全部归档</span>
+      <span data-writing-more-label th:text="#{mote.view-archives}">查看全部归档</span>
       <span class="quiet-arrow" aria-hidden="true">→</span>
     </a>
   </div>

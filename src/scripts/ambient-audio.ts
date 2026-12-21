@@ -5,6 +5,7 @@
  * - wind  (夜风): LFO-modulated bandpass breeze swells
  * - study (书房): velvety low-passed pink/brown study hush
  */
+import { english, uiText } from "./i18n";
 import { toast } from "./toast";
 
 export type AmbientPreset = "rain" | "fire" | "wind" | "study";
@@ -15,10 +16,10 @@ export const AMBIENT_META: Record<
   AmbientPreset,
   { short: string; label: string; gain: number }
 > = {
-  rain: { short: "雨声", label: "细雨", gain: 0.3 },
-  fire: { short: "壁炉", label: "壁炉微火", gain: 0.36 },
-  wind: { short: "夜风", label: "深夜风声", gain: 0.28 },
-  study: { short: "书房", label: "书房粉噪", gain: 0.24 },
+  rain: { short: uiText("雨声", "Rain"), label: uiText("细雨", "Rain"), gain: 0.3 },
+  fire: { short: uiText("壁炉", "Fire"), label: uiText("壁炉微火", "Fireplace"), gain: 0.36 },
+  wind: { short: uiText("夜风", "Wind"), label: uiText("深夜风声", "Night wind"), gain: 0.28 },
+  study: { short: uiText("书房", "Study"), label: uiText("书房粉噪", "Pink noise"), gain: 0.24 },
 };
 
 interface ActiveGraph {
@@ -250,7 +251,7 @@ function ensureContext(): AudioContext | null {
     (window as unknown as { webkitAudioContext?: typeof AudioContext })
       .webkitAudioContext;
   if (!AudioCtx) {
-    toast("当前浏览器不支持音频播放");
+    toast(uiText("当前浏览器不支持音频播放", "This browser cannot play audio"));
     return null;
   }
   audioCtx = new AudioCtx();
@@ -291,7 +292,7 @@ function startPreset(preset: AmbientPreset) {
 
 export function syncAmbientButtons() {
   const meta = AMBIENT_META[activePreset];
-  const tip = playing ? `关闭${meta.label}白噪音` : `开启${meta.label}白噪音`;
+  const tip = playing ? (english ? `Stop ${meta.label}` : `关闭${meta.label}白噪音`) : (english ? `Play ${meta.label}` : `开启${meta.label}白噪音`);
 
   document
     .querySelectorAll<HTMLButtonElement>("[data-rain-toggle]")
@@ -309,15 +310,15 @@ export function syncAmbientButtons() {
   document
     .querySelectorAll<HTMLElement>("[data-ambient-label]")
     .forEach((el) => {
-      el.textContent = `${meta.label}白噪音`;
+      el.textContent = (english ? `${meta.label}` : `${meta.label}白噪音`);
     });
 
   document
     .querySelectorAll<HTMLElement>("[data-ambient-desc]")
     .forEach((el) => {
       el.textContent = playing
-        ? `正在播放「${meta.label}」，切页不断流`
-        : "纯 Web Audio 合成，切页不断流";
+        ? (english ? `Playing ${meta.label} across pages` : `正在播放「${meta.label}」，切页不断流`)
+        : uiText("纯 Web Audio 合成，切页不断流", "Continuous audio across pages");
     });
 
   document
@@ -338,13 +339,13 @@ export function toggleAmbientAudio() {
     }
     playing = false;
     syncAmbientButtons();
-    toast(`已关闭${meta.label}白噪音`, "info");
+    toast((english ? `Stopped ${meta.label}` : `已关闭${meta.label}白噪音`), "info");
     return;
   }
 
   if (!startPreset(activePreset)) return;
   syncAmbientButtons();
-  toast(`已开启${meta.label}白噪音`, "info");
+  toast((english ? `Playing ${meta.label}` : `已开启${meta.label}白噪音`), "info");
 }
 
 export function selectAmbientPreset(raw: string | undefined) {
@@ -357,11 +358,11 @@ export function selectAmbientPreset(raw: string | undefined) {
   if (playing) {
     if (changed) {
       startPreset(raw);
-      toast(`已切换白噪音：${meta.label}`, "info");
+      toast((english ? `Ambient sound · ${meta.label}` : `已切换白噪音：${meta.label}`), "info");
     }
   } else {
     if (startPreset(raw)) {
-      toast(`已开启${meta.label}白噪音`, "info");
+      toast((english ? `Playing ${meta.label}` : `已开启${meta.label}白噪音`), "info");
     }
   }
   syncAmbientButtons();

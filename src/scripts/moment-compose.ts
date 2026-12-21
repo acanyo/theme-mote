@@ -1,3 +1,4 @@
+import { english, uiText } from "./i18n";
 import { navigateTo } from "./actions";
 import {
   createMomentName,
@@ -92,7 +93,9 @@ export function initMomentComposer(root: HTMLElement): () => void {
 
   const media = initMomentMedia(root, () => group, signal);
 
-  const ensureEditor = async (): Promise<MomentEditorController | undefined> => {
+  const ensureEditor = async (): Promise<
+    MomentEditorController | undefined
+  > => {
     if (editor) return editor;
     if (editorPromise) return editorPromise;
 
@@ -122,7 +125,10 @@ export function initMomentComposer(root: HTMLElement): () => void {
         delete editorMount.dataset.loading;
         editorPromise = undefined;
         if (!signal.aborted) {
-          message.textContent = "编辑器加载失败，请刷新页面后重试。";
+          message.textContent = uiText(
+            "编辑器加载失败，请刷新页面后重试。",
+            "Could not load the editor. Please refresh.",
+          );
         }
         return undefined;
       });
@@ -143,8 +149,16 @@ export function initMomentComposer(root: HTMLElement): () => void {
 
   const setMood = (value: string) => {
     selectedMood = value;
-    if (moodLabel) moodLabel.textContent = value.split(" ").at(-1) || "心情";
-    moodTool?.setAttribute("aria-label", value ? `心情（${value}）` : "心情");
+    if (moodLabel)
+      moodLabel.textContent = value.split(" ").at(-1) || uiText("心情", "Mood");
+    moodTool?.setAttribute(
+      "aria-label",
+      value
+        ? english
+          ? `Mood (${value})`
+          : `心情（${value}）`
+        : uiText("心情", "Mood"),
+    );
     moodTool?.toggleAttribute("data-filled", Boolean(value));
     moodButtons.forEach((button) => {
       button.setAttribute(
@@ -177,7 +191,9 @@ export function initMomentComposer(root: HTMLElement): () => void {
   const setOpen = (open: boolean) => {
     root.hidden = !open;
     trigger.setAttribute("aria-expanded", String(open));
-    triggerLabel.textContent = open ? "收起" : "写瞬间";
+    triggerLabel.textContent = open
+      ? uiText("收起", "Collapse")
+      : uiText("写瞬间", "New moment");
     if (!open) {
       cancelLocation();
       editor?.closePopovers();
@@ -190,7 +206,10 @@ export function initMomentComposer(root: HTMLElement): () => void {
       group = allowedGroup;
       trigger.hidden = false;
     })
-    .catch(() => {});
+    .catch((error) => {
+      if (!signal.aborted)
+        console.warn("[Mote] Unable to check moment permissions", error);
+    });
 
   trigger.addEventListener(
     "click",
@@ -296,11 +315,17 @@ export function initMomentComposer(root: HTMLElement): () => void {
       const initialLocationEdits = locationEdits;
       const initialWeatherEdits = weatherEdits;
       locate.disabled = true;
-      locationMessage.textContent = "正在获取当前位置…";
+      locationMessage.textContent = uiText(
+        "正在获取当前位置…",
+        "Finding location…",
+      );
 
       try {
         const coords = await getMomentCoordinates(request.signal);
-        locationMessage.textContent = "正在查询城市和天气…";
+        locationMessage.textContent = uiText(
+          "正在查询城市和天气…",
+          "Looking up city and weather…",
+        );
         const lookupSignal = AbortSignal.any([
           request.signal,
           AbortSignal.timeout(8000),
@@ -334,16 +359,18 @@ export function initMomentComposer(root: HTMLElement): () => void {
           place.status === "rejected" &&
           locationEdits === initialLocationEdits
         ) {
-          missing.push("位置");
+          missing.push(uiText("位置", "location"));
         }
         if (
           conditions.status === "rejected" &&
           weatherEdits === initialWeatherEdits
         ) {
-          missing.push("天气");
+          missing.push(uiText("天气", "weather"));
         }
         locationMessage.textContent = missing.length
-          ? `未能获取${missing.join("和")}，可以重试或手动填写。`
+          ? english
+            ? `Could not get ${missing.join(" and ")}. Retry or enter manually.`
+            : `未能获取${missing.join("和")}，可以重试或手动填写。`
           : "";
       } catch (error) {
         if (!request.signal.aborted) {
@@ -369,7 +396,10 @@ export function initMomentComposer(root: HTMLElement): () => void {
       if (!activeEditor || signal.aborted) return;
 
       if (media.isUploading()) {
-        message.textContent = "附件仍在上传中，请稍候片刻再发布。";
+        message.textContent = uiText(
+          "附件仍在上传中，请稍候片刻再发布。",
+          "Wait for uploads to finish.",
+        );
         return;
       }
 
@@ -378,13 +408,19 @@ export function initMomentComposer(root: HTMLElement): () => void {
       const medium = media.getMedia();
 
       if (!rendered.hasVisibleContent && medium.length === 0) {
-        message.textContent = "请输入瞬间正文或附加至少一项媒体。";
+        message.textContent = uiText(
+          "请输入瞬间正文或附加至少一项媒体。",
+          "Write something or attach media.",
+        );
         activeEditor.focus();
         return;
       }
 
       if (media.hasFailed()) {
-        message.textContent = "有未上传成功的媒体项，请先移除后再发布。";
+        message.textContent = uiText(
+          "有未上传成功的媒体项，请先移除后再发布。",
+          "Remove failed uploads before publishing.",
+        );
         return;
       }
 
@@ -410,7 +446,7 @@ export function initMomentComposer(root: HTMLElement): () => void {
       fields.disabled = true;
       activeEditor.setEditable(false);
       trigger.disabled = true;
-      message.textContent = "正在发布…";
+      message.textContent = uiText("正在发布…", "Publishing…");
 
       try {
         draftName ??= createMomentName();
@@ -437,9 +473,9 @@ export function initMomentComposer(root: HTMLElement): () => void {
         const approved = spec.approved === true;
         const outcome = approved
           ? isPrivate
-            ? "已发布，仅自己可见"
-            : "瞬间已发布"
-          : "瞬间已提交，等待审核";
+            ? uiText("已发布，仅自己可见", "Published privately")
+            : uiText("瞬间已发布", "Moment published")
+          : uiText("瞬间已提交，等待审核", "Submitted for review");
 
         form.reset();
         activeEditor.clear();
@@ -457,7 +493,13 @@ export function initMomentComposer(root: HTMLElement): () => void {
         trigger.disabled = false;
         trigger.focus({ preventScroll: true });
         if (missingEmotion) {
-          toast(`${outcome}。当前瞬间插件未保存附加信息。`, "warn", 4600);
+          toast(
+            english
+              ? `${outcome}. Extra details could not be saved by this plugin.`
+              : `${outcome}。当前瞬间插件未保存附加信息。`,
+            "warn",
+            4600,
+          );
         } else {
           toast(outcome, "success");
         }
@@ -468,7 +510,10 @@ export function initMomentComposer(root: HTMLElement): () => void {
         if (!signal.aborted) {
           message.textContent =
             error instanceof TypeError
-              ? "网络异常，可以重试以确认是否已提交。"
+              ? uiText(
+                  "网络异常，可以重试以确认是否已提交。",
+                  "Network error. Retry to check the submission.",
+                )
               : (error as Error).message;
         }
       } finally {

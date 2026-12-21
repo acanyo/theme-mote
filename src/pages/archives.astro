@@ -7,14 +7,14 @@ import SeoHead from "../components/common/SeoHead.astro";
 import "../styles/archive.css";
 ---
 
-<Layout page="archives" titlePrefixExpr="'归档'">
+<Layout page="archives" titlePrefixExpr="#messages.msg('mote.archives')">
   <SeoHead
     slot="head"
     type="website"
-    titleExpr="'归档 ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
+    titleExpr="#messages.msg('mote.archives') + ' ' + (theme.config.seo?.title_separator ?: '-') + ' ' + (site.title ?: 'Mote')"
     descExpr="site.subtitle ?: ''"
     pathExpr="'/archives'"
-    crumbParentNameExpr="'归档'"
+    crumbParentNameExpr="#messages.msg('mote.archives')"
     crumbParentPathExpr="'/archives'"
     jsonLdKind="CollectionPage"
   />
@@ -22,14 +22,14 @@ import "../styles/archive.css";
     class="archives-page"
     th:with="stats = ${siteStatsFinder.getStats()}, enableHoverCover = ${theme.config.home?.enable_hover_cover != false}"
   >
-    <PageHead title="'归档'" fallback="归档">
+    <PageHead title="#{mote.archives}" fallback="归档">
       <div class="archive-head-bar">
         <p class="archive-summary">
-          按时间顺序整理的全部文章，共
-          <span class="num" th:text="${stats?.post ?: 0}">0</span> 篇
+          <th:block th:text="#{mote.all-posts-by-date}">按时间顺序整理的全部文章，共</th:block>
+          <span class="num" th:text="${stats?.post ?: 0}">0</span> <th:block th:text="#{mote.post-unit(${stats?.post ?: 0})}">篇</th:block>
           <th:block th:if="${stats != null and stats.category > 0}">
             <span class="archive-summary-sep" aria-hidden="true">·</span>
-            <span class="num" th:text="${stats.category}">0</span> 个分类
+            <span class="num" th:text="${stats.category}">0</span> <th:block th:text="#{mote.category-count(${stats.category})}">个分类</th:block>
           </th:block>
         </p>
 
@@ -41,8 +41,8 @@ import "../styles/archive.css";
           <input
             type="search"
             class="archive-search-input"
-            placeholder="快速筛选标题或分类…"
-            aria-label="快速筛选归档文章"
+            th:placeholder="#{mote.filter-by-title-or-category}"
+            th:aria-label="#{mote.filter-archived-posts}"
             data-archive-filter
           />
           <span
@@ -53,11 +53,11 @@ import "../styles/archive.css";
       </div>
     </PageHead>
 
-    <section class="archive wrap" aria-label="文章归档" data-archive-root>
+    <section class="archive wrap" th:aria-label="#{mote.post-archive}" data-archive-root>
       <!-- Year Jump Strip (auto-shown when 2+ years are present) -->
       <nav
         class="archive-year-nav"
-        aria-label="按年份跳转"
+        th:aria-label="#{mote.jump-to-year}"
         data-archive-year-nav
         th:if="${not #lists.isEmpty(archives.items) and #lists.size(archives.items) > 1}"
       >
@@ -94,7 +94,7 @@ import "../styles/archive.css";
               th:each="month : ${archive.months}"
               th:attr="data-month=${month.month}"
             >
-              <h3 class="archive-month-title num" th:text="|${month.month} 月|">
+              <h3 class="archive-month-title num" th:text="#{mote.archive-month(${month.month})}">
                 11 月
               </h3>
               <ol class="archive-posts">
@@ -113,7 +113,7 @@ import "../styles/archive.css";
                         class="archive-post-title"
                         th:text="${post.spec.title}">标题</span
                       >
-                      <span class="archive-pin" th:if="${post.spec.pinned}"
+                      <span class="archive-pin" th:if="${post.spec.pinned}" th:text="#{mote.pinned}"
                         >置顶</span
                       >
                     </span>
@@ -140,11 +140,11 @@ import "../styles/archive.css";
       </div>
 
       <p class="empty-note" data-archive-filter-empty hidden>
-        没有找到匹配的文章，换个关键词试试。
+        <th:block th:text="#{mote.no-posts-found-try-another-keyword}">没有找到匹配的文章，换个关键词试试。</th:block>
       </p>
 
       <p class="empty-note" th:if="${#lists.isEmpty(archives.items)}">
-        还没有发布文章。
+        <th:block th:text="#{mote.no-posts-yet}">还没有发布文章。</th:block>
       </p>
 
       <!-- Seamless Lazy Load-More (enhances Halo server pagination) -->
@@ -159,7 +159,7 @@ import "../styles/archive.css";
           class="archive-load-btn"
           data-archive-load-btn
         >
-          <span data-archive-load-label>加载更早文章</span>
+          <span data-archive-load-label th:text="#{mote.older-posts}">加载更早文章</span>
           <span class="archive-load-meta num" data-archive-load-meta
             th:text="|${archives.page} / ${archives.totalPages}|">1 / 2</span
           >

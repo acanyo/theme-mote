@@ -4,6 +4,7 @@
  * - Full-bleed top photography, book-serif headline, fine-art paper tone,
  *   cover-palette subtle accenting, and crisp scannable QR code
  */
+import { english, uiText } from "./i18n";
 import { createOverlay } from "./overlay";
 import { toast } from "./toast";
 
@@ -316,7 +317,7 @@ async function renderShareCard(
 
   ctx.fillStyle = ink2;
   ctx.font = `400 12px ${fontSans}`;
-  ctx.fillText(meta.author ? `文 / ${meta.author}` : "长按识别二维码阅读", PAD, footContentY + 26);
+  ctx.fillText(meta.author ? (english ? `By ${meta.author}` : `文 / ${meta.author}`) : uiText("长按识别二维码阅读", "Hold to scan and read"), PAD, footContentY + 26);
 
   let hostLabel = "";
   try {
@@ -327,7 +328,7 @@ async function renderShareCard(
   ctx.fillStyle = ink3;
   ctx.font = `400 10.5px ${fontMono}`;
   ctx.fillText(
-    hostLabel ? `扫码阅读 · ${hostLabel}` : "扫码阅读全文",
+    hostLabel ? (english ? `Scan to read · ${hostLabel}` : `扫码阅读 · ${hostLabel}`) : uiText("扫码阅读全文", "Scan to read"),
     PAD,
     footContentY + 47,
   );
@@ -443,9 +444,9 @@ export function initShareCard(): () => void {
         link.download = `${safeName}.png`;
         link.href = canvas.toDataURL("image/png");
         link.click();
-        toast("书签图已保存", "success");
+        toast(uiText("书签图已保存", "Bookmark saved"), "success");
       } catch {
-        toast("导出失败，请右键图片保存", "info");
+        toast(uiText("导出失败，请右键图片保存", "Could not export. Right-click to save."), "info");
       }
     },
     { signal: controller.signal },
@@ -458,7 +459,7 @@ export function initShareCard(): () => void {
         typeof ClipboardItem === "undefined" ||
         !navigator.clipboard?.write
       ) {
-        toast("当前浏览器不支持复制图片，请点击保存图片", "info");
+        toast(uiText("当前浏览器不支持复制图片，请点击保存图片", "This browser cannot copy images. Save instead."), "info");
         return;
       }
       canvas.toBlob(async (blob) => {
@@ -467,9 +468,9 @@ export function initShareCard(): () => void {
           await navigator.clipboard.write([
             new ClipboardItem({ "image/png": blob }),
           ]);
-          toast("书签图已复制到剪贴板", "success");
+          toast(uiText("书签图已复制到剪贴板", "Bookmark copied"), "success");
         } catch {
-          toast("复制受限，请直接点击保存图片", "info");
+          toast(uiText("复制受限，请直接点击保存图片", "Copy blocked. Save the image instead."), "info");
         }
       }, "image/png");
     },

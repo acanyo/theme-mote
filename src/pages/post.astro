@@ -9,6 +9,7 @@ import SponsorModal from "../components/post/SponsorModal.astro";
 import Comments from "../components/post/Comments.astro";
 import Icon from "../components/common/Icon.astro";
 import SeoHead from "../components/common/SeoHead.astro";
+import SiteAvatar from "../components/common/SiteAvatar.astro";
 import { AVATAR } from "../lib/expressions";
 import "../styles/article.css";
 ---
@@ -30,7 +31,7 @@ import "../styles/article.css";
       sectionExpr="not #lists.isEmpty(post.categories) ? post.categories[0].spec.displayName : ''"
       keywordsExpr="(not #lists.isEmpty(post.tags) ? #strings.listJoin(post.tags.![spec.displayName], ', ') : '') + (not #strings.isEmpty(#annotations.getOrDefault(post, 'mote/geo_keywords', '')) ? ((not #lists.isEmpty(post.tags) ? ', ' : '') + #strings.trim(#annotations.getOrDefault(post, 'mote/geo_keywords', ''))) : '')"
       sourceUrlExpr="#strings.trim(#annotations.getOrDefault(post, 'mote/source_url', ''))"
-      crumbParentNameExpr="not #lists.isEmpty(post.categories) ? post.categories[0].spec.displayName : '归档'"
+      crumbParentNameExpr="not #lists.isEmpty(post.categories) ? post.categories[0].spec.displayName : #messages.msg('mote.archives')"
       crumbParentPathExpr="not #lists.isEmpty(post.categories) ? post.categories[0].status.permalink : '/archives'"
       jsonLdKind="BlogPosting"
     />
@@ -46,14 +47,14 @@ import "../styles/article.css";
   </th:block>
   <article
     class="article"
-    th:with={`avatar = \${${AVATAR}}, authorName = \${post.owner?.displayName ?: theme.config.basic?.title ?: theme.config.home?.title ?: site.title ?: 'Mote'}, authorPermalink = \${post.owner?.permalink ?: ''}, authorBio = \${not #strings.isEmpty(post.owner?.bio) ? post.owner.bio : (theme.config.home?.now ?: site.subtitle ?: '写代码、做设计，也在这里记录日常的思考与片段。')}, hideCover = \${#annotations.getOrDefault(post, 'mote/hide_cover', 'false') == 'true'}, hideToc = \${#annotations.getOrDefault(post, 'mote/hide_toc', 'false') == 'true'}, hideColophon = \${#annotations.getOrDefault(post, 'mote/hide_colophon', 'false') == 'true'}, outdatedMode = \${#annotations.getOrDefault(post, 'mote/outdated_notice', 'auto')}, customNotice = \${#strings.trim(#annotations.getOrDefault(post, 'mote/notice_text', ''))}, customCopyright = \${#strings.trim(#annotations.getOrDefault(post, 'mote/copyright', ''))}, geoSummary = \${#strings.trim(#annotations.getOrDefault(post, 'mote/geo_summary', ''))}, geoSourceUrl = \${#strings.trim(#annotations.getOrDefault(post, 'mote/source_url', ''))}, customAccent = \${#strings.trim(#annotations.getOrDefault(post, 'mote/accent_color', ''))}, pubDateStr = \${post.spec.publishTime != null ? #temporals.format(post.spec.publishTime, 'yyyy-MM-dd') : ''}, modDateStr = \${post.status?.lastModifyTime != null ? #temporals.format(post.status.lastModifyTime, 'yyyy-MM-dd') : ''}`}
+    th:with={`avatar = \${${AVATAR}}, authorName = \${post.owner?.displayName ?: theme.config.basic?.title ?: theme.config.home?.title ?: site.title ?: 'Mote'}, authorPermalink = \${post.owner?.permalink ?: ''}, authorBio = \${not #strings.isEmpty(post.owner?.bio) ? post.owner.bio : (theme.config.home?.now ?: site.subtitle ?: #messages.msg('mote.author-bio'))}, hideCover = \${#annotations.getOrDefault(post, 'mote/hide_cover', 'false') == 'true'}, hideToc = \${#annotations.getOrDefault(post, 'mote/hide_toc', 'false') == 'true'}, hideColophon = \${#annotations.getOrDefault(post, 'mote/hide_colophon', 'false') == 'true'}, outdatedMode = \${#annotations.getOrDefault(post, 'mote/outdated_notice', 'auto')}, customNotice = \${#strings.trim(#annotations.getOrDefault(post, 'mote/notice_text', ''))}, customCopyright = \${#strings.trim(#annotations.getOrDefault(post, 'mote/copyright', ''))}, geoSummary = \${#strings.trim(#annotations.getOrDefault(post, 'mote/geo_summary', ''))}, geoSourceUrl = \${#strings.trim(#annotations.getOrDefault(post, 'mote/source_url', ''))}, customAccent = \${#strings.trim(#annotations.getOrDefault(post, 'mote/accent_color', ''))}, pubDateStr = \${post.spec.publishTime != null ? #temporals.format(post.spec.publishTime, 'yyyy-MM-dd') : ''}, modDateStr = \${post.status?.lastModifyTime != null ? #temporals.format(post.status.lastModifyTime, 'yyyy-MM-dd') : ''}`}
     th:attr="data-cover-palette-src=${not #strings.isEmpty(post.spec.cover) ? post.spec.cover : null},data-cover-palette-accent=${not #strings.isEmpty(customAccent) ? customAccent : null}"
   >
     <header class="article-head wrap--text">
       <div class="article-topbar">
         <a class="article-back" href="/" th:href="@{/}">
           <span class="back-arrow" aria-hidden="true">←</span>
-          <span>返回文章列表</span>
+          <span th:text="#{mote.back-to-posts}">返回文章列表</span>
         </a>
 
         <div class="article-cats" th:if="${not #lists.isEmpty(post.categories)}">
@@ -78,10 +79,8 @@ import "../styles/article.css";
 
       <div class="article-byline">
         <div class="byline-left">
-          <img
+          <SiteAvatar
             class="byline-avatar"
-            th:if="${not #strings.isEmpty(avatar)}"
-            th:src="${avatar}"
             width="22"
             height="22"
             alt=""
@@ -111,7 +110,7 @@ import "../styles/article.css";
             <time
               class="byline-updated num"
               th:datetime="${post.status.lastModifyTime}"
-              th:text="|更新于 ${modDateStr}|"
+              th:text="|${#messages.msg('mote.updated')} ${modDateStr}|"
               >更新于 2026-11-24</time
             >
           </th:block>
@@ -119,17 +118,17 @@ import "../styles/article.css";
           <span class="num" data-readtime hidden></span>
           <th:block th:if="${theme.config.post?.show_visit != false}">
             <span class="meta-sep" aria-hidden="true">·</span>
-            <span class="num" th:text="|${post.stats.visit} 次阅读|">0 次阅读</span>
+            <span class="num" th:text="|${post.stats.visit} ${#messages.msg('mote.views', post.stats.visit)}|">0 次阅读</span>
           </th:block>
         </div>
 
-        <div class="reader-tools" role="toolbar" aria-label="阅读排版控制">
+        <div class="reader-tools" role="toolbar" th:aria-label="#{mote.reading-settings}">
           <button
             type="button"
             class="reader-tool-btn"
             data-prose-font-toggle
             aria-pressed="false"
-            data-tip="切换无衬线 / 书刊衬线体"
+            th:data-tip="#{mote.switch-typeface}" th:text="#{mote.serif}"
           >
             书刊体
           </button>
@@ -137,7 +136,7 @@ import "../styles/article.css";
             type="button"
             class="reader-tool-btn"
             data-prose-size-cycle
-            data-tip="切换正文字号（标准 / 大号 / 紧凑）"
+            th:data-tip="#{mote.change-text-size}"
           >
             <span data-prose-size-label>A</span>
           </button>
@@ -146,8 +145,8 @@ import "../styles/article.css";
             class="reader-tool-btn"
             data-copy-citation
             th:attr="data-cite-title=${post.spec.title},data-cite-author=${authorName},data-cite-date=${pubDateStr}"
-            data-tip="复制引用信息"
-            aria-label="复制文章引用信息"
+            th:data-tip="#{mote.copy-citation}"
+            th:aria-label="#{mote.copy-post-citation}" th:text="#{mote.quote}"
           >
             引用
           </button>
@@ -155,8 +154,8 @@ import "../styles/article.css";
             type="button"
             class="reader-tool-btn"
             data-copy-link
-            data-tip="复制文章链接"
-            aria-label="复制文章链接"
+            th:data-tip="#{mote.copy-post-link}"
+            th:aria-label="#{mote.copy-post-link}"
           >
             <Icon name="link" size={13} />
           </button>
@@ -210,11 +209,11 @@ import "../styles/article.css";
 
         <aside
           class="article-tldr"
-          aria-label="核心要点"
+          th:aria-label="#{mote.key-points}"
           data-article-tldr
           th:if="${not #strings.isEmpty(geoSummary)}"
         >
-          <p class="article-tldr-label">核心要点</p>
+          <p class="article-tldr-label" th:text="#{mote.key-points}">核心要点</p>
           <p
             class="article-tldr-text"
             data-article-tldr-text
@@ -235,7 +234,7 @@ import "../styles/article.css";
           <div class="colophon-meta">
             <ul
               class="tag-list"
-              aria-label="标签"
+              th:aria-label="#{mote.tags}"
               th:if="${not #lists.isEmpty(post.tags)}"
             >
               <li th:each="tag : ${post.tags}">
@@ -247,9 +246,9 @@ import "../styles/article.css";
               </li>
             </ul>
             <span class="colophon-date num">
-              写于 <time
+              <th:block th:text="#{mote.written-on}">写于</th:block> <time
                 th:datetime="${post.spec.publishTime}"
-                th:text="${#temporals.format(post.spec.publishTime, 'yyyy年MM月dd日')}"
+                th:text="${#temporals.format(post.spec.publishTime, #messages.msg('mote.mmm-d-yyyy'))}"
                 >2026年11月24日</time
               >
             </span>
@@ -257,10 +256,8 @@ import "../styles/article.css";
 
           <div class="colophon-card">
             <div class="colophon-author">
-              <img
+              <SiteAvatar
                 class="colophon-avatar"
-                th:if="${not #strings.isEmpty(avatar)}"
-                th:src="${avatar}"
                 width="42"
                 height="42"
                 alt=""
@@ -295,7 +292,7 @@ import "../styles/article.css";
                   class="colophon-source"
                   th:if="${not #strings.isEmpty(geoSourceUrl)}"
                 >
-                  <span>参考来源：</span>
+                  <span th:text="#{mote.references}">参考来源：</span>
                   <a
                     th:href="${geoSourceUrl}"
                     th:text="${geoSourceUrl}"
@@ -315,11 +312,11 @@ import "../styles/article.css";
                   data-upvote-group="content.halo.run"
                   data-upvote-plural="posts"
                   th:attr="data-upvote-name=${post.metadata.name}"
-                  data-tip="喜欢这篇文章"
+                  th:data-tip="#{mote.like-this-post}"
                   aria-pressed="false"
                 >
                   <Icon name="heart" size={14} class="upvote-heart" />
-                  <span>喜欢</span>
+                  <span th:text="#{mote.likes}">喜欢</span>
                   <span
                     class="upvote-count num"
                     data-upvote-count
@@ -331,10 +328,10 @@ import "../styles/article.css";
                   class="colophon-pill sponsor-trigger-btn"
                   th:if="${not #strings.isEmpty(theme.config.post?.sponsor_wechat) or not #strings.isEmpty(theme.config.post?.sponsor_alipay)}"
                   data-sponsor-open
-                  data-tip="请作者喝杯咖啡"
+                  th:data-tip="#{mote.buy-the-author-a-coffee}"
                 >
                   <Icon name="coffee" size={14} />
-                  <span>赞赏</span>
+                  <span th:text="#{mote.support}">赞赏</span>
                 </button>
               </div>
 
@@ -345,27 +342,27 @@ import "../styles/article.css";
                   th:if="${theme.config.post?.enable_share_card != false}"
                   data-share-card-open
                   th:attr="data-share-title=${post.spec.title},data-share-excerpt=${not #strings.isEmpty(post.status?.excerpt) ? post.status.excerpt : (post.spec.excerpt?.raw ?: '')},data-share-author=${authorName},data-share-date=${pubDateStr},data-share-site=${theme.config.basic?.title ?: site.title ?: 'Mote'},data-share-category=${not #lists.isEmpty(post.categories) ? post.categories[0].spec.displayName : ''},data-share-cover=${post.spec.cover ?: ''}"
-                  data-tip="生成极简书签分享图"
+                  th:data-tip="#{mote.create-a-bookmark-image}"
                 >
                   <Icon name="share" size={13} />
-                  <span>书签图</span>
+                  <span th:text="#{mote.bookmark}">书签图</span>
                 </button>
                 <button
                   type="button"
                   class="colophon-ghost"
                   data-copy-link
-                  data-tip="复制文章链接"
+                  th:data-tip="#{mote.copy-post-link}"
                 >
                   <Icon name="link" size={13} />
-                  <span>复制链接</span>
+                  <span th:text="#{mote.copy-link}">复制链接</span>
                 </button>
                 <span class="colophon-sep" aria-hidden="true"></span>
                 <button
                   type="button"
                   class="colophon-icon-btn"
                   data-random-trigger
-                  data-tip="随机读下一篇"
-                  aria-label="随机读下一篇"
+                  th:data-tip="#{mote.read-another-random-post}"
+                  th:aria-label="#{mote.read-another-random-post}"
                 >
                   <Icon name="shuffle" size={14} />
                 </button>
@@ -373,8 +370,8 @@ import "../styles/article.css";
                   type="button"
                   class="colophon-icon-btn"
                   data-scroll-top
-                  data-tip="回到顶部"
-                  aria-label="回到顶部"
+                  th:data-tip="#{mote.back-to-top}"
+                  th:aria-label="#{mote.back-to-top}"
                 >
                   <Icon name="arrowUp" size={14} />
                 </button>
@@ -400,7 +397,7 @@ import "../styles/article.css";
           <Toc />
 
           <div class="aside-companion-head" aria-hidden="true">
-            <span class="toc-title">伴读</span>
+            <span class="toc-title" th:text="#{mote.reading-tools}">伴读</span>
             <span class="toc-pct num" data-toc-pct>0%</span>
           </div>
 
@@ -412,11 +409,11 @@ import "../styles/article.css";
               data-upvote-group="content.halo.run"
               data-upvote-plural="posts"
               th:attr="data-upvote-name=${post.metadata.name}"
-              data-tip="喜欢这篇文章"
+              th:data-tip="#{mote.like-this-post}"
               aria-pressed="false"
             >
               <Icon name="heart" size={12} class="upvote-heart" />
-              <span>喜欢</span>
+              <span th:text="#{mote.likes}">喜欢</span>
               <span
                 class="upvote-count num"
                 data-upvote-count
@@ -427,29 +424,29 @@ import "../styles/article.css";
               type="button"
               class="aside-tool-btn"
               data-rain-toggle
-              data-tip="开启细雨白噪音"
+              th:data-tip="#{mote.play-rain-sounds}"
               aria-pressed="false"
               th:if="${theme.config.home?.enable_rain != false}"
             >
               <span class="aside-tool-dot" aria-hidden="true"></span>
-              <span data-ambient-label>细雨白噪音</span>
+              <span data-ambient-label th:text="#{mote.rain-sounds}">细雨白噪音</span>
             </button>
             <button
               type="button"
               class="aside-tool-btn"
               data-prose-font-toggle
-              data-tip="切换书刊衬线体"
+              th:data-tip="#{mote.switch-to-serif}"
               aria-pressed="false"
             >
-              <span>书刊衬线体</span>
+              <span th:text="#{mote.serif-font}">书刊衬线体</span>
             </button>
             <button
               type="button"
               class="aside-tool-btn"
               data-scroll-top
-              data-tip="回到页面顶部"
+              th:data-tip="#{mote.go-to-top}"
             >
-              <span>回到顶部 ↑</span>
+              <span th:text="#{mote.back-to-top-label}">回到顶部 ↑</span>
             </button>
           </div>
         </div>
@@ -461,7 +458,7 @@ import "../styles/article.css";
       class="mobile-reading-bar"
       data-mobile-reading-bar
       role="region"
-      aria-label="阅读快捷栏"
+      th:aria-label="#{mote.reading-toolbar}"
     >
       <button
         type="button"
@@ -470,7 +467,7 @@ import "../styles/article.css";
         hidden
       >
         <Icon name="menu" size={14} />
-        <span>目录</span>
+        <span th:text="#{mote.contents}">目录</span>
       </button>
       <span class="mobile-bar-sep" data-mobile-toc-sep hidden aria-hidden="true"></span>
       <button
@@ -481,7 +478,7 @@ import "../styles/article.css";
         data-upvote-plural="posts"
         th:attr="data-upvote-name=${post.metadata.name}"
         aria-pressed="false"
-        aria-label="喜欢这篇文章"
+        th:aria-label="#{mote.like-this-post}"
       >
         <Icon name="heart" size={14} class="upvote-heart" />
         <span
@@ -496,7 +493,7 @@ import "../styles/article.css";
         class="mobile-dock-pct num"
         data-scroll-top
         data-scroll-pct-badge
-        aria-label="回到顶部"
+        th:aria-label="#{mote.back-to-top}"
       >
         0
       </button>
@@ -507,21 +504,21 @@ import "../styles/article.css";
       data-mobile-toc-modal
       role="dialog"
       aria-modal="true"
-      aria-label="文章目录"
+      th:aria-label="#{mote.table-of-contents}"
       hidden
     >
       <div class="mobile-toc-backdrop" data-mobile-toc-close></div>
       <div class="mobile-toc-sheet">
         <div class="mobile-toc-head">
           <div class="mobile-toc-title-row">
-            <strong>文章目录</strong>
+            <strong th:text="#{mote.table-of-contents}">文章目录</strong>
             <span class="num" data-toc-pct>0%</span>
           </div>
           <button
             type="button"
             class="icon-btn"
             data-mobile-toc-close
-            aria-label="关闭目录"
+            th:aria-label="#{mote.close-contents}"
           >
             <Icon name="close" size={16} />
           </button>

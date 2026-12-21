@@ -1,3 +1,5 @@
+import { uiText } from "./i18n.ts";
+
 const CONSOLE_GROUP = "console.api.moment.halo.run";
 const USER_CENTER_GROUP = "uc.api.moment.halo.run";
 export type PublishGroup = typeof CONSOLE_GROUP | typeof USER_CENTER_GROUP;
@@ -5,7 +7,8 @@ export type PublishGroup = typeof CONSOLE_GROUP | typeof USER_CENTER_GROUP;
 export const PUBLIC_MOMENTS_API = "/apis/api.moment.halo.run/v1alpha1/moments";
 const UC_UPLOAD_API =
   "/apis/uc.api.storage.halo.run/v1alpha1/attachments/-/upload";
-const CONSOLE_UPLOAD_API = "/apis/api.console.halo.run/v1alpha1/attachments/upload";
+const CONSOLE_UPLOAD_API =
+  "/apis/console.api.storage.halo.run/v1alpha1/attachments/-/upload";
 
 export type MomentMediaType = "PHOTO" | "VIDEO" | "AUDIO";
 
@@ -48,7 +51,7 @@ export async function getMomentPublishGroup(
   signal: AbortSignal,
 ): Promise<PublishGroup | undefined> {
   const response = await fetch(
-    "/apis/api.console.halo.run/v1alpha1/users/-/permissions",
+    "/apis/uc.api.halo.run/v1alpha1/users/-/permissions",
     {
       headers: { Accept: "application/json" },
       cache: "no-store",
@@ -71,10 +74,7 @@ export async function getMomentPublishGroup(
   );
 }
 
-export function inferMediaType(
-  mime?: string,
-  urlOrName = "",
-): MomentMediaType {
+export function inferMediaType(mime?: string, urlOrName = ""): MomentMediaType {
   const normalized = (mime ?? "").toLowerCase();
   if (normalized.startsWith("video/")) return "VIDEO";
   if (normalized.startsWith("audio/")) return "AUDIO";
@@ -97,8 +97,9 @@ export function createMomentMediaFromUrl(
     if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
       return null;
     }
-    const url =
-      trimmed.startsWith("/") ? parsed.pathname + parsed.search + parsed.hash : parsed.href;
+    const url = trimmed.startsWith("/")
+      ? parsed.pathname + parsed.search + parsed.hash
+      : parsed.href;
     return {
       type: forcedType ?? inferMediaType("", url),
       url,
@@ -106,58 +107,6 @@ export function createMomentMediaFromUrl(
   } catch {
     return null;
   }
-}
-
-let cachedConsolePolicy: string | undefined;
-
-async function resolveConsolePolicyName(signal: AbortSignal): Promise<string> {
-  if (cachedConsolePolicy) return cachedConsolePolicy;
-
-  try {
-    const configRes = await fetch("/apis/v1alpha1/configmaps/system", {
-      headers: { Accept: "application/json" },
-      cache: "no-store",
-      signal,
-    });
-    if (configRes.ok) {
-      const config = await configRes.json();
-      const rawAttachment = config?.data?.attachment;
-      if (typeof rawAttachment === "string") {
-        const parsed = JSON.parse(rawAttachment);
-        const policy = parsed?.console?.policyName;
-        if (typeof policy === "string" && policy.trim()) {
-          cachedConsolePolicy = policy.trim();
-          return cachedConsolePolicy;
-        }
-      }
-    }
-  } catch {
-    // Fall through to policies list
-  }
-
-  try {
-    const listRes = await fetch(
-      "/apis/storage.halo.run/v1alpha1/policies?page=1&size=1",
-      {
-        headers: { Accept: "application/json" },
-        cache: "no-store",
-        signal,
-      },
-    );
-    if (listRes.ok) {
-      const data = await listRes.json();
-      const first = data?.items?.[0]?.metadata?.name;
-      if (typeof first === "string" && first.trim()) {
-        cachedConsolePolicy = first.trim();
-        return cachedConsolePolicy;
-      }
-    }
-  } catch {
-    // Fall back to default-policy
-  }
-
-  cachedConsolePolicy = "default-policy";
-  return cachedConsolePolicy;
 }
 
 async function waitForAttachmentPermalink(
@@ -204,71 +153,59 @@ async function waitForAttachmentPermalink(
   return undefined;
 }
 
-async function postAttachmentUpload(
-  url: string,
-  formData: FormData,
-  signal: AbortSignal,
-): Promise<Response> {
-  return fetch(url, {
-    method: "POST",
-    headers: { Accept: "application/json" },
-    body: formData,
-    signal,
-  });
-}
-
 export async function uploadMomentAttachment(
   group: PublishGroup,
   file: File,
   signal: AbortSignal,
 ): Promise<MomentMedia> {
-  const tryConsole = async () => {
-    const policyName = await resolveConsolePolicyName(signal);
-    const formData = new FormData();
-    formData.append("file", file, file.name || "moment-upload");
-    formData.append("policyName", policyName);
-    return {
-      response: await postAttachmentUpload(CONSOLE_UPLOAD_API, formData, signal),
-      viaConsole: true,
-    };
-  };
+  // Both Halo 2.28 upload endpoints resolve policy and group on the server.
+  const form = new FormData();
+  form.append("file", file, file.name || "moment-upload");
+  const upload = (viaConsole: boolean) =>
+    fetch(viaConsole ? CONSOLE_UPLOAD_API : UC_UPLOAD_API, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: form,
+      signal,
+    });
 
-  const tryUc = async () => {
-    const formData = new FormData();
-    formData.append("file", file, file.name || "moment-upload");
-    return {
-      response: await postAttachmentUpload(UC_UPLOAD_API, formData, signal),
-      viaConsole: false,
-    };
-  };
-
-  let attempt =
-    group === CONSOLE_GROUP ? await tryConsole() : await tryUc();
-
-  if (
-    !attempt.response.ok &&
-    (attempt.response.status === 400 || attempt.response.status === 403)
-  ) {
-    const fallback =
-      attempt.viaConsole ? await tryUc() : await tryConsole();
-    if (fallback.response.ok) {
-      attempt = fallback;
+  let viaConsole = group === CONSOLE_GROUP;
+  let response = await upload(viaConsole);
+  if (response.status === 400 || response.status === 403) {
+    const fallback = await upload(!viaConsole);
+    if (fallback.ok) {
+      viaConsole = !viaConsole;
+      response = fallback;
     }
   }
 
-  const { response, viaConsole } = attempt;
   if (
     response.redirected ||
     response.status === 401 ||
     response.status === 403
   ) {
-    throw new Error("当前账号没有附件上传权限，可改用外链添加图片。");
+    throw new Error(
+      uiText(
+        "当前账号没有附件上传权限，可改用外链添加图片。",
+        "No upload permission. Use an image URL instead.",
+      ),
+    );
   }
   if (response.status === 413) {
-    throw new Error("文件体积超过服务器限制，请压缩后再试。");
+    throw new Error(
+      uiText(
+        "文件体积超过服务器限制，请压缩后再试。",
+        "This file is too large. Compress it and try again.",
+      ),
+    );
   }
   if (!response.ok) {
-    throw new Error("附件上传失败，请检查存储策略配置或改用外链。");
+    throw new Error(
+      uiText(
+        "附件上传失败，请检查存储策略配置或改用外链。",
+        "Upload failed. Check storage settings or use a URL.",
+      ),
+    );
   }
 
   const attachment: AttachmentPayload = await response.json();
@@ -278,7 +215,12 @@ export async function uploadMomentAttachment(
     signal,
   );
   if (!permalink) {
-    throw new Error("附件已上传但暂未生成访问链接，请稍后重试。");
+    throw new Error(
+      uiText(
+        "附件已上传但暂未生成访问链接，请稍后重试。",
+        "The file is uploaded, but its URL is not ready yet.",
+      ),
+    );
   }
 
   const originType = attachment.spec?.mediaType || file.type || undefined;
@@ -345,7 +287,12 @@ export async function publishMoment(
     response.status === 401 ||
     response.status === 403
   ) {
-    throw new Error("登录已过期或发布权限已变更，请重新登录后再试。");
+    throw new Error(
+      uiText(
+        "登录已过期或发布权限已变更，请重新登录后再试。",
+        "Sign in again to check publishing access.",
+      ),
+    );
   }
 
   if (response.status === 400 || response.status === 409) {
@@ -367,22 +314,37 @@ export async function publishMoment(
       }
     }
     if ((existing.ok && !existing.redirected) || response.status === 409) {
-      throw new Error("这条瞬间可能已提交，请先查看瞬间列表或个人中心。");
+      throw new Error(
+        uiText(
+          "这条瞬间可能已提交，请先查看瞬间列表或个人中心。",
+          "This may have been posted. Check your moments before trying again.",
+        ),
+      );
     }
   }
 
   if (!response.ok) {
     if (response.status === 400 && emotion) {
       throw new Error(
-        "瞬间插件未接受这组附加信息，可以检查心情、天气和位置后重试。",
+        uiText(
+          "瞬间插件未接受这组附加信息，可以检查心情、天气和位置后重试。",
+          "Check your mood, weather and location, then try again.",
+        ),
       );
     }
-    throw new Error("发布失败，请稍后重试。");
+    throw new Error(
+      uiText("发布失败，请稍后重试。", "Could not publish. Try again later."),
+    );
   }
 
   const created: MomentResponse = await response.json();
   if (created.metadata?.name !== name || !created.spec) {
-    throw new Error("未能确认发布结果，请先查看瞬间列表。");
+    throw new Error(
+      uiText(
+        "未能确认发布结果，请先查看瞬间列表。",
+        "Check your moments to confirm publication.",
+      ),
+    );
   }
   return created;
 }
