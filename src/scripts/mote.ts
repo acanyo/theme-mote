@@ -15,6 +15,11 @@ import {
   toggleAmbientAudio,
 } from "./ambient-audio";
 import { gsap, settleEase, travelEase } from "./animation/engine";
+import {
+  ensureCodeBlock,
+  ensureCodeBlockHead,
+  isPluginManagedCodeBlock,
+} from "./code-block";
 import { initCoverPalette } from "./cover-palette";
 import { motionAllowed } from "./motion";
 import { createOverlay } from "./overlay";
@@ -763,14 +768,15 @@ function initReadingTime() {
 
 function initCodeCopy() {
   if (document.documentElement.dataset.codeCopy === "false") return;
+  const useHeaderBar =
+    document.documentElement.dataset.visualStyle === "frost";
   document.querySelectorAll<HTMLElement>(".prose pre").forEach((pre) => {
+    if (isPluginManagedCodeBlock(pre)) return;
+    const block = ensureCodeBlock(pre);
+    const host = useHeaderBar ? ensureCodeBlockHead(block) : block;
     const codeEl = pre.querySelector("code");
-    const langMatch = codeEl?.className.match(/language-([\w+-]+)/i);
-    if (langMatch?.[1] && !pre.dataset.lang) {
-      pre.dataset.lang = langMatch[1];
-    }
 
-    if (pre.querySelector(".code-copy-btn")) return;
+    if (block.querySelector(".code-copy-btn")) return;
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "code-copy-btn";
@@ -787,7 +793,7 @@ function initCodeCopy() {
         btn.classList.remove("is-copied");
       }, 1600);
     });
-    pre.appendChild(btn);
+    host.appendChild(btn);
   });
 }
 

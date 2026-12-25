@@ -81,7 +81,24 @@ export function initNav(): NavController | null {
   const links = Array.from(
     (navList ?? nav).querySelectorAll<HTMLAnchorElement>("a[href]"),
   );
+  const navItems = Array.from(
+    (navList ?? nav).querySelectorAll<HTMLElement>(".nav-item"),
+  );
+  const subNavItems = navItems.filter((item) =>
+    item.classList.contains("has-sub"),
+  );
   const cleanPath = (path: string) => path.replace(/\/+$/, "") || "/";
+
+  const blurNavFocus = (exceptItem?: Element | null) => {
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLElement &&
+      nav.contains(active) &&
+      (!exceptItem || !exceptItem.contains(active))
+    ) {
+      active.blur();
+    }
+  };
 
   const isCapsules = header.dataset.headerStyle === "capsules";
 
@@ -234,11 +251,39 @@ export function initNav(): NavController | null {
     });
 
     lastY = window.scrollY;
+    blurNavFocus();
     setTabSubOpen(null);
     setOpen(false);
     setHidden(false);
     setScrolled(lastY > 36);
   };
+
+  navItems.forEach((item) => {
+    item.addEventListener("mouseenter", () => {
+      blurNavFocus(item);
+    });
+  });
+
+  subNavItems.forEach((item) => {
+    item.addEventListener("mouseleave", () => {
+      item.classList.remove("is-sub-dismissed");
+    });
+    item.addEventListener("focusin", () => {
+      item.classList.remove("is-sub-dismissed");
+    });
+  });
+
+  links.forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (event.detail > 0 || link.closest(".nav-sub")) {
+        link.blur();
+      }
+      const subItem = link.closest<HTMLElement>(".nav-item.has-sub");
+      if (subItem && link.closest(".nav-sub") && subItem.matches(":hover")) {
+        subItem.classList.add("is-sub-dismissed");
+      }
+    });
+  });
 
   menuButtons.forEach((btn) => {
     btn.addEventListener("click", (event) => {
@@ -276,9 +321,12 @@ export function initNav(): NavController | null {
       setTabSubOpen(null);
       return;
     }
-    if (!isOpen()) return;
-    setOpen(false);
-    menuButton.focus();
+    if (isOpen()) {
+      setOpen(false);
+      menuButton.focus();
+      return;
+    }
+    blurNavFocus();
   });
 
   document.addEventListener("click", (event) => {

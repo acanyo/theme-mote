@@ -46,10 +46,8 @@ html.dark .cc-backdrop {
   overflow-y: auto;
   border-radius: 18px;
   background: var(--bg);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow:
-    0 24px 64px -16px rgba(15, 23, 42, 0.22),
-    0 4px 14px -4px rgba(15, 23, 42, 0.06);
+  border: 0;
+  box-shadow: var(--shadow-modal);
   opacity: 0;
   transform: translate3d(0, 8px, 0) scale(0.975);
   will-change: transform, opacity;
@@ -78,8 +76,11 @@ html:not([data-nav-ready]) .cc-sheet {
 
 html.dark .cc-sheet {
   background: #17171a;
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65);
+  box-shadow: var(--shadow-modal);
+}
+
+html.dark[data-visual-style="frost"] .cc-sheet {
+  background: #141821;
 }
 
 /* Header */

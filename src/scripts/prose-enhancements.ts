@@ -7,6 +7,7 @@
  */
 import { english, uiText } from "./i18n";
 import { copyText } from "./actions";
+import { ensureCodeBlock, isPluginManagedCodeBlock } from "./code-block";
 import { motionAllowed } from "./motion";
 import { toast } from "./toast";
 
@@ -125,6 +126,7 @@ function enhanceImageCaptions(prose: HTMLElement) {
 
 function enhanceLongCodeBlocks(prose: HTMLElement, signal: AbortSignal) {
   prose.querySelectorAll<HTMLPreElement>("pre").forEach((pre) => {
+    if (isPluginManagedCodeBlock(pre)) return;
     if (pre.dataset.codeFoldInit === "true") return;
     pre.dataset.codeFoldInit = "true";
 
@@ -137,7 +139,8 @@ function enhanceLongCodeBlocks(prose: HTMLElement, signal: AbortSignal) {
 
     if (lines < 22 || pre.scrollHeight <= 460) return;
 
-    pre.classList.add("is-collapsible", "is-collapsed");
+    const block = ensureCodeBlock(pre);
+    block.classList.add("is-collapsible", "is-collapsed");
 
     const bar = document.createElement("div");
     bar.className = "code-fold-bar";
@@ -167,20 +170,20 @@ function enhanceLongCodeBlocks(prose: HTMLElement, signal: AbortSignal) {
 
     btn.append(label, chevron);
     bar.append(btn);
-    pre.append(bar);
+    block.append(bar);
 
     btn.addEventListener(
       "click",
       () => {
-        const collapsed = pre.classList.toggle("is-collapsed");
+        const collapsed = block.classList.toggle("is-collapsed");
         btn.setAttribute("aria-expanded", String(!collapsed));
         label.textContent = collapsed
           ? (english ? `Show all ${lines} lines` : `展开全部代码 · 共 ${lines} 行`)
           : uiText("收起代码", "Collapse code");
         if (collapsed) {
-          const rect = pre.getBoundingClientRect();
+          const rect = block.getBoundingClientRect();
           if (rect.top < 76) {
-            pre.scrollIntoView({
+            block.scrollIntoView({
               behavior: motionAllowed() ? "smooth" : "auto",
               block: "nearest",
             });

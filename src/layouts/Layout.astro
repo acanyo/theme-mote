@@ -39,6 +39,8 @@ const resolvedTitleExpr = titlePrefixExpr
 <html
   lang="zh-CN"
   data-color-scheme="light"
+  data-visual-style="minimal"
+  data-visual-style-default="minimal"
   data-palette="custom"
   data-palette-default="custom"
   data-scheme-default="light"
@@ -51,9 +53,9 @@ const resolvedTitleExpr = titlePrefixExpr
   data-lightbox-enabled="true"
   data-code-copy="true"
   th:lang="${#locale.toLanguageTag() ?: site.language ?: 'zh-CN'}"
-  th:with="moteDarkLogo = ${#halo.matchVersion('>=2.28.1') and #strings.isEmpty(theme.config.basic?.avatar) and #strings.isEmpty(theme.config.home?.avatar) and site.darkLogo != site.logo ? site.darkLogo : null}, primaryColor = ${theme.config.basic?.primary_color ?: theme.config.style?.primary_color}, secondaryColor = ${theme.config.basic?.secondary_color ?: theme.config.style?.secondary_color}, schemeDefault = ${theme.config.basic?.color_scheme ?: theme.config.style?.color_scheme ?: 'light'}, ambientBg = ${theme.config.basic?.ambient_bg ?: theme.config.style?.ambient_bg ?: 'home'}, circadianDefault = ${theme.config.basic?.circadian_light != false}, imageCursor = ${theme.config.basic?.image_cursor ?: 'viewfinder'}, imgLoadingSrc = ${theme.config.basic?.image_loading_placeholder ?: ''}, imgErrorSrc = ${theme.config.basic?.image_error_placeholder ?: ''}, pageTrans = ${theme.config.basic?.page_transition != null ? theme.config.basic.page_transition : (theme.config.motion?.page_transition != false)}"
+  th:with="moteDarkLogo = ${#halo.matchVersion('>=2.28.1') and #strings.isEmpty(theme.config.basic?.avatar) and #strings.isEmpty(theme.config.home?.avatar) and site.darkLogo != site.logo ? site.darkLogo : null}, visualStyle = ${theme.config.basic?.visual_style ?: 'minimal'}, primaryColor = ${theme.config.basic?.primary_color ?: theme.config.style?.primary_color}, secondaryColor = ${theme.config.basic?.secondary_color ?: theme.config.style?.secondary_color}, schemeDefault = ${theme.config.basic?.color_scheme ?: theme.config.style?.color_scheme ?: 'light'}, ambientBg = ${theme.config.basic?.ambient_bg ?: theme.config.style?.ambient_bg ?: 'home'}, circadianDefault = ${theme.config.basic?.circadian_light != false}, imageCursor = ${theme.config.basic?.image_cursor ?: 'viewfinder'}, imgLoadingSrc = ${theme.config.basic?.image_loading_placeholder ?: ''}, imgErrorSrc = ${theme.config.basic?.image_error_placeholder ?: ''}, pageTrans = ${theme.config.basic?.page_transition != null ? theme.config.basic.page_transition : (theme.config.motion?.page_transition != false)}"
   th:style="|${not #strings.isEmpty(primaryColor) ? '--theme-primary:' + primaryColor + ';' : ''}${not #strings.isEmpty(secondaryColor) ? '--theme-secondary:' + secondaryColor + ';' : ''}|"
-  th:attr="data-palette='custom',data-palette-default='custom',data-scheme-default=${schemeDefault},data-ambient-bg=${ambientBg},data-circadian=${circadianDefault},data-circadian-default=${circadianDefault},data-image-cursor=${imageCursor},data-cover-palette=${theme.config.basic?.cover_palette != false},data-cover-palette-api=${theme.config.basic?.cover_palette_api ?: ''},data-has-loading-placeholder=${not #strings.isEmpty(imgLoadingSrc)},data-loading-placeholder-src=${imgLoadingSrc},data-img-error-src=${imgErrorSrc},data-lightbox-enabled=${theme.config.post?.enable_lightbox != false},data-code-copy=${theme.config.post?.enable_code_copy != false},data-excerpt-default=${theme.config.home?.show_excerpt_default == true},data-motion-site=${theme.config.motion?.enabled != false},data-page-transition=${pageTrans},data-mobile-tabbar=${theme.config.basic?.mobile_tabbar != false}"
+  th:attr="data-visual-style=${visualStyle},data-visual-style-default=${visualStyle},data-palette='custom',data-palette-default='custom',data-scheme-default=${schemeDefault},data-ambient-bg=${ambientBg},data-circadian=${circadianDefault},data-circadian-default=${circadianDefault},data-image-cursor=${imageCursor},data-cover-palette=${theme.config.basic?.cover_palette != false},data-cover-palette-api=${theme.config.basic?.cover_palette_api ?: ''},data-has-loading-placeholder=${not #strings.isEmpty(imgLoadingSrc)},data-loading-placeholder-src=${imgLoadingSrc},data-img-error-src=${imgErrorSrc},data-lightbox-enabled=${theme.config.post?.enable_lightbox != false},data-code-copy=${theme.config.post?.enable_code_copy != false},data-excerpt-default=${theme.config.home?.show_excerpt_default == true},data-motion-site=${theme.config.motion?.enabled != false},data-page-transition=${pageTrans},data-mobile-tabbar=${theme.config.basic?.mobile_tabbar != false}"
   {...htmlAttrs}
 >
   <head>
@@ -82,6 +84,9 @@ const resolvedTitleExpr = titlePrefixExpr
           storedScheme = localStorage.getItem("mote-scheme");
           if (localStorage.getItem("mote-motion") === "off")
             root.dataset.motion = "off";
+          const visualStyle = localStorage.getItem("mote-visual-style");
+          if (visualStyle === "minimal" || visualStyle === "frost")
+            root.dataset.visualStyle = visualStyle;
           const palette = localStorage.getItem("mote-palette");
           if (/^(custom|sky|clear|ink|lagoon|dusk)$/.test(palette || ""))
             root.dataset.palette = palette;

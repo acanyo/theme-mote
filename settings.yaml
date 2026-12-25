@@ -122,6 +122,17 @@ spec:
           value: true
           help: 切页时顶栏、音乐播放器与雨声白噪音会保留。
         - $formkit: radio
+          key: basic_visual_style
+          name: visual_style
+          label: 整体视觉质感
+          value: minimal
+          help: 极简白纸为经典默认风格（纯白中性灰、轻盈无框近况条、极简代码块）；微光玻璃为精致层次风格（微冷墨色与深蓝黑暗色、磨砂近况胶囊、双层代码块顶栏与染色细环阴影）。
+          options:
+            - label: 极简白纸（经典默认）
+              value: minimal
+            - label: 微光玻璃（精致质感）
+              value: frost
+        - $formkit: radio
           key: basic_header_style
           name: header_style
           label: 桌面顶栏风格

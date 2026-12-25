@@ -25,6 +25,13 @@
   color: var(--ink);
 }
 
+html[data-visual-style="frost"] .page-title {
+  font-size: 27px;
+  font-weight: 680;
+  line-height: 1.24;
+  letter-spacing: -0.032em;
+}
+
 .page-lede {
   margin-top: 8px;
   display: flex;

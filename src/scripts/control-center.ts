@@ -14,6 +14,7 @@ import {
   setCircadian,
 } from "./circadian";
 import { COVER_PALETTE_EVENT } from "./cover-palette";
+import { syncCodeBlocksForStyle } from "./code-block";
 import { MOTION_EVENT } from "./motion";
 import {
   PALETTE_EVENT,
@@ -77,6 +78,62 @@ export function initControlCenter(showShortcuts: () => void): Overlay | null {
   );
   document.addEventListener(SCHEME_EVENT, syncSchemeBtns);
   syncSchemeBtns();
+
+  // 1b. Visual Style (Minimal / Frost)
+  const visualStyleBtns = Array.from(
+    root.querySelectorAll<HTMLButtonElement>("[data-visual-style-pick]"),
+  );
+  const currentVisualStyle = () =>
+    document.documentElement.dataset.visualStyle === "frost"
+      ? "frost"
+      : "minimal";
+  const syncVisualStyleBtns = () => {
+    const activeStyle = currentVisualStyle();
+    visualStyleBtns.forEach((btn) => {
+      const active = btn.dataset.visualStylePick === activeStyle;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-checked", String(active));
+    });
+  };
+  const applyVisualStyle = (
+    next: "minimal" | "frost" | null,
+    silent = false,
+  ) => {
+    const docRoot = document.documentElement;
+    const siteDefault =
+      docRoot.dataset.visualStyleDefault === "frost" ? "frost" : "minimal";
+    const resolved = next ?? siteDefault;
+    docRoot.dataset.visualStyle = resolved;
+    try {
+      if (next === null || next === siteDefault) {
+        localStorage.removeItem("mote-visual-style");
+      } else {
+        localStorage.setItem("mote-visual-style", next);
+      }
+    } catch {
+      /* Storage is optional. */
+    }
+    syncCodeBlocksForStyle(resolved === "frost");
+    syncVisualStyleBtns();
+    if (!silent) {
+      toast(
+        resolved === "frost"
+          ? uiText("视觉质感：微光玻璃", "Visual style · Frost")
+          : uiText("视觉质感：极简白纸", "Visual style · Minimal"),
+        "info",
+      );
+    }
+  };
+  visualStyleBtns.forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const pick = btn.dataset.visualStylePick;
+      if (pick === "minimal" || pick === "frost") {
+        if (pick === currentVisualStyle()) return;
+        applyVisualStyle(pick);
+      }
+    }),
+  );
+  syncVisualStyleBtns();
 
   // 2. Accent Palette Swatches + Live Label
   const swatches = Array.from(
@@ -164,6 +221,7 @@ export function initControlCenter(showShortcuts: () => void): Overlay | null {
   resetBtn?.addEventListener("click", (event) => {
     delete document.documentElement.dataset.coverPaletteOverride;
     setScheme(null, true, event);
+    applyVisualStyle(null, true);
     setPalette(null);
     setCircadian(null);
     delete document.documentElement.dataset.motion;

@@ -76,6 +76,13 @@
   text-wrap: balance;
 }
 
+html[data-visual-style="frost"] .article-title {
+  font-size: clamp(28px, 3.8vw, 37px);
+  font-weight: 690;
+  line-height: 1.24;
+  letter-spacing: -0.034em;
+}
+
 .article-lead {
   margin: 0 0 22px;
   font-size: 15.5px;

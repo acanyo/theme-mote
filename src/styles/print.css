@@ -53,6 +53,7 @@
   .mote-dialog,
   .hover-cover-preview,
   .code-copy-btn,
+  .code-fold-bar,
   .toast-stack {
     display: none !important;
   }
@@ -105,6 +106,7 @@
     widows: 3;
   }
 
+  .prose .code-block,
   .prose pre,
   .prose blockquote,
   .prose figure,

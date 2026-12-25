@@ -9,6 +9,7 @@ import PageHead from "../components/common/PageHead.astro";
 import Icon from "../components/common/Icon.astro";
 import SeoHead from "../components/common/SeoHead.astro";
 import SiteAvatar from "../components/common/SiteAvatar.astro";
+import LinkGrid from "../components/links/LinkGrid.astro";
 import { AVATAR } from "../lib/expressions";
 import "../styles/links.css";
 import "../styles/comments.css";
@@ -51,7 +52,11 @@ import "../styles/comments.css";
       </div>
     </PageHead>
 
-    <section class="links-body wrap" th:aria-label="#{mote.friend-links}">
+    <section
+      class="links-body wrap"
+      th:aria-label="#{mote.friend-links}"
+      th:with="hasGroupFilter = ${not #strings.isEmpty(group)}"
+    >
       <nav
         class="link-tabs"
         th:aria-label="#{mote.link-groups}"
@@ -61,7 +66,7 @@ import "../styles/comments.css";
           class="link-tab"
           href="/links"
           th:href="@{/links}"
-          th:classappend="${group == null or #strings.isEmpty(group)} ? 'is-active'"
+          th:classappend="${not hasGroupFilter} ? 'is-active'"
         >
           <th:block th:text="#{mote.all}">全部</th:block>
         </a>
@@ -74,74 +79,66 @@ import "../styles/comments.css";
         >
       </nav>
 
-      <div class="link-groups" th:if="${not #lists.isEmpty(groups)}">
-        <th:block th:each="item : ${groups}">
-          <section
-            class="link-group"
-            th:if="${not #lists.isEmpty(item.links)}"
-          >
+      <th:block th:if="${hasGroupFilter}">
+        <div class="link-groups" th:if="${not #lists.isEmpty(links)}">
+          <section class="link-group">
             <header class="link-group-head">
-              <h2
-                class="link-group-title"
-                th:text="${item.spec.displayName ?: #messages.msg('mote.ungrouped')}"
-              >
-                友链分组
+              <h2 class="link-group-title">
+                <th:block
+                  th:each="sg : ${simpleGroups}"
+                  th:if="${sg.metadata?.name == group}"
+                  th:text="${sg.spec?.displayName ?: #messages.msg('mote.ungrouped')}"
+                ></th:block>
+                <th:block
+                  th:if="${#lists.isEmpty(simpleGroups) or not #lists.contains(simpleGroups.![metadata?.name], group)}"
+                  th:text="${group}"
+                ></th:block>
               </h2>
               <span
                 class="link-group-count num"
-                th:text="|${#lists.size(item.links)} ${#messages.msg('mote.link-count', #lists.size(item.links))}|"
+                th:text="|${#lists.size(links)} ${#messages.msg('mote.link-count', #lists.size(links))}|"
                 >0 位</span
               >
             </header>
 
-            <ul class="links-grid">
-              <li th:each="link : ${item.links}">
-                <a
-                  class="link-card"
-                  th:href="${link.spec.url}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <img
-                    class="link-avatar"
-                    th:if="${not #strings.isEmpty(link.spec.logo)}"
-                    th:src="${link.spec.logo}"
-                    width="36"
-                    height="36"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span
-                    class="link-avatar-char"
-                    th:if="${#strings.isEmpty(link.spec.logo)}"
-                    th:text="${not #strings.isEmpty(link.spec.displayName) ? #strings.substring(link.spec.displayName, 0, 1) : #messages.msg('mote.f')}"
-                    aria-hidden="true">友</span
-                  >
-                  <span class="link-info">
-                    <span class="link-name-row">
-                      <strong
-                        class="link-name"
-                        th:text="${link.spec.displayName}">站点名称</strong
-                      >
-                      <Icon name="external" size={12} class="link-ext" />
-                    </span>
-                    <span
-                      class="link-desc"
-                      th:if="${not #strings.isEmpty(link.spec.description)}"
-                      th:text="${link.spec.description}">站点简介</span
-                    >
-                  </span>
-                </a>
-              </li>
-            </ul>
+            <LinkGrid linksExpr="links" />
           </section>
-        </th:block>
-      </div>
+        </div>
 
-      <p class="empty-note" th:if="${#lists.isEmpty(groups)}">
-        <th:block th:text="#{mote.no-links-yet}">还没有添加友链。</th:block>
-      </p>
+        <p class="empty-note" th:if="${#lists.isEmpty(links)}">
+          <th:block th:text="#{mote.no-links-yet}">还没有添加友链。</th:block>
+        </p>
+      </th:block>
+
+      <th:block th:if="${not hasGroupFilter}">
+        <th:block
+          th:with="visibleGroups = ${groups != null ? groups.?[links != null and not #lists.isEmpty(links)] : null}"
+        >
+          <div class="link-groups" th:if="${not #lists.isEmpty(visibleGroups)}">
+            <section class="link-group" th:each="item : ${visibleGroups}">
+              <header class="link-group-head">
+                <h2
+                  class="link-group-title"
+                  th:text="${item.spec.displayName ?: #messages.msg('mote.ungrouped')}"
+                >
+                  友链分组
+                </h2>
+                <span
+                  class="link-group-count num"
+                  th:text="|${#lists.size(item.links)} ${#messages.msg('mote.link-count', #lists.size(item.links))}|"
+                  >0 位</span
+                >
+              </header>
+
+              <LinkGrid linksExpr="item.links" />
+            </section>
+          </div>
+
+          <p class="empty-note" th:if="${#lists.isEmpty(visibleGroups)}">
+            <th:block th:text="#{mote.no-links-yet}">还没有添加友链。</th:block>
+          </p>
+        </th:block>
+      </th:block>
     </section>
 
     <section

@@ -86,6 +86,36 @@ import "../../styles/control-center.css";
         </div>
 
         <div class="cc-row">
+          <span class="cc-row-label" th:text="#{mote.visual-style}">视觉质感</span>
+          <div
+            class="cc-seg"
+            role="radiogroup"
+            th:aria-label="#{mote.visual-style}"
+          >
+            <button
+              type="button"
+              class="cc-seg-btn"
+              role="radio"
+              aria-checked="false"
+              data-visual-style-pick="minimal"
+              th:text="#{mote.style-minimal}"
+            >
+              极简白纸
+            </button>
+            <button
+              type="button"
+              class="cc-seg-btn"
+              role="radio"
+              aria-checked="false"
+              data-visual-style-pick="frost"
+              th:text="#{mote.style-frost}"
+            >
+              微光玻璃
+            </button>
+          </div>
+        </div>
+
+        <div class="cc-row">
           <span class="cc-row-label" id="cc-language" th:text="#{mote.language}"
             >界面语言</span
           >

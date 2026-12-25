@@ -298,7 +298,7 @@ html.dark .center-nav-slot::before {
 }
 
 .nav-link:hover,
-.nav-item.has-sub:hover > .nav-link {
+.nav-item.has-sub:not(.is-sub-dismissed):hover > .nav-link {
   color: var(--ink);
   background: var(--hover-soft);
 }
@@ -322,8 +322,8 @@ html.dark .center-nav-slot::before {
     opacity 0.16s ease;
 }
 
-.nav-item.has-sub:hover > .nav-link .nav-chevron,
-.nav-item.has-sub:focus-within > .nav-link .nav-chevron {
+.nav-item.has-sub:not(.is-sub-dismissed):hover > .nav-link .nav-chevron,
+.nav-item.has-sub:not(.is-sub-dismissed):has(:focus-visible) > .nav-link .nav-chevron {
   opacity: 0.9;
   transform: rotate(180deg);
 }
@@ -373,8 +373,8 @@ html.dark .nav-sub {
   height: 14px;
 }
 
-html:not([data-compact]) .site-header .nav-item.has-sub:hover .nav-sub,
-html:not([data-compact]) .site-header .nav-item.has-sub:focus-within .nav-sub {
+html:not([data-compact]) .site-header .nav-item.has-sub:not(.is-sub-dismissed):hover .nav-sub,
+html:not([data-compact]) .site-header .nav-item.has-sub:not(.is-sub-dismissed):has(:focus-visible) .nav-sub {
   opacity: 1;
   pointer-events: auto;
   transform: translateX(-50%) translateY(0) scale(1);
@@ -882,11 +882,11 @@ html:not([data-compact])
   .nav-link:hover,
 html:not([data-compact])
   .site-header[data-header-style="capsules"]
-  .nav-item.has-sub:hover
+  .nav-item.has-sub:not(.is-sub-dismissed):hover
   > .nav-link,
 html:not([data-compact])
   .site-header[data-header-style="capsules"]
-  .nav-item.has-sub:focus-within
+  .nav-item.has-sub:not(.is-sub-dismissed):has(:focus-visible)
   > .nav-link {
   color: var(--bg);
   background: var(--accent);
@@ -1343,7 +1343,7 @@ html[data-compact] .site-header .nav-item.has-sub > .nav-link.is-current {
 
 html[data-compact] .site-header .nav-sub,
 html[data-compact] .site-header .nav-item.has-sub:hover .nav-sub,
-html[data-compact] .site-header .nav-item.has-sub:focus-within .nav-sub {
+html[data-compact] .site-header .nav-item.has-sub:has(:focus-visible) .nav-sub {
   position: static;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

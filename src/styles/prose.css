@@ -531,30 +531,82 @@ html.dark .prose img {
   color: var(--ink);
 }
 
-/* Refined Code Blocks with Subtle Language Tag & Copy Feedback */
+/* Code Blocks (minimal floating controls + frost two-tier header bar) */
+.prose :where(.code-block) {
+  position: relative;
+  margin: 1.75em 0;
+  border-radius: 10px;
+  background: var(--pre-bg);
+  box-shadow: var(--shadow-ring);
+  overflow: hidden;
+}
+
+html[data-visual-style="frost"] .prose :where(.code-block) {
+  border-radius: 12px;
+}
+
+.prose .code-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 34px;
+  padding: 5px 10px 5px 15px;
+  background: var(--pre-head);
+  border-bottom: 1px solid var(--line);
+}
+
+.code-block-lang {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 560;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-3);
+  user-select: none;
+}
+
+.code-block-lang.is-generic {
+  color: var(--ink-faint);
+}
+
 .prose pre {
   position: relative;
   margin: 1.75em 0;
   padding: 18px 20px;
   overflow-x: auto;
-  border-radius: 10px;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 12px;
   background: var(--pre-bg);
   color: var(--pre-ink);
-  border: 1px solid var(--line);
+  box-shadow: var(--shadow-ring);
   font-size: 13px;
   line-height: 1.72;
   letter-spacing: 0;
 }
 
-.prose pre[data-lang] {
+.prose .code-block > pre {
+  position: static;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 16px 20px;
+}
+
+.prose pre[data-lang],
+.prose .code-block[data-lang]:not(:has(> .code-block-head)) > pre {
   padding-top: 34px;
 }
 
-.prose pre[data-lang]::before {
+.prose pre[data-lang]::before,
+.prose .code-block[data-lang]:not(:has(> .code-block-head))::before {
   content: attr(data-lang);
   position: absolute;
   top: 10px;
   left: 16px;
+  z-index: 1;
   font-family: var(--font-mono);
   font-size: 11px;
   text-transform: uppercase;
@@ -579,17 +631,31 @@ html.dark .prose img {
   border-radius: 6px;
   font-family: var(--font-sans);
   font-size: 11.5px;
+  font-weight: 480;
   color: var(--ink-3);
   background: var(--bg);
-  border: 1px solid var(--line);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  box-shadow: var(--shadow-ring);
   opacity: 0;
   transition:
     opacity 0.16s ease,
     color 0.16s ease,
-    border-color 0.16s ease;
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
 }
 
+.prose .code-block-head .code-copy-btn {
+  position: static;
+  margin-left: auto;
+  padding: 2px 9px;
+  height: 23px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  opacity: 0.88;
+}
+
+.prose .code-block:hover .code-copy-btn,
 .prose pre:hover .code-copy-btn,
 .code-copy-btn:focus-visible,
 .code-copy-btn.is-copied {
@@ -598,20 +664,24 @@ html.dark .prose img {
 
 .code-copy-btn:hover {
   color: var(--ink);
-  border-color: var(--line-strong);
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--line-strong);
 }
 
 .code-copy-btn.is-copied {
   color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  background: var(--bg);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 38%, var(--line));
 }
 
 /* Soft Paper-Fade Collapsible Long Code Blocks */
-.prose pre.is-collapsible {
+.prose pre.is-collapsible,
+.prose .code-block.is-collapsible > pre {
   padding-bottom: 44px;
 }
 
-.prose pre.is-collapsible.is-collapsed {
+.prose pre.is-collapsible.is-collapsed,
+.prose .code-block.is-collapsible.is-collapsed > pre {
   max-height: 360px;
   overflow-y: hidden;
   padding-bottom: 20px;
@@ -630,7 +700,8 @@ html.dark .prose img {
   pointer-events: none;
 }
 
-.prose pre.is-collapsed .code-fold-bar {
+.prose pre.is-collapsed .code-fold-bar,
+.prose .code-block.is-collapsed .code-fold-bar {
   height: 92px;
   padding-bottom: 12px;
   background: linear-gradient(
@@ -677,7 +748,8 @@ html.dark .code-fold-btn {
   transition: transform 0.2s var(--ease-out);
 }
 
-.prose pre.is-collapsible:not(.is-collapsed) .code-fold-chevron {
+.prose pre.is-collapsible:not(.is-collapsed) .code-fold-chevron,
+.prose .code-block.is-collapsible:not(.is-collapsed) .code-fold-chevron {
   transform: rotate(180deg);
 }
 
@@ -727,12 +799,24 @@ html.dark .code-fold-btn {
     margin: 1.6em 0 0.55em;
     font-size: 1.08rem;
   }
+  .prose :where(.code-block) {
+    border-radius: 10px;
+  }
+  .prose .code-block-head {
+    min-height: 32px;
+    padding: 4px 9px 4px 13px;
+  }
   .prose pre {
     padding: 14px 15px;
     font-size: 12.5px;
-    border-radius: 9px;
+    border-radius: 10px;
   }
-  .prose pre[data-lang] {
+  .prose .code-block > pre {
+    border-radius: 0;
+    padding: 13px 15px;
+  }
+  .prose pre[data-lang],
+  .prose .code-block[data-lang]:not(:has(> .code-block-head)) > pre {
     padding-top: 36px;
   }
   .prose table {

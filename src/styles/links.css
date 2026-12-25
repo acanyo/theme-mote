@@ -165,12 +165,27 @@
   background: color-mix(in srgb, var(--surface) 45%, var(--bg));
   transition:
     background-color 0.18s ease,
-    border-color 0.18s ease;
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    transform 0.2s var(--ease-out);
 }
 
 .link-card:hover {
   background: color-mix(in srgb, var(--surface) 88%, var(--bg));
   border-color: var(--line-strong);
+}
+
+html[data-visual-style="frost"] .link-card {
+  border-radius: 14px;
+  border: 0;
+  background: color-mix(in srgb, var(--surface) 78%, var(--bg));
+  box-shadow: var(--shadow-ring);
+}
+
+html[data-visual-style="frost"] .link-card:hover {
+  background: var(--bg);
+  box-shadow: var(--shadow-soft);
+  transform: translateY(-1px);
 }
 
 .link-avatar,
@@ -291,15 +306,17 @@ html.dark .link-modal-backdrop {
   padding: 24px 26px 26px;
   border-radius: 18px;
   background: var(--bg);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow:
-    0 28px 72px -18px rgba(15, 23, 42, 0.22),
-    0 4px 14px -4px rgba(15, 23, 42, 0.05);
+  border: 0;
+  box-shadow: var(--shadow-modal);
 }
 
 html.dark .link-modal-sheet {
-  border-color: rgba(255, 255, 255, 0.11);
-  box-shadow: 0 30px 76px rgba(0, 0, 0, 0.6);
+  background: var(--bg);
+  box-shadow: var(--shadow-modal);
+}
+
+html.dark[data-visual-style="frost"] .link-modal-sheet {
+  background: #141821;
 }
 
 .link-modal-head {
