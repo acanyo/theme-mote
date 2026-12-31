@@ -13,37 +13,15 @@ import SwupPreloadPlugin from "@swup/preload-plugin";
 import SwupScrollPlugin from "@swup/scroll-plugin";
 import { setNavigator } from "./actions";
 import { motionAllowed } from "./motion";
-
-const EXCLUDED_PREFIXES = [
-  "/console",
-  "/uc",
-  "/login",
-  "/logout",
-  "/oauth2",
-  "/apis/",
-  "/api/",
-  "/upload/",
-  "/themes/",
-];
-
-const EXCLUDED_EXTENSIONS =
-  /\.(xml|json|rss|atom|pdf|zip|gz|tar|png|jpe?g|webp|gif|svg|ico|mp4|webm|mp3|wav)$/i;
+import { isSitePage } from "./url";
 
 function shouldIgnore(url: string, el?: Element | null): boolean {
   if (el?.closest("[data-no-swup], [download], [target='_blank']")) return true;
   try {
-    const parsed = new URL(url, location.href);
-    if (parsed.origin !== location.origin) return true;
-    if (parsed.searchParams.has("language")) return true;
-    const path = parsed.pathname;
-    if (EXCLUDED_PREFIXES.some((prefix) => path === prefix || path.startsWith(`${prefix}/`) || path.startsWith(prefix))) {
-      return true;
-    }
-    if (EXCLUDED_EXTENSIONS.test(path)) return true;
+    return !isSitePage(new URL(url, location.href), location.origin);
   } catch {
     return true;
   }
-  return false;
 }
 
 function runMainScripts() {

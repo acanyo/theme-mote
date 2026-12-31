@@ -66,6 +66,16 @@ export function initSite() {
     }
 
     const article = document.querySelector<HTMLElement>("[data-article-body]");
+    if (
+      article?.closest('#main:not([data-link-preview="false"])') &&
+      article.querySelector("a[href]") &&
+      matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      void import("./link-preview").then(({ initLinkPreviews }) => {
+        if (!article.isConnected) return;
+        cleanups.push(initLinkPreviews(article, swup?.preload));
+      });
+    }
     const toc = document.querySelector<HTMLElement>("[data-toc]");
     if (article && toc) {
       void import("./toc").then(({ initToc }) => {
@@ -75,6 +85,6 @@ export function initSite() {
     }
   };
 
+  const swup = initSwup(() => mountPage(true), teardownPage);
   mountPage(false);
-  initSwup(() => mountPage(true), teardownPage);
 }

@@ -479,6 +479,21 @@ html[data-circadian="true"][data-dayphase="night"] .ambient-wash {
   transform: scale(0.94);
 }
 
+/* Keep a 24px hit area without increasing the line height of a 14px icon. */
+.icon-btn--inline {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: -5px -5px -5px 0;
+  vertical-align: middle;
+  border-radius: 50%;
+  color: inherit;
+}
+
+.icon-btn--inline[hidden] {
+  display: none;
+}
+
 .scheme-sun {
   display: none;
 }

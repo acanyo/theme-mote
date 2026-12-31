@@ -58,6 +58,7 @@ function findTipTarget(node: EventTarget | null): HTMLElement | null {
   if (!(node instanceof Element)) return null;
   const el = node.closest<HTMLElement>("[data-tip], [title]");
   if (!el) return null;
+  if (node.closest('[aria-describedby~="mote-link-preview"]')) return null;
   if (el.matches(TITLE_EXCLUDE)) return null;
   if (el.hasAttribute("title")) {
     upgradeNativeTitle(el);

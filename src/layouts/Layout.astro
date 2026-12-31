@@ -200,7 +200,12 @@ const resolvedTitleExpr = titlePrefixExpr
     </div>
     <div class="site-shell">
       <Header />
-      <main id="main" class="site-main transition-main" tabindex="-1">
+      <main
+        id="main"
+        class="site-main transition-main"
+        tabindex="-1"
+        th:attr="data-link-preview=${theme.config.post?.enable_link_preview != false}"
+      >
         {contract ? <th:block th:replace="${content}" /> : <slot />}
       </main>
       <Footer />

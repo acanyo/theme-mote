@@ -2,6 +2,82 @@
    Minimal Plus · Refined Long-Form Chinese Prose Typography
    ========================================================================== */
 
+/* Article previews live outside the prose so long links and tables can't clip them. */
+.link-preview {
+  position: fixed;
+  z-index: 370;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(346px, calc(100vw - 24px));
+  padding: 14px;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: 0 12px 36px -10px rgb(0 0 0 / 16%), 0 2px 6px rgb(0 0 0 / 4%);
+}
+
+.link-preview-copy {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.link-preview-meta {
+  margin-bottom: 4px;
+  color: var(--ink-2);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.link-preview-title,
+.link-preview-excerpt {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.link-preview-title {
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.link-preview-excerpt {
+  margin-top: 5px;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.6;
+  -webkit-line-clamp: 3;
+}
+
+.link-preview img {
+  flex: none;
+  width: 82px;
+  height: 82px;
+  object-fit: cover;
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"], [data-motion-site="false"]) .link-preview {
+    animation: link-preview-in var(--dur-quick) var(--ease-out);
+  }
+}
+
+@keyframes link-preview-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+
 .prose {
   font-size: var(--prose-size, 16px);
   line-height: 1.9;

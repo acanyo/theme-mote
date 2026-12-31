@@ -765,6 +765,11 @@ spec:
       label: 文章与互动
       formSchema:
         - $formkit: switch
+          name: enable_link_preview
+          label: 正文站内链接预览
+          value: true
+          help: 在桌面端悬停或用键盘聚焦正文中的站内链接时，预览目标文章或独立页面的标题、摘要和封面。
+        - $formkit: switch
           name: show_related_posts
           label: 文末显示「继续阅读」相关推荐
           value: true

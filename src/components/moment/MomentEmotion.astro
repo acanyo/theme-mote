@@ -30,11 +30,13 @@ const fields = timeline
             href="https://open-meteo.com/en/licence"
             target="_blank"
             rel="noopener noreferrer"
-            class="moment-weather-credit"
+            class="icon-btn icon-btn--inline"
+            th:aria-label="#{mote.weather-source}"
+            th:data-tip="#{mote.weather-source}"
             data-emotion-credit
             hidden
           >
-            Open-Meteo
+            <Icon name="info" size={14} />
           </a>
         )}
       </span>
